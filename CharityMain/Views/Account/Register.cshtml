@@ -1,0 +1,85 @@
+﻿@model CharityMain.Models.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - NGO Volunteer System</title>
+    <link rel="stylesheet" href="~/css/register.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-left">
+            <h1 class="login-title">Create Account</h1>
+            
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@error.ErrorMessage</div>
+                    }
+                </div>
+            }
+            
+            <form method="post" asp-action="Register">
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" name="FirstName" class="form-control" placeholder="Enter your first name" value="@Model?.FirstName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" name="LastName" class="form-control" placeholder="Enter your last name" value="@Model?.LastName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="Email" class="form-control" placeholder="Enter your email" value="@Model?.Email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">I want to:</label>
+                    <select id="role" name="Role" class="form-control" required>
+                        <option value="">Select your role</option>
+                        <option value="Volunteer">Volunteer for causes</option>
+                        <option value="NGO">Represent an NGO</option>
+                        <option value="Donor">Donate to causes</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="Password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="ConfirmPassword" class="form-control" placeholder="Confirm your password" required>
+                </div>
+                
+                <button type="submit" class="login-btn">Create Account</button>
+            </form>
+            
+            <div class="signup-link">
+                Already have an account? <a href="@Url.Action("Login", "Account")">Sign in</a>
+            </div>
+        </div>
+        
+        <div class="login-right">
+            <div class="illustration">
+                <div class="illustration-image"></div>
+                <h2 class="illustration-title">Join Our Community</h2>
+                <p class="illustration-text">
+                    Connect with NGOs and volunteers to make a positive impact in your community.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

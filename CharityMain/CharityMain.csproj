@@ -25,7 +25,6 @@
     <Folder Include="Areas\ngo\" />
     <Folder Include="Areas\volunteers\" />
     <Folder Include="Models\Dtos\" />
-    <Folder Include="Models\VIewModels\" />
     <Folder Include="Services\interfaces\" />
     <Folder Include="Services\implementations\" />
   </ItemGroup>
