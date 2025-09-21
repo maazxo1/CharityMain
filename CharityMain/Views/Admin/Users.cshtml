@@ -1,0 +1,473 @@
+﻿@model List<CharityMain.Models.Entities.UserRolesSummary>
+@{
+    ViewData["Title"] = "User Management";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1><i class="fas fa-users text-primary"></i> User Management</h1>
+                    <p class="text-muted">Manage all system users and their roles</p>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- User Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h4>@Model.Count</h4>
+                    <p>Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h4>@Model.Count(u => u.RoleName == "NGO")</h4>
+                    <p>NGO Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h4>@Model.Count(u => u.RoleName == "Volunteer")</h4>
+                    <p>Volunteers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h4>@Model.Count(u => u.RoleName == "Donor")</h4>
+                    <p>Donors</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5><i class="fas fa-table"></i> All Users</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Registered</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.OrderByDescending(u => u.CreatedAt))
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="user-avatar me-3">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <strong>@user.UserName</strong>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@user.UserEmail</td>
+                                    <td>
+                                        <span class="badge bg-@(user.RoleName == "Admin" ? "danger" :
+                                                                                                            user.RoleName == "NGO" ? "success" :
+                                                                                                            user.RoleName == "Volunteer" ? "info" : "warning")">
+                                    @user.RoleName
+                                </span>
+                            </td>
+                            <td>@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span class="badge bg-success">Active</span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    @if (user.RoleName != "Admin")
+                                            {
+                                                <button class="btn btn-sm btn-outline-warning btn-deactivate"
+                                                        data-user-id="@user.UserId"
+                                                        data-user-name="@user.UserName">
+                                                    <i class="fas fa-ban"></i> Deactivate
+                                                </button>
+                                            }
+                                            <button class="btn btn-sm btn-outline-info btn-details"
+                                                    data-user-id="@user.UserId">
+                                                <i class="fas fa-eye"></i> Details
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5>No users found</h5>
+                    <p class="text-muted">Users will appear here when they register.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- User Details Modal -->
+<div class="modal fade" id="userDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">User Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="userDetailsContent">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading user details...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Deactivate User Modal -->
+<div class="modal fade" id="deactivateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">Deactivate User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="deactivateForm" method="post">
+                <div class="modal-body">
+                    <p>Are you sure you want to deactivate <strong id="userNameToDeactivate"></strong>?</p>
+                    <p class="text-muted">Deactivated users will not be able to log in to the system.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-ban"></i> Deactivate User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .user-avatar-large {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .card {
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        border: 1px solid #e3e6f0;
+    }
+
+    .card-header {
+        background-color: #f8f9fc;
+        border-bottom: 1px solid #e3e6f0;
+    }
+
+    .table th {
+        border-top: none;
+        font-weight: 600;
+    }
+
+    .btn-group .btn {
+        margin-right: 5px;
+    }
+
+        .btn-group .btn:last-child {
+            margin-right: 0;
+        }
+
+    .user-detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #f1f1f1;
+    }
+
+        .user-detail-row:last-child {
+            border-bottom: none;
+        }
+
+    .user-detail-label {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .user-detail-value {
+        color: #6c757d;
+        text-align: right;
+    }
+
+    .additional-info {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 15px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded, setting up event listeners...');
+
+        // Handle Details button clicks
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.btn-details')) {
+                e.preventDefault();
+                const button = e.target.closest('.btn-details');
+                const userId = button.dataset.userId;
+                console.log('Details clicked for user:', userId);
+                viewUserDetails(userId);
+            }
+
+            // Handle Deactivate button clicks
+            if (e.target.closest('.btn-deactivate')) {
+                e.preventDefault();
+                const button = e.target.closest('.btn-deactivate');
+                const userId = button.dataset.userId;
+                const userName = button.dataset.userName;
+                console.log('Deactivate clicked for user:', userId, userName);
+                deactivateUser(userId, userName);
+            }
+        });
+
+        // Auto-hide alerts after 5 seconds
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                if (alert.parentElement) {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-20px)';
+                    setTimeout(() => alert.remove(), 300);
+                }
+            }, 5000);
+        });
+    });
+
+    function viewUserDetails(userId) {
+        console.log('viewUserDetails called with:', userId);
+
+        if (!userId) {
+            console.error('No user ID provided');
+            return;
+        }
+
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('userDetailsModal'));
+        modal.show();
+
+        // Reset content to loading state
+        document.getElementById('userDetailsContent').innerHTML = `
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading user details...</p>
+            </div>
+        `;
+
+        // Build URL
+        const url = `/Admin/GetUserDetails?userId=${encodeURIComponent(userId)}`;
+        console.log('Fetching from:', url);
+
+        // Fetch user details
+        fetch(url)
+            .then(response => {
+                console.log('Response status:', response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success) {
+                    displayUserDetails(data.user);
+                } else {
+                    document.getElementById('userDetailsContent').innerHTML = `
+                        <div class="text-center text-danger">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                            <p class="mt-2">Error: ${data.message}</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                document.getElementById('userDetailsContent').innerHTML = `
+                    <div class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        <p class="mt-2">Error: ${error.message}</p>
+                        <small>Check console for details</small>
+                    </div>
+                `;
+            });
+    }
+
+    function displayUserDetails(user) {
+        console.log('Displaying user details:', user);
+
+        // Handle roles safely
+        const roles = user.roles || [];
+        const rolesHtml = roles.map(role =>
+            `<span class="badge bg-${role === 'Admin' ? 'danger' : role === 'NGO' ? 'success' : role === 'Volunteer' ? 'info' : 'warning'}">${role}</span>`
+        ).join(' ');
+
+        // Handle additional info
+        let additionalInfoHtml = '';
+        if (user.additionalInfo) {
+            const info = user.additionalInfo;
+            additionalInfoHtml = `
+                <div class="additional-info">
+                    <h6><i class="fas fa-building"></i> NGO Information</h6>
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">Organization:</span>
+                        <span class="user-detail-value">${info.organizationName || 'N/A'}</span>
+                    </div>
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">Location:</span>
+                        <span class="user-detail-value">${info.city || 'N/A'}, ${info.country || 'N/A'}</span>
+                    </div>
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">Website:</span>
+                        <span class="user-detail-value">${info.website || 'N/A'}</span>
+                    </div>
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">Mission:</span>
+                        <span class="user-detail-value">${info.mission || 'N/A'}</span>
+                    </div>
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">NGO Created:</span>
+                        <span class="user-detail-value">${info.createdAt || 'N/A'}</span>
+                    </div>
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">Approval Status:</span>
+                        <span class="user-detail-value">
+                            <span class="badge bg-${info.isApproved ? 'success' : 'warning'}">
+                                ${info.isApproved ? 'Approved' : 'Pending'}
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Display the content
+        document.getElementById('userDetailsContent').innerHTML = `
+            <div class="user-details">
+                <div class="text-center mb-4">
+                    <div class="user-avatar-large mx-auto mb-3">
+                        <i class="fas fa-user fa-2x"></i>
+                    </div>
+                    <h4>${user.firstName || 'N/A'} ${user.lastName || 'N/A'}</h4>
+                    <p class="text-muted">${user.email || 'N/A'}</p>
+                    ${rolesHtml}
+                </div>
+
+                <div class="user-info">
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">User ID:</span>
+                        <span class="user-detail-value">${user.id || 'N/A'}</span>
+                    </div>
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">Phone:</span>
+                        <span class="user-detail-value">${user.phoneNumber || 'Not provided'}</span>
+                    </div>
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">Registered:</span>
+                        <span class="user-detail-value">${user.createdAt || 'N/A'}</span>
+                    </div>
+                    <div class="user-detail-row">
+                        <span class="user-detail-label">Status:</span>
+                        <span class="user-detail-value">
+                            <span class="badge bg-${user.isActive ? 'success' : 'danger'}">
+                                ${user.isActive ? 'Active' : 'Inactive'}
+                            </span>
+                        </span>
+                    </div>
+                </div>
+
+                ${additionalInfoHtml}
+            </div>
+        `;
+    }
+
+
+    function deactivateUser(userId, userName) {
+        document.getElementById('userNameToDeactivate').textContent = userName;
+        document.getElementById('deactivateForm').action = `/Admin/DeactivateUser?userId=${userId}`;
+        new bootstrap.Modal(document.getElementById('deactivateModal')).show();
+    }
+</script>

@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CharityMain.Models.Entities
@@ -19,37 +18,36 @@ namespace CharityMain.Models.Entities
         [StringLength(1000)]
         public string Description { get; set; } = string.Empty;
 
-        [Required]
         [StringLength(500)]
-        public string Mission { get; set; } = string.Empty;
+        public string? Mission { get; set; }
 
         [StringLength(200)]
         public string? Website { get; set; }
 
-        [Required]
-        [StringLength(200)]
-        public string Address { get; set; } = string.Empty;
+        [StringLength(100)]
+        public string? Address { get; set; }
 
-        [Required]
         [StringLength(50)]
-        public string City { get; set; } = string.Empty;
+        public string? City { get; set; }
 
-        [Required]
         [StringLength(50)]
-        public string Country { get; set; } = string.Empty;
+        public string? Country { get; set; }
 
-        [StringLength(10)]
+        [StringLength(20)]
         public string? PostalCode { get; set; }
 
         public bool IsApproved { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Navigation properties - exclude from validation
+        [StringLength(200)]
+        public string? LogoPath { get; set; }
+
+        public bool IsActive { get; set; } = true;
+
+        // Navigation properties
         [ForeignKey("UserId")]
-        [ValidateNever]  // Add this attribute
         public virtual ApplicationUser User { get; set; } = null!;
 
-        [ValidateNever]  // Add this attribute
         public virtual ICollection<Opportunity> Opportunities { get; set; } = new List<Opportunity>();
     }
 }

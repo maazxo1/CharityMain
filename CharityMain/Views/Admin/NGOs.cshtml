@@ -1,0 +1,508 @@
+﻿@model List<CharityMain.Models.Entities.NGO>
+@{
+    ViewData["Title"] = "NGO Management";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/ngo-management.css">
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1><i class="fas fa-building text-success"></i> NGO Management</h1>
+                    <p class="text-muted">Review and manage NGO registrations</p>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- NGO Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="stat-card total">
+                <div class="stat-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>@Model.Count</h3>
+                    <p>Total NGOs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="stat-card pending">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>@Model.Count(n => !n.IsApproved)</h3>
+                    <p>Pending Approval</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="stat-card approved">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>@Model.Count(n => n.IsApproved)</h3>
+                    <p>Approved NGOs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="filter-section mb-4">
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">
+                <i class="fas fa-list"></i> All NGOs
+            </button>
+            <button class="filter-btn" data-filter="pending">
+                <i class="fas fa-clock"></i> Pending
+            </button>
+            <button class="filter-btn" data-filter="approved">
+                <i class="fas fa-check"></i> Approved
+            </button>
+        </div>
+    </div>
+
+    <!-- NGOs List -->
+    <div class="ngos-container">
+        @if (Model.Any())
+        {
+            @foreach (var ngo in Model)
+            {
+                var status = ngo.IsApproved ? "approved" : "pending";
+
+                <div class="ngo-card" data-status="@status">
+                    <div class="ngo-header">
+                        <div class="ngo-info">
+                            <h4 class="ngo-name">@ngo.OrganizationName</h4>
+                            <p class="ngo-contact">
+                                <i class="fas fa-user"></i> @ngo.User?.FirstName @ngo.User?.LastName
+                                <span class="separator">•</span>
+                                <i class="fas fa-envelope"></i> @ngo.User?.Email
+                            </p>
+                        </div>
+                        <div class="ngo-status">
+                            @if (ngo.IsApproved)
+                            {
+                                <span class="status-badge approved">
+                                    <i class="fas fa-check-circle"></i> Approved
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-badge pending">
+                                    <i class="fas fa-clock"></i> Pending
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="ngo-content">
+                        <div class="ngo-description">
+                            <h6>Description:</h6>
+                            <p>@ngo.Description</p>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(ngo.Mission))
+                        {
+                            <div class="ngo-mission">
+                                <h6>Mission:</h6>
+                                <p>@ngo.Mission</p>
+                            </div>
+                        }
+
+                        <div class="ngo-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>@ngo.City, @ngo.Country</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(ngo.Website))
+                            {
+                                <div class="detail-item">
+                                    <i class="fas fa-globe"></i>
+                                    <a href="@ngo.Website" target="_blank">@ngo.Website</a>
+                                </div>
+                            }
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>Registered: @ngo.CreatedAt.ToString("MMM dd, yyyy")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ngo-actions">
+                        <button class="btn btn-outline-info btn-details" data-ngo-id="@ngo.Id">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+
+                        @if (!ngo.IsApproved)
+                        {
+                            <button class="btn btn-success btn-approve" data-ngo-id="@ngo.Id" data-ngo-name="@ngo.OrganizationName">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn btn-danger btn-reject" data-ngo-id="@ngo.Id" data-ngo-name="@ngo.OrganizationName">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-warning btn-reject" data-ngo-id="@ngo.Id" data-ngo-name="@ngo.OrganizationName">
+                                <i class="fas fa-ban"></i> Revoke Approval
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-building fa-3x"></i>
+                <h4>No NGO Registrations</h4>
+                <p>NGO registrations will appear here when organizations sign up.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- NGO Details Modal -->
+<div class="modal fade" id="ngoDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">NGO Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="ngoDetailsContent">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading NGO details...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve NGO Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Approve NGO</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="approveForm" method="post">
+                <div class="modal-body">
+                    <p>Are you sure you want to approve <strong id="ngoNameToApprove"></strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Approve NGO
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reject NGO Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Reject NGO</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="rejectForm" method="post">
+                <div class="modal-body">
+                    <p>Are you sure you want to reject <strong id="ngoNameToReject"></strong>?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Reject NGO
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Event listeners
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.filter-btn')) {
+                handleFilterClick(e);
+            }
+
+            if (e.target.closest('.btn-details')) {
+                e.preventDefault();
+                const button = e.target.closest('.btn-details');
+                const ngoId = button.dataset.ngoId;
+                viewNGODetails(ngoId);
+            }
+
+            if (e.target.closest('.btn-approve')) {
+                e.preventDefault();
+                const button = e.target.closest('.btn-approve');
+                const ngoId = button.dataset.ngoId;
+                const ngoName = button.dataset.ngoName;
+                showApproveModal(ngoId, ngoName);
+            }
+
+            if (e.target.closest('.btn-reject')) {
+                e.preventDefault();
+                const button = e.target.closest('.btn-reject');
+                const ngoId = button.dataset.ngoId;
+                const ngoName = button.dataset.ngoName;
+                showRejectModal(ngoId, ngoName);
+            }
+        });
+
+        // Auto-hide alerts
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                if (alert.parentElement) {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-20px)';
+                    setTimeout(() => alert.remove(), 300);
+                }
+            }, 5000);
+        });
+    });
+
+    function handleFilterClick(e) {
+        const filterBtn = e.target.closest('.filter-btn');
+        const filter = filterBtn.dataset.filter;
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        filterBtn.classList.add('active');
+
+        filterNGOs(filter);
+    }
+
+    function filterNGOs(filter) {
+        const ngoCards = document.querySelectorAll('.ngo-card');
+
+        ngoCards.forEach(card => {
+            const status = card.dataset.status;
+
+            if (filter === 'all' || status === filter) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    function viewNGODetails(ngoId) {
+        const modal = new bootstrap.Modal(document.getElementById('ngoDetailsModal'));
+        modal.show();
+
+        document.getElementById('ngoDetailsContent').innerHTML = `
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading NGO details...</p>
+            </div>
+        `;
+
+        fetch(`/Admin/GetNGODetails?ngoId=${ngoId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayNGODetails(data.ngo);
+                } else {
+                    document.getElementById('ngoDetailsContent').innerHTML = `
+                        <div class="text-center text-danger">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                            <p class="mt-2">Error: ${data.message}</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                document.getElementById('ngoDetailsContent').innerHTML = `
+                    <div class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        <p class="mt-2">Error: ${error.message}</p>
+                    </div>
+                `;
+            });
+    }
+
+    function displayNGODetails(ngo) {
+        let statusHtml = ngo.isApproved ?
+            `<span class="badge bg-success fs-6"><i class="fas fa-check-circle"></i> Approved</span>` :
+            `<span class="badge bg-warning fs-6"><i class="fas fa-clock"></i> Pending</span>`;
+
+        document.getElementById('ngoDetailsContent').innerHTML = `
+            <div class="ngo-details-view">
+                <div class="details-header">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <h3 class="mb-2">${ngo.organizationName}</h3>
+                            ${statusHtml}
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">NGO ID: ${ngo.id}</small><br>
+                            <small class="text-muted">Registered: ${ngo.createdAt}</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="info-section">
+                            <h5><i class="fas fa-info-circle text-primary"></i> Organization Information</h5>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <strong>Description:</strong>
+                                    <p>${ngo.description}</p>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Mission:</strong>
+                                    <p>${ngo.mission}</p>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Website:</strong>
+                                    <p>${ngo.website !== 'Not provided' ? `<a href="${ngo.website}" target="_blank">${ngo.website}</a>` : 'Not provided'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-section">
+                            <h5><i class="fas fa-map-marker-alt text-success"></i> Location Information</h5>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <strong>Address:</strong>
+                                    <p>${ngo.address}</p>
+                                </div>
+                                <div class="info-item">
+                                    <strong>City:</strong>
+                                    <p>${ngo.city}</p>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Country:</strong>
+                                    <p>${ngo.country}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-section mb-4">
+                    <h5><i class="fas fa-user text-info"></i> Contact Person</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Name:</strong><br>
+                            ${ngo.userInfo.name}
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Email:</strong><br>
+                            <a href="mailto:${ngo.userInfo.email}">${ngo.userInfo.email}</a>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Phone:</strong><br>
+                            ${ngo.userInfo.phone}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function showApproveModal(ngoId, ngoName) {
+        document.getElementById('ngoNameToApprove').textContent = ngoName;
+        document.getElementById('approveForm').action = `/Admin/ApproveNGO?ngoId=${ngoId}`;
+        new bootstrap.Modal(document.getElementById('approveModal')).show();
+    }
+
+    function showRejectModal(ngoId, ngoName) {
+        document.getElementById('ngoNameToReject').textContent = ngoName;
+        document.getElementById('rejectForm').action = `/Admin/RejectNGO?ngoId=${ngoId}`;
+        new bootstrap.Modal(document.getElementById('rejectModal')).show();
+    }
+</script>
+
+<style>
+    .ngo-details-view .info-section {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+        .ngo-details-view .info-section h5 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+    .ngo-details-view .info-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .ngo-details-view .info-item strong {
+        color: #495057;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .ngo-details-view .info-item p {
+        margin: 0;
+        color: #6c757d;
+        line-height: 1.5;
+    }
+
+    .details-header {
+        border-bottom: 2px solid #dee2e6;
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+    }
+</style>
