@@ -1,0 +1,195 @@
+﻿@model CharityMain.Models.Entities.NGO
+@{
+    ViewData["Title"] = "NGO Dashboard";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/ngo-dashboard.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<div class="dashboard-container">
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle alert-icon"></i>
+            <div class="alert-content">
+                <p>@TempData["SuccessMessage"]</p>
+            </div>
+            <button type="button" class="alert-dismiss" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    }
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">@Model.OrganizationName</h1>
+        <p class="dashboard-subtitle">Manage your volunteer opportunities and organization profile</p>
+    </div>
+
+    <!-- Organization Status Alert -->
+    <div class="alert @(Model.IsApproved ? "alert-success" : "alert-warning")">
+        <i class="fas @(Model.IsApproved ? "fa-check-circle" : "fa-clock") alert-icon"></i>
+        <div class="alert-content">
+            <h5>@(Model.IsApproved ? "Organization Verified" : "Profile Under Review")</h5>
+            <p>
+                @if (Model.IsApproved)
+                {
+                    <text>Your organization has been verified and approved. You can now create volunteer opportunities and manage applications.</text>
+                }
+                else
+                {
+                    <text>Your organization profile is currently being reviewed by our verification team. This process typically takes 1-2 business days. You'll receive email notification once approved.</text>
+                }
+            </p>
+        </div>
+    </div>
+
+    <!-- Status Cards -->
+    <div class="status-grid">
+        <div class="status-card">
+            <div class="status-card-header">
+                <div class="status-card-icon primary">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+            </div>
+            <div class="status-card-value">0</div>
+            <div class="status-card-label">Active Opportunities</div>
+            <div class="status-card-trend trend-neutral">
+                <i class="fas fa-minus"></i>
+                <span>No opportunities yet</span>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <div class="status-card-header">
+                <div class="status-card-icon success">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="status-card-value">0</div>
+            <div class="status-card-label">Volunteer Applications</div>
+            <div class="status-card-trend trend-neutral">
+                <i class="fas fa-minus"></i>
+                <span>Awaiting opportunities</span>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <div class="status-card-header">
+                <div class="status-card-icon info">
+                    <i class="fas fa-user-check"></i>
+                </div>
+            </div>
+            <div class="status-card-value">0</div>
+            <div class="status-card-label">Active Volunteers</div>
+            <div class="status-card-trend trend-neutral">
+                <i class="fas fa-minus"></i>
+                <span>No active volunteers</span>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <div class="status-card-header">
+                <div class="status-card-icon warning">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+            <div class="status-card-value">0</div>
+            <div class="status-card-label">Hours Contributed</div>
+            <div class="status-card-trend trend-neutral">
+                <i class="fas fa-minus"></i>
+                <span>No hours logged</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Actions -->
+    @if (Model.IsApproved)
+    {
+        <div class="actions-section">
+            <div class="actions-grid">
+                <div class="action-card">
+                    <div class="action-card-header">
+                        <div class="action-card-icon">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="action-card-title">Create Opportunity</div>
+                    </div>
+                    <div class="action-card-description">
+                        Post new volunteer opportunities to connect with passionate volunteers in your community.
+                    </div>
+                    <button class="btn btn-primary" onclick="alert('Feature coming soon!')">
+                        <i class="fas fa-plus"></i>
+                        Create New Opportunity
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="actions-section">
+            <div class="actions-grid">
+                <div class="action-card">
+                    <div class="action-card-header">
+                        <div class="action-card-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div class="action-card-title">Awaiting Verification</div>
+                    </div>
+                    <div class="action-card-description">
+                        Once your organization is verified, you'll be able to create volunteer opportunities and manage applications.
+                    </div>
+                    <button class="btn btn-primary" disabled>
+                        <i class="fas fa-lock"></i>
+                        Awaiting Approval
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Organization Profile Summary -->
+    <div class="quick-stats">
+        <div class="quick-stats-header">
+            <h3 class="quick-stats-title">Organization Profile</h3>
+            <small class="text-muted">Last updated: @Model.CreatedAt.ToString("MMM dd, yyyy")</small>
+        </div>
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-value">@Model.OrganizationName</div>
+                <div class="stat-label">Organization Name</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">@Model.City, @Model.Country</div>
+                <div class="stat-label">Location</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">@(Model.IsApproved ? "Verified" : "Pending")</div>
+                <div class="stat-label">Verification Status</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">@((DateTime.UtcNow - Model.CreatedAt).Days) days</div>
+                <div class="stat-label">Member Since</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-hide success messages after 5 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert-success');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                if (alert.parentElement) {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-20px)';
+                    setTimeout(() => alert.remove(), 300);
+                }
+            }, 5000);
+        });
+    });
+</script>
