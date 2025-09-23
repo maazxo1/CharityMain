@@ -32,6 +32,13 @@ namespace CharityMain.Models.Entities
         public int CurrentVolunteers { get; set; } = 0;
 
         public OpportunityStatus Status { get; set; } = OpportunityStatus.Active;
+
+        // NEW PROPERTIES - Added manually to database
+        [StringLength(100)]
+        public string? Category { get; set; }
+
+        public bool IsUrgent { get; set; } = false;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         // Navigation properties

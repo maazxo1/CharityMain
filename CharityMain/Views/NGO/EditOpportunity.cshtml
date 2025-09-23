@@ -1,0 +1,179 @@
+﻿@model CharityMain.Models.Entities.Opportunity
+@{
+    ViewData["Title"] = "Edit Opportunity";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4><i class="fas fa-edit"></i> Edit Opportunity</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form method="post" action="@Url.Action("EditOpportunity", new { id = Model.Id })">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="Title" class="form-label required">Opportunity Title</label>
+                            <input type="text" class="form-control" id="Title" name="Title"
+                                   value="@Model.Title" maxlength="100" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Description" class="form-label required">Description</label>
+                            <textarea class="form-control" id="Description" name="Description" rows="4"
+                                      maxlength="1000" required>@Model.Description</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Location" class="form-label required">Location</label>
+                            <input type="text" class="form-control" id="Location" name="Location"
+                                   value="@Model.Location" maxlength="100" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="RequiredSkills" class="form-label">Required Skills (Optional)</label>
+                            <input type="text" class="form-control" id="RequiredSkills" name="RequiredSkills"
+                                   value="@Model.RequiredSkills" maxlength="500" />
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="StartDate" class="form-label required">Start Date</label>
+                                <input type="date" class="form-control" id="StartDate" name="StartDate"
+                                       value="@Model.StartDate.ToString("yyyy-MM-dd")" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="EndDate" class="form-label required">End Date</label>
+                                <input type="date" class="form-control" id="EndDate" name="EndDate"
+                                       value="@Model.EndDate.ToString("yyyy-MM-dd")" required />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="MaxVolunteers" class="form-label required">Maximum Volunteers Needed</label>
+                            <input type="number" class="form-control" id="MaxVolunteers" name="MaxVolunteers"
+                                   value="@Model.MaxVolunteers" min="1" max="100" required />
+                            @if (Model.CurrentVolunteers > 0)
+                            {
+                                <small class="form-text text-info">
+                                    <i class="fas fa-info-circle"></i> Currently @Model.CurrentVolunteers volunteer(s) are registered
+                                </small>
+                            }
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Status" class="form-label required">Status</label>
+                            <select class="form-select" id="Status" name="Status" required>
+                                <option value="0">Active - Open for applications</option>
+                                <option value="1">Inactive - Not accepting applications</option>
+                                <option value="2">Completed - Finished</option>
+                                <option value="3">Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Category" class="form-label">Category (Optional)</label>
+                            <select class="form-select" id="Category" name="Category">
+                                <option value="">Select a category...</option>
+                                <option value="Education">Education</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Environment">Environment</option>
+                                <option value="Community">Community Service</option>
+                                <option value="Youth">Youth Development</option>
+                                <option value="Elderly">Elderly Care</option>
+                                <option value="Animals">Animal Welfare</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Arts">Arts & Culture</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="IsUrgent" name="IsUrgent" value="true" />
+                                <label class="form-check-label" for="IsUrgent">
+                                    <i class="fas fa-exclamation-triangle text-warning"></i> Mark as Urgent
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("MyOpportunities")" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Update Opportunity
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript handles all the selections - NO RAZOR CONFLICTS -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set Status dropdown value
+        const statusValue = @((int)Model.Status);
+        document.getElementById('Status').value = statusValue;
+
+        // Set Category dropdown value
+        const categoryValue = '@Html.Raw(Model.Category ?? "")';
+        if (categoryValue) {
+            document.getElementById('Category').value = categoryValue;
+        }
+
+        // Set IsUrgent checkbox
+        const isUrgent = @Model.IsUrgent.ToString().ToLower();
+        document.getElementById('IsUrgent').checked = isUrgent;
+
+        // Date validation
+        document.getElementById('StartDate').addEventListener('change', function() {
+            document.getElementById('EndDate').setAttribute('min', this.value);
+        });
+
+        // Prevent max volunteers from being less than current volunteers
+        const maxVolunteersInput = document.getElementById('MaxVolunteers');
+        const currentVolunteers = @Model.CurrentVolunteers;
+
+        maxVolunteersInput.addEventListener('change', function() {
+            if (parseInt(this.value) < currentVolunteers) {
+                alert(`Cannot set max volunteers below current volunteer count (${currentVolunteers})`);
+                this.value = Math.max(currentVolunteers, 1);
+            }
+        });
+    });
+</script>
+
+<style>
+    .form-label.required::after {
+        content: " *";
+        color: red;
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+    }
+
+    .btn {
+        border-radius: 8px;
+    }
+</style>

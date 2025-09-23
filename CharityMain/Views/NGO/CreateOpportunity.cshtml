@@ -1,0 +1,353 @@
+﻿@model CharityMain.Models.Entities.Opportunity
+@{
+    ViewData["Title"] = "Create Opportunity";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/opportunity-form.css">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+
+<div class="form-container">
+    <div class="form-header animate__animated animate__fadeInDown">
+        <div class="form-icon">
+            <i class="fas fa-plus"></i>
+        </div>
+        <div class="form-title-section">
+            <h1 class="form-title">Create New Opportunity</h1>
+            <p class="form-subtitle">Connect with passionate volunteers and make a difference in your community</p>
+        </div>
+        <div class="form-steps">
+            <div class="step active" data-step="1">
+                <span class="step-number">1</span>
+                <span class="step-label">Details</span>
+            </div>
+            <div class="step" data-step="2">
+                <span class="step-number">2</span>
+                <span class="step-label">Schedule</span>
+            </div>
+            <div class="step" data-step="3">
+                <span class="step-number">3</span>
+                <span class="step-label">Requirements</span>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert-modern error animate__animated animate__fadeInDown">
+            <div class="alert-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="alert-content">
+                <strong>Error</strong>
+                <p>@TempData["ErrorMessage"]</p>
+            </div>
+            <button class="alert-dismiss" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    }
+
+    <div class="form-card animate__animated animate__fadeInUp">
+        <form method="post" action="@Url.Action("CreateOpportunity")" id="opportunityForm" novalidate>
+            @Html.AntiForgeryToken()
+
+            <!-- Step 1: Basic Details -->
+            <div class="step-content active" data-step="1">
+                <div class="step-header">
+                    <h3>Basic Information</h3>
+                    <p>Tell us about your volunteer opportunity</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="Title" class="form-label">
+                        <i class="fas fa-tag"></i>
+                        Opportunity Title
+                        <span class="required">*</span>
+                    </label>
+                    <input type="text"
+                           class="form-control"
+                           id="Title"
+                           name="Title"
+                           maxlength="100"
+                           required
+                           placeholder="e.g., Community Garden Cleanup"
+                           autocomplete="off" />
+                    <div class="field-hint">Give your opportunity a clear, compelling title</div>
+                    <div class="error-message" id="Title-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="Description" class="form-label">
+                        <i class="fas fa-align-left"></i>
+                        Description
+                        <span class="required">*</span>
+                    </label>
+                    <textarea class="form-control"
+                              id="Description"
+                              name="Description"
+                              rows="5"
+                              maxlength="1000"
+                              required
+                              placeholder="Describe what volunteers will do, the impact they'll make, and what to expect..."></textarea>
+                    <div class="field-hint">
+                        <span>Be specific about tasks, schedule, and benefits</span>
+                        <span class="char-count">0/1000</span>
+                    </div>
+                    <div class="error-message" id="Description-error"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Location" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Location
+                            <span class="required">*</span>
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               id="Location"
+                               name="Location"
+                               maxlength="100"
+                               required
+                               placeholder="e.g., Karachi Community Center"
+                               autocomplete="address-line1" />
+                        <div class="error-message" id="Location-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Category" class="form-label">
+                            <i class="fas fa-folder"></i>
+                            Category
+                        </label>
+                        <select class="form-control" id="Category" name="Category">
+                            <option value="">Select a category...</option>
+                            <option value="Education">🎓 Education</option>
+                            <option value="Healthcare">🏥 Healthcare</option>
+                            <option value="Environment">🌱 Environment</option>
+                            <option value="Community">🏘️ Community Service</option>
+                            <option value="Youth">👶 Youth Development</option>
+                            <option value="Elderly">👴 Elderly Care</option>
+                            <option value="Animals">🐾 Animal Welfare</option>
+                            <option value="Technology">💻 Technology</option>
+                            <option value="Arts">🎨 Arts & Culture</option>
+                            <option value="Other">📂 Other</option>
+                        </select>
+                        <div class="field-hint">Helps volunteers find relevant opportunities</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Schedule -->
+            <div class="step-content" data-step="2">
+                <div class="step-header">
+                    <h3>Schedule & Duration</h3>
+                    <p>When will this opportunity take place?</p>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="StartDate" class="form-label">
+                            <i class="fas fa-calendar-plus"></i>
+                            Start Date
+                            <span class="required">*</span>
+                        </label>
+                        <input type="date"
+                               class="form-control"
+                               id="StartDate"
+                               name="StartDate"
+                               required />
+                        <div class="error-message" id="StartDate-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="EndDate" class="form-label">
+                            <i class="fas fa-calendar-check"></i>
+                            End Date
+                            <span class="required">*</span>
+                        </label>
+                        <input type="date"
+                               class="form-control"
+                               id="EndDate"
+                               name="EndDate"
+                               required />
+                        <div class="error-message" id="EndDate-error"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="MaxVolunteers" class="form-label">
+                        <i class="fas fa-users"></i>
+                        Maximum Volunteers Needed
+                        <span class="required">*</span>
+                    </label>
+                    <div class="number-input-group">
+                        <button type="button" class="number-btn minus" onclick="adjustNumber('MaxVolunteers', -1)">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number"
+                               class="form-control number-input"
+                               id="MaxVolunteers"
+                               name="MaxVolunteers"
+                               value="1"
+                               min="1"
+                               max="100"
+                               required />
+                        <button type="button" class="number-btn plus" onclick="adjustNumber('MaxVolunteers', 1)">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div class="field-hint">How many volunteers do you need for this opportunity?</div>
+                    <div class="error-message" id="MaxVolunteers-error"></div>
+                </div>
+
+                <div class="duration-preview">
+                    <div class="preview-card">
+                        <h4>Duration Preview</h4>
+                        <div class="duration-info">
+                            <span class="duration-text" id="durationText">Select dates to see duration</span>
+                            <span class="duration-icon"><i class="fas fa-clock"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Requirements -->
+            <div class="step-content" data-step="3">
+                <div class="step-header">
+                    <h3>Requirements & Settings</h3>
+                    <p>Additional details and preferences</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="RequiredSkills" class="form-label">
+                        <i class="fas fa-star"></i>
+                        Required Skills
+                        <span class="optional">(Optional)</span>
+                    </label>
+                    <textarea class="form-control"
+                              id="RequiredSkills"
+                              name="RequiredSkills"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="e.g., Basic computer skills, Teaching experience, Physical fitness, etc."></textarea>
+                    <div class="field-hint">
+                        <span>List any specific skills or requirements. Leave blank if none needed.</span>
+                        <span class="char-count">0/500</span>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="setting-item">
+                        <div class="setting-control">
+                            <input type="checkbox"
+                                   class="setting-checkbox"
+                                   id="IsUrgent"
+                                   name="IsUrgent"
+                                   value="true" />
+                            <label for="IsUrgent" class="setting-label">
+                                <div class="setting-info">
+                                    <div class="setting-title">
+                                        <i class="fas fa-bolt"></i>
+                                        Mark as Urgent
+                                    </div>
+                                    <div class="setting-description">
+                                        Urgent opportunities appear first in search results
+                                    </div>
+                                </div>
+                                <div class="setting-toggle"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="opportunity-summary">
+                    <h4>Opportunity Summary</h4>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <i class="fas fa-tag"></i>
+                            <span id="summaryTitle">Title will appear here</span>
+                        </div>
+                        <div class="summary-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="summaryLocation">Location will appear here</span>
+                        </div>
+                        <div class="summary-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span id="summaryDates">Dates will appear here</span>
+                        </div>
+                        <div class="summary-item">
+                            <i class="fas fa-users"></i>
+                            <span id="summaryVolunteers">1 volunteer needed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="form-navigation">
+                <button type="button"
+                        class="nav-btn secondary"
+                        id="prevBtn"
+                        onclick="previousStep()"
+                        style="display: none;">
+                    <i class="fas fa-arrow-left"></i>
+                    Previous
+                </button>
+
+                <div class="nav-center">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <span class="progress-text">Step 1 of 3</span>
+                </div>
+
+                <button type="button"
+                        class="nav-btn primary"
+                        id="nextBtn"
+                        onclick="nextStep()">
+                    Next
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+
+                <button type="submit"
+                        class="nav-btn success"
+                        id="submitBtn"
+                        style="display: none;">
+                    <i class="fas fa-plus"></i>
+                    Create Opportunity
+                </button>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <a href="@Url.Action("Index")" class="quick-action">
+                    <i class="fas fa-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="@Url.Action("MyOpportunities")" class="quick-action">
+                    <i class="fas fa-list"></i>
+                    <span>My Opportunities</span>
+                </a>
+                <button type="button" class="quick-action" onclick="saveDraft()">
+                    <i class="fas fa-save"></i>
+                    <span>Save Draft</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Help Tips -->
+    <div class="tips-card animate__animated animate__fadeInUp">
+        <h4>💡 Tips for Creating Great Opportunities</h4>
+        <ul class="tips-list">
+            <li><strong>Be Specific:</strong> Clear titles and detailed descriptions attract the right volunteers</li>
+            <li><strong>Set Expectations:</strong> Include time commitment, location, and what volunteers should bring</li>
+            <li><strong>Show Impact:</strong> Explain how volunteers will make a difference</li>
+            <li><strong>Stay Realistic:</strong> Don't overestimate volunteer numbers needed</li>
+            <li><strong>Plan Ahead:</strong> Give volunteers enough time to plan and prepare</li>
+        </ul>
+    </div>
+</div>
+
+<script src="~/js/opportunity-form.js"></script>
