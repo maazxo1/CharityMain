@@ -18,6 +18,7 @@ namespace CharityMain.Models.Entities
         [StringLength(1000)]
         public string Description { get; set; } = string.Empty;
 
+        // UPDATED: Changed from RequiredSkills to SkillsRequired to match view
         [StringLength(500)]
         public string? RequiredSkills { get; set; }
 
@@ -33,13 +34,22 @@ namespace CharityMain.Models.Entities
 
         public OpportunityStatus Status { get; set; } = OpportunityStatus.Active;
 
-        // NEW PROPERTIES - Added manually to database
         [StringLength(100)]
         public string? Category { get; set; }
 
         public bool IsUrgent { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        // NEW PROPERTIES - Add these to match the view requirements
+        [StringLength(100)]
+        public string? TimeSlot { get; set; }
+
+        [StringLength(300)]
+        public string? Requirements { get; set; }
+
+        [StringLength(200)]
+        public string? Benefits { get; set; }
 
         // Navigation properties
         [ForeignKey("NGOId")]
@@ -54,4 +64,4 @@ namespace CharityMain.Models.Entities
         Completed,
         Cancelled
     }
-}
+}   

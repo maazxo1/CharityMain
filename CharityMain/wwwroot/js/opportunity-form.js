@@ -36,6 +36,137 @@ function initializeForm() {
     updateProgress();
 }
 
+// MAIN NAVIGATION FUNCTIONS (THESE WERE MISSING!)
+function nextStep() {
+    const currentStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
+
+    // Validate current step before proceeding
+    if (!validateCurrentStep()) {
+        return;
+    }
+
+    if (currentStep < totalSteps) {
+        // Hide current step
+        currentStepContent.classList.remove('active');
+        currentStepContent.style.display = 'none';
+
+        // Move to next step
+        currentStep++;
+
+        // Show next step
+        const nextStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
+        nextStepContent.classList.add('active');
+        nextStepContent.style.display = 'block';
+
+        // Update UI elements
+        updateProgress();
+        updateStepIndicators();
+        updateNavigationButtons();
+        updateSummary();
+
+        // Add animation
+        nextStepContent.classList.add('animate__animated', 'animate__fadeInRight');
+        setTimeout(() => {
+            nextStepContent.classList.remove('animate__animated', 'animate__fadeInRight');
+        }, 500);
+    }
+}
+
+function previousStep() {
+    if (currentStep > 1) {
+        // Hide current step
+        const currentStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
+        currentStepContent.classList.remove('active');
+        currentStepContent.style.display = 'none';
+
+        // Move to previous step
+        currentStep--;
+
+        // Show previous step
+        const prevStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
+        prevStepContent.classList.add('active');
+        prevStepContent.style.display = 'block';
+
+        // Update UI elements
+        updateProgress();
+        updateStepIndicators();
+        updateNavigationButtons();
+
+        // Add animation
+        prevStepContent.classList.add('animate__animated', 'animate__fadeInLeft');
+        setTimeout(() => {
+            prevStepContent.classList.remove('animate__animated', 'animate__fadeInLeft');
+        }, 500);
+    }
+}
+
+function validateCurrentStep() {
+    const currentStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
+    const inputs = currentStepContent.querySelectorAll('input[required], textarea[required], select[required]');
+    let isValid = true;
+
+    inputs.forEach(input => {
+        if (!validateField(input)) {
+            isValid = false;
+        }
+    });
+
+    if (!isValid) {
+        showNotification('Please fill in all required fields before proceeding.', 'error');
+    }
+
+    return isValid;
+}
+
+function updateProgress() {
+    const progressFill = document.querySelector('.progress-fill');
+    const progressText = document.querySelector('.progress-text');
+
+    if (progressFill) {
+        const percentage = ((currentStep - 1) / (totalSteps - 1)) * 100;
+        progressFill.style.width = `${percentage}%`;
+    }
+
+    if (progressText) {
+        progressText.textContent = `Step ${currentStep} of ${totalSteps}`;
+    }
+}
+
+function updateStepIndicators() {
+    const stepIndicators = document.querySelectorAll('.form-steps .step');
+
+    stepIndicators.forEach((step, index) => {
+        const stepNumber = index + 1;
+        step.classList.remove('active', 'completed');
+
+        if (stepNumber < currentStep) {
+            step.classList.add('completed');
+        } else if (stepNumber === currentStep) {
+            step.classList.add('active');
+        }
+    });
+}
+
+function updateNavigationButtons() {
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (prevBtn) {
+        prevBtn.style.display = currentStep > 1 ? 'flex' : 'none';
+    }
+
+    if (nextBtn && submitBtn) {
+        if (currentStep === totalSteps) {
+            nextBtn.style.display = 'none';
+            submitBtn.style.display = 'flex';
+        } else {
+            nextBtn.style.display = 'flex';
+            submitBtn.style.display = 'none';
+        }
+    }
+}
+
 // Date Management
 function setDefaultDates() {
     const today = new Date();
@@ -74,58 +205,47 @@ function setDefaultDates() {
             updateSummary();
         });
     }
-
-    // Initial duration update
-    updateDurationPreview();
 }
 
 function updateDurationPreview() {
-    const startDate = document.getElementById('StartDate')?.value;
-    const endDate = document.getElementById('EndDate')?.value;
-    const durationText = document.getElementById('durationText');
+    const startInput = document.getElementById('StartDate');
+    const endInput = document.getElementById('EndDate');
+    const durationElement = document.getElementById('duration-preview');
 
-    if (!durationText) return;
+    if (startInput && endInput && durationElement) {
+        const startDate = new Date(startInput.value);
+        const endDate = new Date(endInput.value);
 
-    if (startDate && endDate) {
-        const start = new Date(startDate);
-        const end = new Date(endDate);
-        const diffTime = Math.abs(end - start);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (startInput.value && endInput.value && startDate < endDate) {
+            const timeDiff = endDate.getTime() - startDate.getTime();
+            const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
 
-        if (diffDays === 0) {
-            durationText.textContent = 'Same day event';
-        } else if (diffDays === 1) {
-            durationText.textContent = '1 day duration';
+            durationElement.textContent = daysDiff === 1 ? '1 day' : `${daysDiff} days`;
+            durationElement.style.display = 'block';
         } else {
-            durationText.textContent = `${diffDays} days duration`;
+            durationElement.style.display = 'none';
         }
-
-        durationText.style.color = 'var(--success-color)';
-    } else {
-        durationText.textContent = 'Select dates to see duration';
-        durationText.style.color = 'var(--gray-500)';
     }
 }
 
 // Character Counters
 function initializeCharCounters() {
-    const textareas = document.querySelectorAll('textarea[maxlength]');
+    const textareas = document.querySelectorAll('textarea[data-max-length]');
 
     textareas.forEach(textarea => {
-        const maxLength = parseInt(textarea.getAttribute('maxlength'));
-        const counterElement = textarea.parentNode.querySelector('.char-count');
+        const maxLength = parseInt(textarea.getAttribute('data-max-length'));
+        const counterId = textarea.id + '-counter';
+        const counterElement = document.getElementById(counterId);
 
         if (counterElement) {
             const updateCounter = () => {
                 const currentLength = textarea.value.length;
                 counterElement.textContent = `${currentLength}/${maxLength}`;
 
-                // Color coding
-                const percentage = (currentLength / maxLength) * 100;
-                if (percentage >= 90) {
-                    counterElement.style.color = 'var(--danger-color)';
-                } else if (percentage >= 75) {
+                if (currentLength > maxLength * 0.9) {
                     counterElement.style.color = 'var(--warning-color)';
+                } else if (currentLength >= maxLength) {
+                    counterElement.style.color = 'var(--danger-color)';
                 } else {
                     counterElement.style.color = 'var(--gray-400)';
                 }
@@ -194,3 +314,248 @@ function validateField(field) {
                 }
             }
             break;
+
+        case 'EndDate':
+            if (value) {
+                const startDate = document.getElementById('StartDate').value;
+                if (startDate && new Date(value) <= new Date(startDate)) {
+                    isValid = false;
+                    errorMessage = 'End date must be after start date';
+                }
+            }
+            break;
+
+        case 'MaxVolunteers':
+            if (value && parseInt(value) < 1) {
+                isValid = false;
+                errorMessage = 'Must need at least 1 volunteer';
+            }
+            break;
+    }
+
+    // Update error display
+    if (isValid) {
+        clearFieldError(field);
+    } else {
+        showFieldError(field, errorMessage);
+    }
+
+    return isValid;
+}
+
+function clearFieldError(field) {
+    const errorElement = document.getElementById(`${field.name}-error`);
+    if (errorElement) {
+        errorElement.textContent = '';
+        errorElement.style.display = 'none';
+    }
+    field.classList.remove('is-invalid');
+}
+
+function showFieldError(field, message) {
+    const errorElement = document.getElementById(`${field.name}-error`);
+    if (errorElement) {
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+    }
+    field.classList.add('is-invalid');
+}
+
+function getFieldLabel(fieldName) {
+    const field = document.querySelector(`[name="${fieldName}"]`);
+    const label = document.querySelector(`label[for="${fieldName}"]`);
+    return label ? label.textContent.replace('*', '').trim() : fieldName;
+}
+
+// Real-time Updates
+function initializeRealTimeUpdates() {
+    const form = document.getElementById('opportunityForm');
+    if (!form) return;
+
+    const inputs = form.querySelectorAll('input, textarea, select');
+    inputs.forEach(input => {
+        input.addEventListener('input', updateSummary);
+        input.addEventListener('change', updateSummary);
+    });
+}
+
+function updateSummary() {
+    const title = document.getElementById('Title')?.value || 'Untitled Opportunity';
+    const location = document.getElementById('Location')?.value || 'Location TBD';
+    const startDate = document.getElementById('StartDate')?.value;
+    const endDate = document.getElementById('EndDate')?.value;
+    const maxVolunteers = document.getElementById('MaxVolunteers')?.value || '1';
+
+    // Update summary elements
+    const summaryTitle = document.getElementById('summaryTitle');
+    const summaryLocation = document.getElementById('summaryLocation');
+    const summaryDates = document.getElementById('summaryDates');
+    const summaryVolunteers = document.getElementById('summaryVolunteers');
+
+    if (summaryTitle) summaryTitle.textContent = title;
+    if (summaryLocation) summaryLocation.textContent = location;
+
+    if (summaryDates) {
+        if (startDate && endDate) {
+            const start = new Date(startDate).toLocaleDateString();
+            const end = new Date(endDate).toLocaleDateString();
+            summaryDates.textContent = `${start} - ${end}`;
+        } else if (startDate) {
+            summaryDates.textContent = `From ${new Date(startDate).toLocaleDateString()}`;
+        } else {
+            summaryDates.textContent = 'Dates will appear here';
+        }
+    }
+
+    if (summaryVolunteers) {
+        const count = parseInt(maxVolunteers) || 1;
+        summaryVolunteers.textContent = `${count} volunteer${count !== 1 ? 's' : ''} needed`;
+    }
+}
+
+// Number Adjusters
+function initializeNumberAdjusters() {
+    const numberInputs = document.querySelectorAll('.number-adjuster-group');
+
+    numberInputs.forEach(group => {
+        const input = group.querySelector('input[type="number"]');
+        const decreaseBtn = group.querySelector('.number-decrease');
+        const increaseBtn = group.querySelector('.number-increase');
+
+        if (decreaseBtn) {
+            decreaseBtn.addEventListener('click', () => {
+                const currentValue = parseInt(input.value) || 0;
+                const min = parseInt(input.getAttribute('min')) || 0;
+                if (currentValue > min) {
+                    input.value = currentValue - 1;
+                    input.dispatchEvent(new Event('input'));
+                }
+            });
+        }
+
+        if (increaseBtn) {
+            increaseBtn.addEventListener('click', () => {
+                const currentValue = parseInt(input.value) || 0;
+                const max = parseInt(input.getAttribute('max')) || 999;
+                if (currentValue < max) {
+                    input.value = currentValue + 1;
+                    input.dispatchEvent(new Event('input'));
+                }
+            });
+        }
+    });
+}
+
+// Form Submission
+function initializeFormSubmission() {
+    const form = document.getElementById('opportunityForm');
+    if (!form) return;
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        // Final validation
+        if (!validateAllFields()) {
+            showNotification('Please fix all errors before submitting.', 'error');
+            return;
+        }
+
+        // Show loading state
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                form.submit();
+            }, 500);
+        }
+    });
+}
+
+function validateAllFields() {
+    const form = document.getElementById('opportunityForm');
+    const inputs = form.querySelectorAll('input[required], textarea[required], select[required]');
+    let isValid = true;
+
+    inputs.forEach(input => {
+        if (!validateField(input)) {
+            isValid = false;
+        }
+    });
+
+    return isValid;
+}
+
+// Draft Management
+function saveDraft() {
+    const form = document.getElementById('opportunityForm');
+    const formData = new FormData(form);
+    const draftData = {};
+
+    for (let [key, value] of formData.entries()) {
+        draftData[key] = value;
+    }
+
+    localStorage.setItem('opportunityDraft', JSON.stringify(draftData));
+    showNotification('Draft saved successfully!', 'success');
+}
+
+function loadDraft() {
+    const draftData = localStorage.getItem('opportunityDraft');
+    if (!draftData) return;
+
+    try {
+        const draft = JSON.parse(draftData);
+        Object.keys(draft).forEach(key => {
+            const element = document.getElementById(key) || document.querySelector(`[name="${key}"]`);
+            if (element) {
+                element.value = draft[key];
+            }
+        });
+
+        updateSummary();
+        showNotification('Draft loaded', 'info');
+    } catch (e) {
+        console.warn('Could not load draft:', e);
+    }
+}
+
+// Utility Functions
+function autoHideAlerts() {
+    const alerts = document.querySelectorAll('.alert-modern');
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            if (alert.parentElement) {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => alert.remove(), 300);
+            }
+        }, 5000);
+    });
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `alert-modern ${type} animate__animated animate__fadeInDown`;
+    notification.innerHTML = `
+        <div class="alert-icon">
+            <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+        </div>
+        <div class="alert-content">
+            <p>${message}</p>
+        </div>
+        <button class="alert-dismiss" onclick="this.parentElement.remove()">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+
+    document.querySelector('.form-container').insertBefore(notification, document.querySelector('.form-card'));
+
+    setTimeout(() => {
+        if (notification.parentElement) {
+            notification.remove();
+        }
+    }, 4000);
+}

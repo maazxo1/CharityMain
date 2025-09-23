@@ -281,7 +281,7 @@ namespace CharityMain.Controllers
                     // Update fields
                     opportunity.Title = model.Title;
                     opportunity.Description = model.Description;
-                    opportunity.RequiredSkills = model.RequiredSkills;
+                  
                     opportunity.Location = model.Location;
                     opportunity.StartDate = model.StartDate;
                     opportunity.EndDate = model.EndDate;
