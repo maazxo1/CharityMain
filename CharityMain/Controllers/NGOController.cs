@@ -19,7 +19,7 @@ namespace CharityMain.Controllers
             _userManager = userManager;
         }
 
-        // EXISTING CODE - Dashboard
+        // Dashboard
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);
@@ -27,7 +27,6 @@ namespace CharityMain.Controllers
 
             if (ngo == null)
             {
-                // NGO hasn't completed profile setup yet
                 return RedirectToAction("CreateProfile");
             }
 
@@ -47,7 +46,7 @@ namespace CharityMain.Controllers
             return View(ngo);
         }
 
-        // EXISTING CODE - CreateProfile (keeping as is)
+        // CreateProfile
         public IActionResult CreateProfile()
         {
             return View();
@@ -81,28 +80,14 @@ namespace CharityMain.Controllers
 
                 try
                 {
-                    // Create new NGO profile
-                    var ngo = new NGO
-                    {
-                        UserId = user.Id,
-                        OrganizationName = model.OrganizationName,
-                        Description = model.Description,
-                        Mission = model.Mission ?? string.Empty,
-                        Website = model.Website,
-                        Address = model.Address,
-                        City = model.City,
-                        Country = model.Country,
-                        PostalCode = model.PostalCode,
-                        IsApproved = false,
-                        CreatedAt = DateTime.UtcNow,
-                        IsActive = true,
-                        LogoPath = null
-                    };
+                    model.UserId = user.Id;
+                    model.CreatedAt = DateTime.UtcNow;
+                    model.IsApproved = false; // Requires admin approval
 
-                    _context.NGOs.Add(ngo);
+                    _context.NGOs.Add(model);
                     await _context.SaveChangesAsync();
 
-                    TempData["SuccessMessage"] = "Profile submitted successfully! Your organization will be reviewed and approved by our admin team.";
+                    TempData["SuccessMessage"] = "NGO profile created successfully! Waiting for admin approval.";
                     return RedirectToAction("Index");
                 }
                 catch (Exception ex)
@@ -114,9 +99,7 @@ namespace CharityMain.Controllers
             return View(model);
         }
 
-        // NEW METHODS FOR OPPORTUNITY MANAGEMENT
-
-        // GET: My Opportunities
+        // My Opportunities
         public async Task<IActionResult> MyOpportunities()
         {
             var user = await _userManager.GetUserAsync(User);
@@ -124,7 +107,7 @@ namespace CharityMain.Controllers
 
             if (ngo == null || !ngo.IsApproved)
             {
-                TempData["ErrorMessage"] = "Your NGO profile needs to be approved before you can manage opportunities.";
+                TempData["ErrorMessage"] = "Your NGO profile needs to be approved.";
                 return RedirectToAction("Index");
             }
 
@@ -153,7 +136,8 @@ namespace CharityMain.Controllers
             var opportunity = new Opportunity
             {
                 StartDate = DateTime.Today.AddDays(7), // Default to 1 week from now
-                EndDate = DateTime.Today.AddMonths(1)  // Default to 1 month from now
+                EndDate = DateTime.Today.AddMonths(1),  // Default to 1 month from now
+                MaxVolunteers = 1
             };
 
             return View(opportunity);
@@ -169,7 +153,7 @@ namespace CharityMain.Controllers
             ModelState.Remove("Applications");
 
             var user = await _userManager.GetUserAsync(User);
-            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId ==  user.Id);
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
 
             if (ngo == null || !ngo.IsApproved)
             {
@@ -278,15 +262,20 @@ namespace CharityMain.Controllers
             {
                 try
                 {
-                    // Update fields
+                    // Update all fields including the new ones
                     opportunity.Title = model.Title;
                     opportunity.Description = model.Description;
-                  
+                    opportunity.RequiredSkills = model.RequiredSkills;
                     opportunity.Location = model.Location;
                     opportunity.StartDate = model.StartDate;
                     opportunity.EndDate = model.EndDate;
                     opportunity.MaxVolunteers = model.MaxVolunteers;
                     opportunity.Status = model.Status;
+                    opportunity.Category = model.Category;
+                    opportunity.IsUrgent = model.IsUrgent;
+                    opportunity.TimeSlot = model.TimeSlot;
+                    opportunity.Requirements = model.Requirements;
+                    opportunity.Benefits = model.Benefits;
 
                     await _context.SaveChangesAsync();
 
@@ -352,6 +341,120 @@ namespace CharityMain.Controllers
             }
 
             return RedirectToAction("MyOpportunities");
+        }
+
+        // View Applications
+        public async Task<IActionResult> ViewApplications(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+
+            if (ngo == null || !ngo.IsApproved)
+            {
+                TempData["ErrorMessage"] = "Access denied.";
+                return RedirectToAction("Index");
+            }
+
+            var opportunity = await _context.Opportunities
+                .Include(o => o.Applications)
+                    .ThenInclude(a => a.Volunteer)
+                .FirstOrDefaultAsync(o => o.Id == id && o.NGOId == ngo.Id);
+
+            if (opportunity == null)
+            {
+                TempData["ErrorMessage"] = "Opportunity not found.";
+                return RedirectToAction("MyOpportunities");
+            }
+
+            return View(opportunity);
+        }
+
+        // Approve Application
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveApplication(int applicationId)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+
+            if (ngo == null || !ngo.IsApproved)
+            {
+                TempData["ErrorMessage"] = "Access denied.";
+                return RedirectToAction("Index");
+            }
+
+            var application = await _context.Applications
+                .Include(a => a.Opportunity)
+                .FirstOrDefaultAsync(a => a.Id == applicationId && a.Opportunity.NGOId == ngo.Id);
+
+            if (application == null)
+            {
+                TempData["ErrorMessage"] = "Application not found.";
+                return RedirectToAction("MyOpportunities");
+            }
+
+            try
+            {
+                application.Status = ApplicationStatus.Approved;
+                application.ApprovedAt = DateTime.UtcNow;
+                application.ApprovedBy = user.UserName;
+
+                // Update current volunteers count
+                var opportunity = application.Opportunity;
+                opportunity.CurrentVolunteers = await _context.Applications
+                    .CountAsync(a => a.OpportunityId == opportunity.Id && a.Status == ApplicationStatus.Approved);
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Application approved successfully.";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error approving application: {ex.Message}";
+            }
+
+            return RedirectToAction("ViewApplications", new { id = application.OpportunityId });
+        }
+
+        // Reject Application
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectApplication(int applicationId, string comments)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+
+            if (ngo == null || !ngo.IsApproved)
+            {
+                TempData["ErrorMessage"] = "Access denied.";
+                return RedirectToAction("Index");
+            }
+
+            var application = await _context.Applications
+                .Include(a => a.Opportunity)
+                .FirstOrDefaultAsync(a => a.Id == applicationId && a.Opportunity.NGOId == ngo.Id);
+
+            if (application == null)
+            {
+                TempData["ErrorMessage"] = "Application not found.";
+                return RedirectToAction("MyOpportunities");
+            }
+
+            try
+            {
+                application.Status = ApplicationStatus.Rejected;
+                application.Comments = comments;
+                application.ApprovedBy = user.UserName;
+                application.ApprovedAt = DateTime.UtcNow;
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Application rejected.";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error rejecting application: {ex.Message}";
+            }
+
+            return RedirectToAction("ViewApplications", new { id = application.OpportunityId });
         }
     }
 }

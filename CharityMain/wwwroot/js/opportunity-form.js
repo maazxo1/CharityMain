@@ -34,88 +34,134 @@ function initializeForm() {
 
     // Update progress
     updateProgress();
+    updateStepIndicators();
+    updateNavigationButtons();
 }
 
-// MAIN NAVIGATION FUNCTIONS (THESE WERE MISSING!)
+// MAIN NAVIGATION FUNCTIONS
 function nextStep() {
-    const currentStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
-
-    // Validate current step before proceeding
-    if (!validateCurrentStep()) {
-        return;
-    }
-
     if (currentStep < totalSteps) {
-        // Hide current step
-        currentStepContent.classList.remove('active');
-        currentStepContent.style.display = 'none';
-
-        // Move to next step
-        currentStep++;
-
-        // Show next step
-        const nextStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
-        nextStepContent.classList.add('active');
-        nextStepContent.style.display = 'block';
-
-        // Update UI elements
-        updateProgress();
-        updateStepIndicators();
-        updateNavigationButtons();
-        updateSummary();
-
-        // Add animation
-        nextStepContent.classList.add('animate__animated', 'animate__fadeInRight');
-        setTimeout(() => {
-            nextStepContent.classList.remove('animate__animated', 'animate__fadeInRight');
-        }, 500);
+        if (validateCurrentStep()) {
+            saveStepData();
+            currentStep++;
+            showStep(currentStep);
+            updateProgress();
+            updateStepIndicators();
+            updateNavigationButtons();
+        }
     }
 }
 
 function previousStep() {
     if (currentStep > 1) {
-        // Hide current step
-        const currentStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
-        currentStepContent.classList.remove('active');
-        currentStepContent.style.display = 'none';
-
-        // Move to previous step
+        saveStepData();
         currentStep--;
-
-        // Show previous step
-        const prevStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
-        prevStepContent.classList.add('active');
-        prevStepContent.style.display = 'block';
-
-        // Update UI elements
+        showStep(currentStep);
         updateProgress();
         updateStepIndicators();
         updateNavigationButtons();
+    }
+}
+
+function showStep(step) {
+    // Hide all step contents
+    document.querySelectorAll('.step-content').forEach(content => {
+        content.classList.remove('active');
+    });
+
+    // Show current step content
+    const currentContent = document.querySelector(`[data-step="${step}"]`);
+    if (currentContent) {
+        currentContent.classList.add('active');
 
         // Add animation
-        prevStepContent.classList.add('animate__animated', 'animate__fadeInLeft');
+        currentContent.style.opacity = '0';
+        currentContent.style.transform = 'translateX(20px)';
+
         setTimeout(() => {
-            prevStepContent.classList.remove('animate__animated', 'animate__fadeInLeft');
-        }, 500);
+            currentContent.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            currentContent.style.opacity = '1';
+            currentContent.style.transform = 'translateX(0)';
+        }, 50);
     }
 }
 
 function validateCurrentStep() {
-    const currentStepContent = document.querySelector(`.step-content[data-step="${currentStep}"]`);
-    const inputs = currentStepContent.querySelectorAll('input[required], textarea[required], select[required]');
+    const currentStepElement = document.querySelector(`[data-step="${currentStep}"].active`);
+    if (!currentStepElement) return true;
+
+    const requiredFields = currentStepElement.querySelectorAll('[required]');
     let isValid = true;
 
-    inputs.forEach(input => {
-        if (!validateField(input)) {
+    requiredFields.forEach(field => {
+        if (!validateField(field)) {
             isValid = false;
         }
     });
 
-    if (!isValid) {
-        showNotification('Please fill in all required fields before proceeding.', 'error');
+    // Additional step-specific validation
+    if (currentStep === 2) {
+        const startDate = document.getElementById('StartDate');
+        const endDate = document.getElementById('EndDate');
+
+        if (startDate.value && endDate.value) {
+            const start = new Date(startDate.value);
+            const end = new Date(endDate.value);
+
+            if (end <= start) {
+                showFieldError('EndDate', 'End date must be after start date');
+                isValid = false;
+            }
+        }
     }
 
     return isValid;
+}
+
+function saveStepData() {
+    const currentStepElement = document.querySelector(`[data-step="${currentStep}"].active`);
+    if (!currentStepElement) return;
+
+    const inputs = currentStepElement.querySelectorAll('input, textarea, select');
+    inputs.forEach(input => {
+        if (input.type === 'checkbox') {
+            formData[input.name] = input.checked;
+        } else {
+            formData[input.name] = input.value;
+        }
+    });
+
+    // Save to localStorage as draft
+    localStorage.setItem('opportunityDraft', JSON.stringify(formData));
+}
+
+function loadDraft() {
+    const draft = localStorage.getItem('opportunityDraft');
+    if (draft) {
+        try {
+            formData = JSON.parse(draft);
+
+            // Populate form fields
+            Object.keys(formData).forEach(key => {
+                const field = document.querySelector(`[name="${key}"]`);
+                if (field) {
+                    if (field.type === 'checkbox') {
+                        field.checked = formData[key];
+                    } else {
+                        field.value = formData[key];
+                    }
+                }
+            });
+
+            // Update character counters
+            initializeCharCounters();
+
+            // Update real-time previews
+            updateAllPreviews();
+        } catch (e) {
+            console.log('Error loading draft:', e);
+        }
+    }
 }
 
 function updateProgress() {
@@ -156,90 +202,142 @@ function updateNavigationButtons() {
         prevBtn.style.display = currentStep > 1 ? 'flex' : 'none';
     }
 
-    if (nextBtn && submitBtn) {
-        if (currentStep === totalSteps) {
-            nextBtn.style.display = 'none';
-            submitBtn.style.display = 'flex';
-        } else {
-            nextBtn.style.display = 'flex';
-            submitBtn.style.display = 'none';
-        }
+    if (nextBtn) {
+        nextBtn.style.display = currentStep < totalSteps ? 'flex' : 'none';
+    }
+
+    if (submitBtn) {
+        submitBtn.style.display = currentStep === totalSteps ? 'flex' : 'none';
     }
 }
 
-// Date Management
+// Set default dates
 function setDefaultDates() {
-    const today = new Date();
-    const startDate = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days from now
-    const endDate = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days from now
+    const startDateInput = document.getElementById('StartDate');
+    const endDateInput = document.getElementById('EndDate');
 
-    const startInput = document.getElementById('StartDate');
-    const endInput = document.getElementById('EndDate');
-
-    if (startInput && !startInput.value) {
-        startInput.value = startDate.toISOString().split('T')[0];
-        startInput.setAttribute('min', today.toISOString().split('T')[0]);
+    if (startDateInput && !startDateInput.value) {
+        const nextWeek = new Date();
+        nextWeek.setDate(nextWeek.getDate() + 7);
+        startDateInput.value = nextWeek.toISOString().split('T')[0];
     }
 
-    if (endInput && !endInput.value) {
-        endInput.value = endDate.toISOString().split('T')[0];
+    if (endDateInput && !endDateInput.value) {
+        const nextMonth = new Date();
+        nextMonth.setMonth(nextMonth.getMonth() + 1);
+        endDateInput.value = nextMonth.toISOString().split('T')[0];
+    }
+}
+
+// Initialize real-time updates
+function initializeRealTimeUpdates() {
+    // Date change handlers
+    const startDate = document.getElementById('StartDate');
+    const endDate = document.getElementById('EndDate');
+
+    if (startDate) {
+        startDate.addEventListener('change', updateDurationPreview);
     }
 
-    // Add event listeners for date changes
-    if (startInput) {
-        startInput.addEventListener('change', function () {
-            if (endInput) {
-                endInput.setAttribute('min', this.value);
-                if (endInput.value && endInput.value <= this.value) {
-                    endInput.value = '';
-                }
-            }
-            updateDurationPreview();
-            updateSummary();
+    if (endDate) {
+        endDate.addEventListener('change', updateDurationPreview);
+    }
+
+    // Summary updates
+    const titleInput = document.getElementById('Title');
+    const locationInput = document.getElementById('Location');
+    const maxVolunteersInput = document.getElementById('MaxVolunteers');
+
+    if (titleInput) {
+        titleInput.addEventListener('input', () => {
+            updateSummaryField('summaryTitle', titleInput.value || 'Title will appear here');
         });
     }
 
-    if (endInput) {
-        endInput.addEventListener('change', function () {
-            updateDurationPreview();
-            updateSummary();
+    if (locationInput) {
+        locationInput.addEventListener('input', () => {
+            updateSummaryField('summaryLocation', locationInput.value || 'Location will appear here');
         });
+    }
+
+    if (maxVolunteersInput) {
+        maxVolunteersInput.addEventListener('input', () => {
+            const count = maxVolunteersInput.value || 1;
+            const text = count == 1 ? '1 volunteer needed' : `${count} volunteers needed`;
+            updateSummaryField('summaryVolunteers', text);
+        });
+    }
+
+    // Initial summary update
+    updateAllPreviews();
+}
+
+function updateSummaryField(elementId, value) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+function updateAllPreviews() {
+    updateDurationPreview();
+
+    const titleInput = document.getElementById('Title');
+    const locationInput = document.getElementById('Location');
+    const maxVolunteersInput = document.getElementById('MaxVolunteers');
+
+    if (titleInput) updateSummaryField('summaryTitle', titleInput.value || 'Title will appear here');
+    if (locationInput) updateSummaryField('summaryLocation', locationInput.value || 'Location will appear here');
+    if (maxVolunteersInput) {
+        const count = maxVolunteersInput.value || 1;
+        const text = count == 1 ? '1 volunteer needed' : `${count} volunteers needed`;
+        updateSummaryField('summaryVolunteers', text);
     }
 }
 
 function updateDurationPreview() {
-    const startInput = document.getElementById('StartDate');
-    const endInput = document.getElementById('EndDate');
-    const durationElement = document.getElementById('duration-preview');
+    const startDate = document.getElementById('StartDate');
+    const endDate = document.getElementById('EndDate');
+    const durationElement = document.getElementById('durationPreview');
+    const durationText = document.getElementById('durationText');
+    const summaryDates = document.getElementById('summaryDates');
 
-    if (startInput && endInput && durationElement) {
-        const startDate = new Date(startInput.value);
-        const endDate = new Date(endInput.value);
+    if (startDate && endDate && startDate.value && endDate.value) {
+        const start = new Date(startDate.value);
+        const end = new Date(endDate.value);
+        const diffTime = Math.abs(end - start);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        if (startInput.value && endInput.value && startDate < endDate) {
-            const timeDiff = endDate.getTime() - startDate.getTime();
-            const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+        if (diffDays >= 0) {
+            const durationStr = diffDays === 0 ? 'Same day' :
+                diffDays === 1 ? '1 day' : `${diffDays} days`;
 
-            durationElement.textContent = daysDiff === 1 ? '1 day' : `${daysDiff} days`;
-            durationElement.style.display = 'block';
+            if (durationText) durationText.textContent = durationStr;
+            if (durationElement) durationElement.style.display = 'block';
+
+            // Update summary
+            const startStr = start.toLocaleDateString();
+            const endStr = end.toLocaleDateString();
+            const summaryText = startStr === endStr ? startStr : `${startStr} - ${endStr}`;
+            if (summaryDates) summaryDates.textContent = summaryText;
         } else {
-            durationElement.style.display = 'none';
+            if (durationElement) durationElement.style.display = 'none';
         }
     }
 }
 
 // Character Counters
 function initializeCharCounters() {
-    const textareas = document.querySelectorAll('textarea[data-max-length]');
+    const textareas = document.querySelectorAll('textarea[data-max-length], input[maxlength]');
 
-    textareas.forEach(textarea => {
-        const maxLength = parseInt(textarea.getAttribute('data-max-length'));
-        const counterId = textarea.id + '-counter';
+    textareas.forEach(element => {
+        const maxLength = parseInt(element.getAttribute('data-max-length') || element.getAttribute('maxlength'));
+        const counterId = element.id + '-counter';
         const counterElement = document.getElementById(counterId);
 
-        if (counterElement) {
+        if (counterElement && maxLength) {
             const updateCounter = () => {
-                const currentLength = textarea.value.length;
+                const currentLength = element.value.length;
                 counterElement.textContent = `${currentLength}/${maxLength}`;
 
                 if (currentLength > maxLength * 0.9) {
@@ -251,7 +349,7 @@ function initializeCharCounters() {
                 }
             };
 
-            textarea.addEventListener('input', updateCounter);
+            element.addEventListener('input', updateCounter);
             updateCounter(); // Initial count
         }
     });
@@ -273,9 +371,6 @@ function initializeValidation() {
 function validateField(field) {
     const value = field.value.trim();
     const fieldName = field.name;
-    const errorElement = document.getElementById(`${fieldName}-error`);
-
-    if (!errorElement) return true;
 
     let isValid = true;
     let errorMessage = '';
@@ -284,264 +379,234 @@ function validateField(field) {
     if (field.hasAttribute('required') && !value) {
         isValid = false;
         errorMessage = `${getFieldLabel(fieldName)} is required`;
+    } else {
+        // Specific field validations
+        switch (fieldName) {
+            case 'Title':
+                if (value && value.length < 3) {
+                    isValid = false;
+                    errorMessage = 'Title must be at least 3 characters long';
+                }
+                break;
+
+            case 'Description':
+                if (value && value.length < 10) {
+                    isValid = false;
+                    errorMessage = 'Description must be at least 10 characters long';
+                }
+                break;
+
+            case 'StartDate':
+                if (value) {
+                    const selectedDate = new Date(value);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    if (selectedDate < today) {
+                        isValid = false;
+                        errorMessage = 'Start date cannot be in the past';
+                    }
+                }
+                break;
+
+            case 'EndDate':
+                if (value) {
+                    const startDate = document.getElementById('StartDate');
+                    if (startDate && startDate.value) {
+                        const start = new Date(startDate.value);
+                        const end = new Date(value);
+
+                        if (end <= start) {
+                            isValid = false;
+                            errorMessage = 'End date must be after start date';
+                        }
+                    }
+                }
+                break;
+
+            case 'MaxVolunteers':
+                const num = parseInt(value);
+                if (isNaN(num) || num < 1) {
+                    isValid = false;
+                    errorMessage = 'At least 1 volunteer is required';
+                } else if (num > 100) {
+                    isValid = false;
+                    errorMessage = 'Maximum 100 volunteers allowed';
+                }
+                break;
+        }
     }
 
-    // Specific field validations
-    switch (fieldName) {
-        case 'Title':
-            if (value && value.length < 3) {
-                isValid = false;
-                errorMessage = 'Title must be at least 3 characters long';
-            }
-            break;
-
-        case 'Description':
-            if (value && value.length < 10) {
-                isValid = false;
-                errorMessage = 'Description must be at least 10 characters long';
-            }
-            break;
-
-        case 'StartDate':
-            if (value) {
-                const selectedDate = new Date(value);
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-
-                if (selectedDate < today) {
-                    isValid = false;
-                    errorMessage = 'Start date cannot be in the past';
-                }
-            }
-            break;
-
-        case 'EndDate':
-            if (value) {
-                const startDate = document.getElementById('StartDate').value;
-                if (startDate && new Date(value) <= new Date(startDate)) {
-                    isValid = false;
-                    errorMessage = 'End date must be after start date';
-                }
-            }
-            break;
-
-        case 'MaxVolunteers':
-            if (value && parseInt(value) < 1) {
-                isValid = false;
-                errorMessage = 'Must need at least 1 volunteer';
-            }
-            break;
-    }
-
-    // Update error display
     if (isValid) {
         clearFieldError(field);
     } else {
-        showFieldError(field, errorMessage);
+        showFieldError(fieldName, errorMessage);
     }
 
     return isValid;
 }
 
-function clearFieldError(field) {
-    const errorElement = document.getElementById(`${field.name}-error`);
-    if (errorElement) {
-        errorElement.textContent = '';
-        errorElement.style.display = 'none';
-    }
-    field.classList.remove('is-invalid');
-}
+function showFieldError(fieldName, message) {
+    const errorElement = document.getElementById(`${fieldName}-error`);
+    const field = document.querySelector(`[name="${fieldName}"]`);
 
-function showFieldError(field, message) {
-    const errorElement = document.getElementById(`${field.name}-error`);
     if (errorElement) {
         errorElement.textContent = message;
         errorElement.style.display = 'block';
     }
-    field.classList.add('is-invalid');
+
+    if (field) {
+        field.classList.add('is-invalid');
+    }
+}
+
+function clearFieldError(field) {
+    const fieldName = field.name;
+    const errorElement = document.getElementById(`${fieldName}-error`);
+
+    if (errorElement) {
+        errorElement.style.display = 'none';
+    }
+
+    field.classList.remove('is-invalid');
 }
 
 function getFieldLabel(fieldName) {
-    const field = document.querySelector(`[name="${fieldName}"]`);
-    const label = document.querySelector(`label[for="${fieldName}"]`);
-    return label ? label.textContent.replace('*', '').trim() : fieldName;
-}
+    const labelMap = {
+        'Title': 'Title',
+        'Description': 'Description',
+        'Location': 'Location',
+        'StartDate': 'Start Date',
+        'EndDate': 'End Date',
+        'MaxVolunteers': 'Volunteers Needed',
+        'Category': 'Category'
+    };
 
-// Real-time Updates
-function initializeRealTimeUpdates() {
-    const form = document.getElementById('opportunityForm');
-    if (!form) return;
-
-    const inputs = form.querySelectorAll('input, textarea, select');
-    inputs.forEach(input => {
-        input.addEventListener('input', updateSummary);
-        input.addEventListener('change', updateSummary);
-    });
-}
-
-function updateSummary() {
-    const title = document.getElementById('Title')?.value || 'Untitled Opportunity';
-    const location = document.getElementById('Location')?.value || 'Location TBD';
-    const startDate = document.getElementById('StartDate')?.value;
-    const endDate = document.getElementById('EndDate')?.value;
-    const maxVolunteers = document.getElementById('MaxVolunteers')?.value || '1';
-
-    // Update summary elements
-    const summaryTitle = document.getElementById('summaryTitle');
-    const summaryLocation = document.getElementById('summaryLocation');
-    const summaryDates = document.getElementById('summaryDates');
-    const summaryVolunteers = document.getElementById('summaryVolunteers');
-
-    if (summaryTitle) summaryTitle.textContent = title;
-    if (summaryLocation) summaryLocation.textContent = location;
-
-    if (summaryDates) {
-        if (startDate && endDate) {
-            const start = new Date(startDate).toLocaleDateString();
-            const end = new Date(endDate).toLocaleDateString();
-            summaryDates.textContent = `${start} - ${end}`;
-        } else if (startDate) {
-            summaryDates.textContent = `From ${new Date(startDate).toLocaleDateString()}`;
-        } else {
-            summaryDates.textContent = 'Dates will appear here';
-        }
-    }
-
-    if (summaryVolunteers) {
-        const count = parseInt(maxVolunteers) || 1;
-        summaryVolunteers.textContent = `${count} volunteer${count !== 1 ? 's' : ''} needed`;
-    }
+    return labelMap[fieldName] || fieldName;
 }
 
 // Number Adjusters
 function initializeNumberAdjusters() {
-    const numberInputs = document.querySelectorAll('.number-adjuster-group');
+    const numberInputs = document.querySelectorAll('.number-input');
 
-    numberInputs.forEach(group => {
-        const input = group.querySelector('input[type="number"]');
-        const decreaseBtn = group.querySelector('.number-decrease');
-        const increaseBtn = group.querySelector('.number-increase');
+    numberInputs.forEach(input => {
+        input.addEventListener('change', () => {
+            const min = parseInt(input.getAttribute('min')) || 1;
+            const max = parseInt(input.getAttribute('max')) || 100;
+            let value = parseInt(input.value);
 
-        if (decreaseBtn) {
-            decreaseBtn.addEventListener('click', () => {
-                const currentValue = parseInt(input.value) || 0;
-                const min = parseInt(input.getAttribute('min')) || 0;
-                if (currentValue > min) {
-                    input.value = currentValue - 1;
-                    input.dispatchEvent(new Event('input'));
-                }
-            });
-        }
-
-        if (increaseBtn) {
-            increaseBtn.addEventListener('click', () => {
-                const currentValue = parseInt(input.value) || 0;
-                const max = parseInt(input.getAttribute('max')) || 999;
-                if (currentValue < max) {
-                    input.value = currentValue + 1;
-                    input.dispatchEvent(new Event('input'));
-                }
-            });
-        }
-    });
-}
-
-// Form Submission
-function initializeFormSubmission() {
-    const form = document.getElementById('opportunityForm');
-    if (!form) return;
-
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        // Final validation
-        if (!validateAllFields()) {
-            showNotification('Please fix all errors before submitting.', 'error');
-            return;
-        }
-
-        // Show loading state
-        const submitBtn = document.getElementById('submitBtn');
-        if (submitBtn) {
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
-            submitBtn.disabled = true;
-
-            setTimeout(() => {
-                form.submit();
-            }, 500);
-        }
-    });
-}
-
-function validateAllFields() {
-    const form = document.getElementById('opportunityForm');
-    const inputs = form.querySelectorAll('input[required], textarea[required], select[required]');
-    let isValid = true;
-
-    inputs.forEach(input => {
-        if (!validateField(input)) {
-            isValid = false;
-        }
-    });
-
-    return isValid;
-}
-
-// Draft Management
-function saveDraft() {
-    const form = document.getElementById('opportunityForm');
-    const formData = new FormData(form);
-    const draftData = {};
-
-    for (let [key, value] of formData.entries()) {
-        draftData[key] = value;
-    }
-
-    localStorage.setItem('opportunityDraft', JSON.stringify(draftData));
-    showNotification('Draft saved successfully!', 'success');
-}
-
-function loadDraft() {
-    const draftData = localStorage.getItem('opportunityDraft');
-    if (!draftData) return;
-
-    try {
-        const draft = JSON.parse(draftData);
-        Object.keys(draft).forEach(key => {
-            const element = document.getElementById(key) || document.querySelector(`[name="${key}"]`);
-            if (element) {
-                element.value = draft[key];
+            if (isNaN(value) || value < min) {
+                input.value = min;
+            } else if (value > max) {
+                input.value = max;
             }
-        });
 
-        updateSummary();
-        showNotification('Draft loaded', 'info');
-    } catch (e) {
-        console.warn('Could not load draft:', e);
+            // Trigger updates
+            input.dispatchEvent(new Event('input'));
+        });
+    });
+}
+
+function adjustNumber(inputId, change) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+
+    const min = parseInt(input.getAttribute('min')) || 1;
+    const max = parseInt(input.getAttribute('max')) || 100;
+    let currentValue = parseInt(input.value) || min;
+
+    const newValue = currentValue + change;
+
+    if (newValue >= min && newValue <= max) {
+        input.value = newValue;
+        input.dispatchEvent(new Event('input'));
+        input.dispatchEvent(new Event('change'));
     }
 }
 
-// Utility Functions
+// Auto-hide alerts
 function autoHideAlerts() {
     const alerts = document.querySelectorAll('.alert-modern');
     alerts.forEach(alert => {
         setTimeout(() => {
-            if (alert.parentElement) {
+            if (alert && alert.parentNode) {
+                alert.style.transition = 'opacity 0.5s ease';
                 alert.style.opacity = '0';
-                alert.style.transform = 'translateY(-20px)';
-                setTimeout(() => alert.remove(), 300);
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.remove();
+                    }
+                }, 500);
             }
         }, 5000);
     });
 }
 
+// Form submission
+function initializeFormSubmission() {
+    const form = document.getElementById('opportunityForm');
+    if (!form) return;
+
+    form.addEventListener('submit', function (e) {
+        // Validate all steps
+        let isValid = true;
+
+        for (let step = 1; step <= totalSteps; step++) {
+            const stepElement = document.querySelector(`[data-step="${step}"]`);
+            if (stepElement) {
+                const requiredFields = stepElement.querySelectorAll('[required]');
+                requiredFields.forEach(field => {
+                    if (!validateField(field)) {
+                        isValid = false;
+                    }
+                });
+            }
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+            showNotification('Please fix all errors before submitting', 'error');
+
+            // Go to first step with error
+            for (let step = 1; step <= totalSteps; step++) {
+                const stepElement = document.querySelector(`[data-step="${step}"]`);
+                if (stepElement && stepElement.querySelector('.is-invalid')) {
+                    currentStep = step;
+                    showStep(currentStep);
+                    updateProgress();
+                    updateStepIndicators();
+                    updateNavigationButtons();
+                    break;
+                }
+            }
+            return;
+        }
+
+        // Clear draft on successful submission
+        localStorage.removeItem('opportunityDraft');
+
+        // Show loading state
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+            submitBtn.disabled = true;
+        }
+    });
+}
+
+// Save draft function
+function saveDraft() {
+    saveStepData();
+    showNotification('Draft saved successfully!', 'success');
+}
+
+// Utility functions
 function showNotification(message, type = 'info') {
     const notification = document.createElement('div');
     notification.className = `alert-modern ${type} animate__animated animate__fadeInDown`;
     notification.innerHTML = `
         <div class="alert-icon">
-            <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
         </div>
         <div class="alert-content">
             <p>${message}</p>
@@ -551,11 +616,43 @@ function showNotification(message, type = 'info') {
         </button>
     `;
 
-    document.querySelector('.form-container').insertBefore(notification, document.querySelector('.form-card'));
+    const container = document.querySelector('.form-container');
+    if (container) {
+        container.insertBefore(notification, container.firstChild);
 
-    setTimeout(() => {
-        if (notification.parentElement) {
-            notification.remove();
-        }
-    }, 4000);
+        // Auto-hide after 3 seconds
+        setTimeout(() => {
+            if (notification && notification.parentNode) {
+                notification.style.transition = 'opacity 0.5s ease';
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 500);
+            }
+        }, 3000);
+    }
 }
+
+// Keyboard navigation
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.ctrlKey) {
+        if (currentStep < totalSteps) {
+            nextStep();
+        } else {
+            document.getElementById('submitBtn')?.click();
+        }
+    } else if (e.key === 'ArrowLeft' && e.ctrlKey) {
+        previousStep();
+    } else if (e.key === 'ArrowRight' && e.ctrlKey) {
+        nextStep();
+    }
+});
+
+// Auto-save every 30 seconds
+setInterval(() => {
+    if (document.getElementById('opportunityForm')) {
+        saveStepData();
+    }
+}, 30000);
