@@ -1,0 +1,287 @@
+﻿@model List<CharityMain.Models.Entities.Application>
+@{
+    ViewData["Title"] = "Opportunity Applications";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1><i class="fas fa-users text-primary"></i> Applications</h1>
+                    <p class="text-muted">@ViewBag.OpportunityTitle - Manage volunteer applications</p>
+                </div>
+                <div>
+                    <a href="@Url.Action("MyOpportunities")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Opportunities
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Application Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Count</h3>
+                    <small>Total Applications</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)</h3>
+                    <small>Pending Review</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Approved)</h3>
+                    <small>Approved</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Rejected)</h3>
+                    <small>Rejected</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applications List -->
+    @if (Model.Any())
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list"></i> Application Details</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Volunteer</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th>Comments</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var application in Model)
+                            {
+                                var statusClass = application.Status switch
+                                {
+                                    CharityMain.Models.Entities.ApplicationStatus.Pending => "warning",
+                                    CharityMain.Models.Entities.ApplicationStatus.Approved => "success",
+                                    CharityMain.Models.Entities.ApplicationStatus.Rejected => "danger",
+                                    _ => "secondary"
+                                };
+
+                                var statusIcon = application.Status switch
+                                {
+                                    CharityMain.Models.Entities.ApplicationStatus.Pending => "fa-clock",
+                                    CharityMain.Models.Entities.ApplicationStatus.Approved => "fa-check-circle",
+                                    CharityMain.Models.Entities.ApplicationStatus.Rejected => "fa-times-circle",
+                                    _ => "fa-question-circle"
+                                };
+
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-placeholder me-3">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <strong>@application.Volunteer.FirstName @application.Volunteer.LastName</strong>
+                                                <br>
+                                                <small class="text-muted">@application.Volunteer.Email</small>
+                                                @if (!string.IsNullOrEmpty(application.Volunteer.PhoneNumber))
+                                                {
+                                                    <br>
+                                                    <small class="text-muted">@application.Volunteer.PhoneNumber</small>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @application.ApplicationDate.ToString("MMM dd, yyyy")
+                                        <br>
+                                        <small class="text-muted">@application.ApplicationDate.ToString("hh:mm tt")</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@statusClass">
+                                            <i class="fas @statusIcon"></i> @application.Status
+                                        </span>
+                                        @if (application.ApprovedAt.HasValue)
+                                        {
+                                            <br>
+                                            <small class="text-muted">Approved: @application.ApprovedAt.Value.ToString("MMM dd")</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(application.Comments))
+                                        {
+                                            <span class="text-truncate" style="max-width: 200px; display: inline-block;"
+                                                  title="@application.Comments">
+                                                @application.Comments
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <em class="text-muted">No comments</em>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)
+                                        {
+                                            <div class="btn-group" role="group">
+                                                <button class="btn btn-success btn-sm"
+                                                        onclick="updateApplicationStatus(@application.Id, 'Approved', @ViewBag.OpportunityId)">
+                                                    <i class="fas fa-check"></i> Approve
+                                                </button>
+                                                <button class="btn btn-danger btn-sm"
+                                                        onclick="updateApplicationStatus(@application.Id, 'Rejected', @ViewBag.OpportunityId)">
+                                                    <i class="fas fa-times"></i> Reject
+                                                </button>
+                                            </div>
+                                        }
+                                        else if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Approved)
+                                        {
+                                            <button class="btn btn-warning btn-sm"
+                                                    onclick="updateApplicationStatus(@application.Id, 'Rejected', @ViewBag.OpportunityId)">
+                                                <i class="fas fa-ban"></i> Revoke
+                                            </button>
+                                        }
+                                        else if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Rejected)
+                                        {
+                                            <button class="btn btn-success btn-sm"
+                                                    onclick="updateApplicationStatus(@application.Id, 'Approved', @ViewBag.OpportunityId)">
+                                                <i class="fas fa-undo"></i> Approve
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-user-slash fa-4x text-muted mb-3"></i>
+            <h4>No Applications Yet</h4>
+            <p class="text-muted mb-4">No volunteers have applied for this opportunity yet.</p>
+            <a href="@Url.Action("MyOpportunities")" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Opportunities
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    .avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        background-color: #6c757d;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .text-truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+
+<script>
+    function updateApplicationStatus(applicationId, status, opportunityId) {
+        const action = status.toLowerCase();
+        if (confirm(`Are you sure you want to ${action} this application?`)) {
+            // Create a form to submit the status change
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("UpdateApplicationStatus")';
+
+            // Add anti-forgery token
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '__RequestVerificationToken';
+            tokenInput.value = $('input[name="__RequestVerificationToken"]').val();
+
+            // Add application ID
+            const appIdInput = document.createElement('input');
+            appIdInput.type = 'hidden';
+            appIdInput.name = 'applicationId';
+            appIdInput.value = applicationId;
+
+            // Add status
+            const statusInput = document.createElement('input');
+            statusInput.type = 'hidden';
+            statusInput.name = 'status';
+            statusInput.value = status;
+
+            // Add opportunity ID
+            const oppIdInput = document.createElement('input');
+            oppIdInput.type = 'hidden';
+            oppIdInput.name = 'opportunityId';
+            oppIdInput.value = opportunityId;
+
+            // Append inputs and submit
+            form.appendChild(tokenInput);
+            form.appendChild(appIdInput);
+            form.appendChild(statusInput);
+            form.appendChild(oppIdInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    // Auto-hide alerts
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                if (alert.parentElement) {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-20px)';
+                    setTimeout(() => alert.remove(), 300);
+                }
+            }, 5000);
+        });
+    });
+</script>

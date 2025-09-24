@@ -1,0 +1,300 @@
+﻿@model List<CharityMain.Models.Entities.VolunteerHour>
+@{
+    ViewData["Title"] = "Volunteer Hours";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1><i class="fas fa-clock text-primary"></i> Volunteer Hours</h1>
+                    <p class="text-muted">@ViewBag.NGOName - Track and verify volunteer contributions</p>
+                </div>
+                <div>
+                    <a href="@Url.Action("MyOpportunities")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Opportunities
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Hours Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>@ViewBag.TotalHours</h3>
+                    <small>Total Verified Hours</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h3>@ViewBag.PendingHours</h3>
+                    <small>Pending Verification</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Where(vh => vh.IsVerified).Sum(vh => vh.HoursLogged)</h3>
+                    <small>This Month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Select(vh => vh.Application.VolunteerId).Distinct().Count()</h3>
+                    <small>Active Volunteers</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Volunteer Hours List -->
+    @if (Model.Any())
+    {
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Volunteer Hour Records</h5>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="filter" id="all" autocomplete="off" checked onclick="filterHours('all')">
+                        <label class="btn btn-outline-primary" for="all">All</label>
+
+                        <input type="radio" class="btn-check" name="filter" id="pending" autocomplete="off" onclick="filterHours('pending')">
+                        <label class="btn btn-outline-warning" for="pending">Pending</label>
+
+                        <input type="radio" class="btn-check" name="filter" id="verified" autocomplete="off" onclick="filterHours('verified')">
+                        <label class="btn btn-outline-success" for="verified">Verified</label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Volunteer</th>
+                                <th>Opportunity</th>
+                                <th>Hours</th>
+                                <th>Activity Date</th>
+                                <th>Status</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var hour in Model)
+                            {
+                                var statusClass = hour.IsVerified ? "success" : "warning";
+                                var statusIcon = hour.IsVerified ? "fa-check-circle" : "fa-clock";
+                                var filterClass = hour.IsVerified ? "verified" : "pending";
+
+                                <tr class="hour-row" data-filter="@filterClass">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-placeholder me-3">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <strong>@hour.Application.Volunteer.FirstName @hour.Application.Volunteer.LastName</strong>
+                                                <br>
+                                                <small class="text-muted">@hour.Application.Volunteer.Email</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong>@hour.Application.Opportunity.Title</strong>
+                                        <br>
+                                        <small class="text-muted">@hour.Application.Opportunity.Location</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary fs-6">
+                                            @hour.HoursLogged @(hour.HoursLogged == 1 ? "hour" : "hours")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @hour.ActivityDate.ToString("MMM dd, yyyy")
+                                        <br>
+                                        <small class="text-muted">@hour.ActivityDate.ToString("hh:mm tt")</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@statusClass">
+                                            <i class="fas @statusIcon"></i>
+                                            @(hour.IsVerified ? "Verified" : "Pending")
+                                        </span>
+                                        @if (hour.VerifiedAt.HasValue)
+                                        {
+                                            <br>
+                                            <small class="text-muted">Verified: @hour.VerifiedAt.Value.ToString("MMM dd")</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(hour.Description))
+                                        {
+                                            <span class="text-truncate" style="max-width: 200px; display: inline-block;"
+                                                  title="@hour.Description">
+                                                @hour.Description
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <em class="text-muted">No description</em>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!hour.IsVerified)
+                                        {
+                                            <button class="btn btn-success btn-sm"
+                                                    onclick="verifyHours(@hour.Id, true)">
+                                                <i class="fas fa-check"></i> Verify
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-warning btn-sm"
+                                                    onclick="verifyHours(@hour.Id, false)">
+                                                <i class="fas fa-times"></i> Unverify
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-clock fa-4x text-muted mb-3"></i>
+            <h4>No Volunteer Hours Yet</h4>
+            <p class="text-muted mb-4">No volunteer hours have been logged for your opportunities yet.</p>
+            <a href="@Url.Action("MyOpportunities")" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Opportunities
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    .avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        background-color: #6c757d;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .text-truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hour-row {
+        transition: opacity 0.3s ease;
+    }
+
+        .hour-row.hidden {
+            display: none;
+        }
+</style>
+
+<script>
+    function verifyHours(hourId, verify) {
+        const action = verify ? "verify" : "unverify";
+        if (confirm(`Are you sure you want to ${action} these volunteer hours?`)) {
+            // Create a form to submit the verification change
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("VerifyVolunteerHours")';
+
+            // Add anti-forgery token
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '__RequestVerificationToken';
+            tokenInput.value = $('input[name="__RequestVerificationToken"]').val();
+
+            // Add hour ID
+            const hourIdInput = document.createElement('input');
+            hourIdInput.type = 'hidden';
+            hourIdInput.name = 'hourId';
+            hourIdInput.value = hourId;
+
+            // Add verify boolean
+            const verifyInput = document.createElement('input');
+            verifyInput.type = 'hidden';
+            verifyInput.name = 'verify';
+            verifyInput.value = verify;
+
+            // Append inputs and submit
+            form.appendChild(tokenInput);
+            form.appendChild(hourIdInput);
+            form.appendChild(verifyInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    function filterHours(filter) {
+        const rows = document.querySelectorAll('.hour-row');
+
+        rows.forEach(row => {
+            if (filter === 'all') {
+                row.classList.remove('hidden');
+            } else {
+                const rowFilter = row.getAttribute('data-filter');
+                if (rowFilter === filter) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            }
+        });
+    }
+
+    // Auto-hide alerts
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                if (alert.parentElement) {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-20px)';
+                    setTimeout(() => alert.remove(), 300);
+                }
+            }, 5000);
+        });
+    });
+</script>
