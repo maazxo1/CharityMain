@@ -4,149 +4,364 @@
     Layout = "_Layout";
 }
 
-<div class="container mt-4">
+@section Styles {
+    <link rel="stylesheet" href="~/css/modern-ngo.css">
+}
+
+<div class="container-fluid px-4 py-4">
     <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h4><i class="fas fa-plus-circle"></i> Create New Opportunity</h4>
+        <div class="col-xl-8 col-lg-10">
+            <!-- Modern Header -->
+            <div class="text-center mb-5">
+                <h1 class="text-gradient mb-3">
+                    <i class="fas fa-plus-circle me-3"></i>
+                    Create New Opportunity
+                </h1>
+                <p class="text-muted fs-5 mb-0">
+                    Design an engaging opportunity to attract passionate volunteers
+                </p>
+            </div>
+
+            <!-- Main Form Card -->
+            <div class="modern-card">
+                <div class="modern-card-header text-center">
+                    <h3 class="mb-0">Opportunity Details</h3>
+                    <small class="opacity-75">Fill in the information below to create your volunteer opportunity</small>
                 </div>
-                <form method="post">
+
+                <form method="post" class="needs-validation" novalidate>
                     @Html.AntiForgeryToken()
-                    <div class="card-body">
+
+                    <div class="modern-card-body">
+                        <!-- Success/Error Messages -->
                         @if (TempData["ErrorMessage"] != null)
                         {
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            <div class="modern-alert modern-alert-danger mb-4">
+                                <i class="fas fa-exclamation-triangle fa-lg"></i>
+                                <div>
+                                    <strong>Error!</strong>
+                                    @TempData["ErrorMessage"]
+                                </div>
                             </div>
                         }
 
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <label for="Title" class="form-label required">Opportunity Title</label>
-                                <input type="text" class="form-control @(ViewData.ModelState["Title"]?.Errors.Count > 0 ? "is-invalid" : "")"
-                                       id="Title" name="Title" value="@(Model?.Title ?? "")" maxlength="100" required
-                                       placeholder="Enter a compelling title for your opportunity" />
-                                @if (ViewData.ModelState["Title"]?.Errors.Count > 0)
-                                {
-                                    <div class="invalid-feedback">
-                                        @ViewData.ModelState["Title"]?.Errors[0].ErrorMessage
+                        <!-- Form Progress Indicator -->
+                        <div class="progress mb-5" style="height: 4px;">
+                            <div class="progress-bar bg-gradient" style="width: 0%;" id="formProgress"></div>
+                        </div>
+
+                        <!-- Step 1: Basic Information -->
+                        <div class="form-step active" id="step1">
+                            <div class="row">
+                                <div class="col-12 mb-4">
+                                    <div class="d-flex align-items-center gap-3 mb-4">
+                                        <div class="step-icon">
+                                            <i class="fas fa-info-circle"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-1">Basic Information</h5>
+                                            <p class="text-muted mb-0">Essential details about your opportunity</p>
+                                        </div>
                                     </div>
-                                }
-                                <div class="form-text">Make it specific and engaging to attract the right volunteers</div>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-12">
+                                    <div class="modern-form-group">
+                                        <label for="Title" class="modern-form-label required">
+                                            <i class="fas fa-tag me-2"></i>Opportunity Title
+                                        </label>
+                                        <input type="text"
+                                               class="modern-form-control @(ViewData.ModelState["Title"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                                               id="Title"
+                                               name="Title"
+                                               value="@(Model?.Title ?? "")"
+                                               maxlength="100"
+                                               required
+                                               placeholder="e.g., Community Garden Cleanup Drive" />
+                                        @if (ViewData.ModelState["Title"]?.Errors.Count > 0)
+                                        {
+                                            <div class="invalid-feedback">
+                                                @ViewData.ModelState["Title"]?.Errors[0].ErrorMessage
+                                            </div>
+                                        }
+                                        <small class="form-text text-muted">
+                                            Make it specific and compelling to attract the right volunteers
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="modern-form-group">
+                                        <label for="Description" class="modern-form-label required">
+                                            <i class="fas fa-align-left me-2"></i>Description
+                                        </label>
+                                        <textarea class="modern-form-control @(ViewData.ModelState["Description"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                                                  id="Description"
+                                                  name="Description"
+                                                  rows="5"
+                                                  maxlength="1000"
+                                                  required
+                                                  placeholder="Describe what volunteers will do, the impact they'll make, and any important details...">@(Model?.Description ?? "")</textarea>
+                                        @if (ViewData.ModelState["Description"]?.Errors.Count > 0)
+                                        {
+                                            <div class="invalid-feedback">
+                                                @ViewData.ModelState["Description"]?.Errors[0].ErrorMessage
+                                            </div>
+                                        }
+                                        <small class="form-text text-muted">
+                                            Be clear about expectations and highlight the positive impact volunteers will make
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="modern-form-group">
+                                        <label for="RequiredSkills" class="modern-form-label">
+                                            <i class="fas fa-star me-2"></i>Required Skills
+                                        </label>
+                                        <input type="text"
+                                               class="modern-form-control"
+                                               id="RequiredSkills"
+                                               name="RequiredSkills"
+                                               value="@(Model?.RequiredSkills ?? "")"
+                                               maxlength="200"
+                                               placeholder="e.g., Communication skills, Physical fitness, Computer literacy" />
+                                        <small class="form-text text-muted">
+                                            List specific skills or qualifications needed (optional)
+                                        </small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <label for="Description" class="form-label required">Description</label>
-                                <textarea class="form-control @(ViewData.ModelState["Description"]?.Errors.Count > 0 ? "is-invalid" : "")"
-                                          id="Description" name="Description" rows="4" maxlength="1000" required
-                                          placeholder="Describe what volunteers will do, the impact of their work, and any important details">@(Model?.Description ?? "")</textarea>
-                                @if (ViewData.ModelState["Description"]?.Errors.Count > 0)
-                                {
-                                    <div class="invalid-feedback">
-                                        @ViewData.ModelState["Description"]?.Errors[0].ErrorMessage
+                        <!-- Step 2: Location & Timing -->
+                        <div class="form-step" id="step2">
+                            <div class="row">
+                                <div class="col-12 mb-4">
+                                    <div class="d-flex align-items-center gap-3 mb-4">
+                                        <div class="step-icon">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-1">Location & Schedule</h5>
+                                            <p class="text-muted mb-0">When and where the opportunity takes place</p>
+                                        </div>
                                     </div>
-                                }
-                                <div class="form-text">Be clear about expectations and the positive impact volunteers will make</div>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-12">
+                                    <div class="modern-form-group">
+                                        <label for="Location" class="modern-form-label required">
+                                            <i class="fas fa-location-dot me-2"></i>Location
+                                        </label>
+                                        <input type="text"
+                                               class="modern-form-control @(ViewData.ModelState["Location"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                                               id="Location"
+                                               name="Location"
+                                               value="@(Model?.Location ?? "")"
+                                               maxlength="100"
+                                               required
+                                               placeholder="Full address or location details" />
+                                        @if (ViewData.ModelState["Location"]?.Errors.Count > 0)
+                                        {
+                                            <div class="invalid-feedback">
+                                                @ViewData.ModelState["Location"]?.Errors[0].ErrorMessage
+                                            </div>
+                                        }
+                                        <small class="form-text text-muted">
+                                            Include city, state/province, and specific venue information
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="modern-form-group">
+                                        <label for="StartDate" class="modern-form-label required">
+                                            <i class="fas fa-calendar-start me-2"></i>Start Date & Time
+                                        </label>
+                                        <input type="datetime-local"
+                                               class="modern-form-control @(ViewData.ModelState["StartDate"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                                               id="StartDate"
+                                               name="StartDate"
+                                               value="@(Model?.StartDate.ToString("yyyy-MM-ddTHH:mm") ?? DateTime.Today.AddDays(7).ToString("yyyy-MM-ddTHH:mm"))"
+                                               required />
+                                        @if (ViewData.ModelState["StartDate"]?.Errors.Count > 0)
+                                        {
+                                            <div class="invalid-feedback">
+                                                @ViewData.ModelState["StartDate"]?.Errors[0].ErrorMessage
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="modern-form-group">
+                                        <label for="EndDate" class="modern-form-label required">
+                                            <i class="fas fa-calendar-check me-2"></i>End Date & Time
+                                        </label>
+                                        <input type="datetime-local"
+                                               class="modern-form-control @(ViewData.ModelState["EndDate"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                                               id="EndDate"
+                                               name="EndDate"
+                                               value="@(Model?.EndDate.ToString("yyyy-MM-ddTHH:mm") ?? DateTime.Today.AddMonths(1).ToString("yyyy-MM-ddTHH:mm"))"
+                                               required />
+                                        @if (ViewData.ModelState["EndDate"]?.Errors.Count > 0)
+                                        {
+                                            <div class="invalid-feedback">
+                                                @ViewData.ModelState["EndDate"]?.Errors[0].ErrorMessage
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <label for="RequiredSkills" class="form-label">Required Skills</label>
-                                <input type="text" class="form-control" id="RequiredSkills" name="RequiredSkills"
-                                       value="@(Model?.RequiredSkills ?? "")" maxlength="200"
-                                       placeholder="e.g., Communication skills, Physical fitness, Computer literacy" />
-                                <div class="form-text">List specific skills or qualifications needed (optional)</div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <label for="Location" class="form-label required">Location</label>
-                                <input type="text" class="form-control @(ViewData.ModelState["Location"]?.Errors.Count > 0 ? "is-invalid" : "")"
-                                       id="Location" name="Location" value="@(Model?.Location ?? "")" maxlength="100" required
-                                       placeholder="Enter the full address or location details" />
-                                @if (ViewData.ModelState["Location"]?.Errors.Count > 0)
-                                {
-                                    <div class="invalid-feedback">
-                                        @ViewData.ModelState["Location"]?.Errors[0].ErrorMessage
+                        <!-- Step 3: Capacity & Settings -->
+                        <div class="form-step" id="step3">
+                            <div class="row">
+                                <div class="col-12 mb-4">
+                                    <div class="d-flex align-items-center gap-3 mb-4">
+                                        <div class="step-icon">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="mb-1">Capacity & Settings</h5>
+                                            <p class="text-muted mb-0">How many volunteers and initial status</p>
+                                        </div>
                                     </div>
-                                }
-                                <div class="form-text">Include city, state/province, and any specific venue information</div>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="StartDate" class="form-label required">Start Date</label>
-                                <input type="datetime-local" class="form-control @(ViewData.ModelState["StartDate"]?.Errors.Count > 0 ? "is-invalid" : "")"
-                                       id="StartDate" name="StartDate" value="@(Model?.StartDate.ToString("yyyy-MM-ddTHH:mm") ?? DateTime.Today.AddDays(7).ToString("yyyy-MM-ddTHH:mm"))" required />
-                                @if (ViewData.ModelState["StartDate"]?.Errors.Count > 0)
-                                {
-                                    <div class="invalid-feedback">
-                                        @ViewData.ModelState["StartDate"]?.Errors[0].ErrorMessage
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="modern-form-group">
+                                        <label for="MaxVolunteers" class="modern-form-label required">
+                                            <i class="fas fa-user-friends me-2"></i>Maximum Volunteers
+                                        </label>
+                                        <input type="number"
+                                               class="modern-form-control @(ViewData.ModelState["MaxVolunteers"]?.Errors.Count > 0 ? "is-invalid" : "")"
+                                               id="MaxVolunteers"
+                                               name="MaxVolunteers"
+                                               value="@(Model?.MaxVolunteers ?? 10)"
+                                               min="1"
+                                               max="1000"
+                                               required
+                                               placeholder="e.g., 20" />
+                                        @if (ViewData.ModelState["MaxVolunteers"]?.Errors.Count > 0)
+                                        {
+                                            <div class="invalid-feedback">
+                                                @ViewData.ModelState["MaxVolunteers"]?.Errors[0].ErrorMessage
+                                            </div>
+                                        }
+                                        <small class="form-text text-muted">
+                                            Set based on your capacity to manage volunteers effectively
+                                        </small>
                                     </div>
-                                }
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="EndDate" class="form-label required">End Date</label>
-                                <input type="datetime-local" class="form-control @(ViewData.ModelState["EndDate"]?.Errors.Count > 0 ? "is-invalid" : "")"
-                                       id="EndDate" name="EndDate" value="@(Model?.EndDate.ToString("yyyy-MM-ddTHH:mm") ?? DateTime.Today.AddMonths(1).ToString("yyyy-MM-ddTHH:mm"))" required />
-                                @if (ViewData.ModelState["EndDate"]?.Errors.Count > 0)
-                                {
-                                    <div class="invalid-feedback">
-                                        @ViewData.ModelState["EndDate"]?.Errors[0].ErrorMessage
-                                    </div>
-                                }
-                            </div>
-                        </div>
+                                </div>
 
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="MaxVolunteers" class="form-label required">Maximum Volunteers</label>
-                                <input type="number" class="form-control @(ViewData.ModelState["MaxVolunteers"]?.Errors.Count > 0 ? "is-invalid" : "")"
-                                       id="MaxVolunteers" name="MaxVolunteers" value="@(Model?.MaxVolunteers ?? 10)" min="1" max="1000" required
-                                       placeholder="How many volunteers do you need?" />
-                                @if (ViewData.ModelState["MaxVolunteers"]?.Errors.Count > 0)
-                                {
-                                    <div class="invalid-feedback">
-                                        @ViewData.ModelState["MaxVolunteers"]?.Errors[0].ErrorMessage
+                                <div class="col-md-6">
+                                    <div class="modern-form-group">
+                                        <label for="Status" class="modern-form-label">
+                                            <i class="fas fa-toggle-on me-2"></i>Initial Status
+                                        </label>
+                                        <select class="modern-form-control" id="Status" name="Status">
+                                            <option value="Active" selected>
+                                                Active - Ready to receive applications
+                                            </option>
+                                            <option value="Inactive">
+                                                Inactive - Not visible to volunteers
+                                            </option>
+                                        </select>
+                                        <small class="form-text text-muted">
+                                            You can change this later from your opportunities dashboard
+                                        </small>
                                     </div>
-                                }
-                                <div class="form-text">Set a realistic number based on your capacity to manage volunteers</div>
+                                </div>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="Status" class="form-label">Status</label>
-                                <select class="form-select" id="Status" name="Status">
-                                    <option value="Active" selected>Active - Ready to receive applications</option>
-                                    <option value="Inactive">Inactive - Not visible to volunteers</option>
-                                </select>
-                                <div class="form-text">You can change this later if needed</div>
-                            </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="alert alert-info">
-                                    <i class="fas fa-info-circle"></i>
-                                    <strong>Tip:</strong> After creating your opportunity, you can manage applications, track volunteer hours,
-                                    and monitor progress from your opportunities dashboard.
+                            <!-- Preview Card -->
+                            <div class="row mt-5">
+                                <div class="col-12">
+                                    <h6 class="text-muted mb-3">
+                                        <i class="fas fa-eye me-2"></i>Preview
+                                    </h6>
+                                    <div class="opportunity-preview-card">
+                                        <div class="preview-header">
+                                            <div class="preview-badge">
+                                                <i class="fas fa-check-circle"></i>
+                                                Active
+                                            </div>
+                                        </div>
+                                        <div class="preview-body">
+                                            <h5 class="preview-title" id="previewTitle">Your Opportunity Title</h5>
+                                            <p class="preview-description" id="previewDescription">Your opportunity description will appear here...</p>
+                                            <div class="preview-meta">
+                                                <div class="preview-meta-item">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                    <span id="previewLocation">Location will appear here</span>
+                                                </div>
+                                                <div class="preview-meta-item">
+                                                    <i class="fas fa-calendar"></i>
+                                                    <span id="previewDates">Dates will appear here</span>
+                                                </div>
+                                                <div class="preview-meta-item">
+                                                    <i class="fas fa-users"></i>
+                                                    <span id="previewVolunteers">0/10 volunteers</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tips & Guidelines -->
+                            <div class="row mt-5">
+                                <div class="col-12">
+                                    <div class="modern-alert modern-alert-info">
+                                        <i class="fas fa-lightbulb fa-lg"></i>
+                                        <div>
+                                            <strong>Pro Tips for Success:</strong>
+                                            <ul class="mb-0 mt-2">
+                                                <li>Be specific about what volunteers will actually do</li>
+                                                <li>Highlight the positive impact they'll make</li>
+                                                <li>Include any special requirements or preparations needed</li>
+                                                <li>Provide clear meeting location and contact information</li>
+                                            </ul>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="card-footer bg-light">
-                        <div class="d-flex justify-content-between">
-                            <a href="@Url.Action("MyOpportunities")" class="btn btn-secondary">
-                                <i class="fas fa-arrow-left"></i> Cancel
+
+                    <!-- Modern Card Footer with Actions -->
+                    <div class="modern-card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="@Url.Action("MyOpportunities")" class="btn btn-modern btn-modern-outline">
+                                <i class="fas fa-arrow-left"></i>
+                                Cancel
                             </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Create Opportunity
-                            </button>
+
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-modern btn-modern-outline" id="prevBtn" onclick="changeStep(-1)" style="display: none;">
+                                    <i class="fas fa-chevron-left"></i>
+                                    Previous
+                                </button>
+
+                                <button type="button" class="btn btn-modern btn-modern-primary" id="nextBtn" onclick="changeStep(1)">
+                                    Next
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+
+                                <button type="submit" class="btn btn-modern btn-modern-success" id="submitBtn" style="display: none;">
+                                    <i class="fas fa-save"></i>
+                                    Create Opportunity
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </form>
@@ -155,76 +370,181 @@
     </div>
 </div>
 
-<style>
-    .required::after {
-        content: " *";
-        color: red;
-    }
+@section Scripts {
+    <script src="~/js/modern-ngo.js"></script>
+    <script>
+        let currentStep = 1;
+        const totalSteps = 3;
 
-    .form-text {
-        font-size: 0.875em;
-        color: #6c757d;
-    }
+        // Step navigation
+        function changeStep(direction) {
+            const newStep = currentStep + direction;
 
-    .alert-info {
-        background-color: #e7f3ff;
-        border-color: #b6d7ff;
-        color: #004085;
-    }
-</style>
+            if (newStep >= 1 && newStep <= totalSteps) {
+                // Validate current step before proceeding
+                if (direction > 0 && !validateCurrentStep()) {
+                    return;
+                }
 
-<script>
-    // Auto-hide alerts
-    document.addEventListener('DOMContentLoaded', function() {
-        const alerts = document.querySelectorAll('.alert');
-        alerts.forEach(alert => {
-            if (alert.classList.contains('alert-danger')) {
-                setTimeout(() => {
-                    if (alert.parentElement) {
-                        alert.style.opacity = '0';
-                        alert.style.transform = 'translateY(-20px)';
-                        setTimeout(() => alert.remove(), 300);
+                // Hide current step
+                document.getElementById('step' + currentStep).classList.remove('active');
+
+                // Show new step
+                currentStep = newStep;
+                document.getElementById('step' + currentStep).classList.add('active');
+
+                // Update progress
+                updateProgress();
+                updateButtons();
+
+                // Smooth scroll to top
+                document.querySelector('.modern-card-header').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('formProgress').style.width = progress + '%';
+        }
+
+        function updateButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Previous button
+            prevBtn.style.display = currentStep > 1 ? 'block' : 'none';
+
+            // Next/Submit buttons
+            if (currentStep < totalSteps) {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            }
+        }
+
+        function validateCurrentStep() {
+            const currentStepElement = document.getElementById('step' + currentStep);
+            const requiredFields = currentStepElement.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    field.classList.remove('is-invalid');
+                    field.classList.add('is-valid');
+                }
+            });
+
+            // Additional validation for dates
+            if (currentStep === 2) {
+                const startDate = new Date(document.getElementById('StartDate').value);
+                const endDate = new Date(document.getElementById('EndDate').value);
+                const now = new Date();
+
+                if (startDate <= now) {
+                    document.getElementById('StartDate').classList.add('is-invalid');
+                    isValid = false;
+                }
+
+                if (endDate <= startDate) {
+                    document.getElementById('EndDate').classList.add('is-invalid');
+                    isValid = false;
+                }
+            }
+
+            return isValid;
+        }
+
+        // Real-time preview updates
+        function updatePreview() {
+            const title = document.getElementById('Title').value || 'Your Opportunity Title';
+            const description = document.getElementById('Description').value || 'Your opportunity description will appear here...';
+            const location = document.getElementById('Location').value || 'Location will appear here';
+            const maxVolunteers = document.getElementById('MaxVolunteers').value || '10';
+
+            document.getElementById('previewTitle').textContent = title;
+            document.getElementById('previewDescription').textContent = description.length > 100 ?
+                description.substring(0, 100) + '...' : description;
+            document.getElementById('previewLocation').textContent = location;
+            document.getElementById('previewVolunteers').textContent = '0/' + maxVolunteers + ' volunteers';
+
+            // Update dates if available
+            const startDate = document.getElementById('StartDate').value;
+            const endDate = document.getElementById('EndDate').value;
+
+            if (startDate && endDate) {
+                const start = new Date(startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const end = new Date(endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                document.getElementById('previewDates').textContent = start + ' - ' + end;
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+            updateButtons();
+
+            // Add event listeners for real-time preview
+            const fieldsToWatch = ['Title', 'Description', 'Location', 'MaxVolunteers', 'StartDate', 'EndDate'];
+            fieldsToWatch.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', updatePreview);
+                    element.addEventListener('change', updatePreview);
+                }
+            });
+
+            // Enhanced date validation
+            const startDateInput = document.getElementById('StartDate');
+            const endDateInput = document.getElementById('EndDate');
+
+            if (startDateInput && endDateInput) {
+                startDateInput.addEventListener('change', function() {
+                    endDateInput.min = this.value;
+                    if (endDateInput.value && endDateInput.value <= this.value) {
+                        endDateInput.value = '';
+                        endDateInput.focus();
                     }
-                }, 7000);
+                });
+
+                endDateInput.addEventListener('change', function() {
+                    if (this.value <= startDateInput.value) {
+                        this.setCustomValidity('End date must be after start date');
+                        this.reportValidity();
+                        this.value = '';
+                    } else {
+                        this.setCustomValidity('');
+                    }
+                });
             }
+
+            // Form submission enhancement
+            document.querySelector('form').addEventListener('submit', function(e) {
+                if (!validateCurrentStep()) {
+                    e.preventDefault();
+                    return;
+                }
+
+                const submitBtn = document.getElementById('submitBtn');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
+                submitBtn.disabled = true;
+
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }, 10000);
+            });
+
+            updatePreview();
         });
-
-        // Date validation
-        const startDateInput = document.getElementById('StartDate');
-        const endDateInput = document.getElementById('EndDate');
-
-        if (startDateInput && endDateInput) {
-            startDateInput.addEventListener('change', function() {
-                endDateInput.min = this.value;
-                if (endDateInput.value && endDateInput.value <= this.value) {
-                    endDateInput.value = '';
-                }
-            });
-
-            endDateInput.addEventListener('change', function() {
-                if (this.value <= startDateInput.value) {
-                    alert('End date must be after start date');
-                    this.value = '';
-                }
-            });
-        }
-
-        // Character counter for description
-        const descriptionTextarea = document.getElementById('Description');
-        if (descriptionTextarea) {
-            const descriptionCounter = document.createElement('div');
-            descriptionCounter.className = 'form-text text-end';
-            descriptionCounter.id = 'descriptionCounter';
-            descriptionTextarea.parentNode.appendChild(descriptionCounter);
-
-            function updateDescriptionCounter() {
-                const remaining = 1000 - descriptionTextarea.value.length;
-                descriptionCounter.textContent = `${remaining} characters remaining`;
-                descriptionCounter.className = remaining < 100 ? 'form-text text-end text-warning' : 'form-text text-end text-muted';
-            }
-
-            descriptionTextarea.addEventListener('input', updateDescriptionCounter);
-            updateDescriptionCounter(); // Initial call
-        }
-    });
-</script>
+    </script>
+}

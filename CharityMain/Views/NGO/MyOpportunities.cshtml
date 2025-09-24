@@ -4,101 +4,158 @@
     Layout = "_Layout";
 }
 
-<link rel="stylesheet" href="~/css/ngo-dashboard.css">
+@section Styles {
+    <link rel="stylesheet" href="~/css/modern-ngo.css">
+}
 
-<div class="container mt-4">
-    <div class="row">
+<div class="container-fluid px-4 py-4">
+    <!-- Modern Header Section -->
+    <div class="row mb-5">
         <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
                 <div>
-                    <h1><i class="fas fa-briefcase text-primary"></i> My Opportunities</h1>
-                    <p class="text-muted">@ViewBag.NGOName - Manage your volunteer opportunities</p>
+                    <h1 class="text-gradient mb-2">
+                        <i class="fas fa-briefcase me-3"></i>My Opportunities
+                    </h1>
+                    <p class="text-muted mb-0 fs-5">@ViewBag.NGOName - Manage your volunteer opportunities with style</p>
                 </div>
-                <div>
-                    <a href="@Url.Action("CreateOpportunity")" class="btn btn-primary me-2">
-                        <i class="fas fa-plus"></i> Create New Opportunity
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="@Url.Action("CreateOpportunity")" class="btn btn-modern btn-modern-primary">
+                        <i class="fas fa-plus"></i> Create New
                     </a>
-                    <a href="@Url.Action("VolunteerHours")" class="btn btn-outline-info me-2">
-                        <i class="fas fa-clock"></i> Volunteer Hours
+                    <a href="@Url.Action("VolunteerHours")" class="btn btn-modern btn-modern-outline" data-tooltip="Track volunteer hours">
+                        <i class="fas fa-clock"></i> Hours
                     </a>
-                    <a href="@Url.Action("Reports")" class="btn btn-outline-success me-2">
-                        <i class="fas fa-chart-line"></i> Reports
+                    <a href="@Url.Action("Reports")" class="btn btn-modern btn-modern-success" data-tooltip="View analytics">
+                        <i class="fas fa-chart-line"></i> Analytics
                     </a>
-                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
-                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    <a href="@Url.Action("Index")" class="btn btn-modern btn-modern-outline">
+                        <i class="fas fa-arrow-left"></i> Dashboard
                     </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Success/Error Messages -->
+    <!-- Modern Alert Messages -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="modern-alert modern-alert-success" data-auto-hide="4000">
+            <i class="fas fa-check-circle fa-lg"></i>
+            <div>
+                <strong>Success!</strong>
+                @TempData["SuccessMessage"]
+            </div>
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="modern-alert modern-alert-danger" data-auto-hide="6000">
+            <i class="fas fa-exclamation-triangle fa-lg"></i>
+            <div>
+                <strong>Error!</strong>
+                @TempData["ErrorMessage"]
+            </div>
         </div>
     }
 
-    <!-- Opportunities Stats -->
+    <!-- Modern Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-xl-3">
+            <div class="stats-card">
+                <div class="stats-card-icon primary">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div class="stats-card-value">@Model.Count</div>
+                <div class="stats-card-label">Total Opportunities</div>
+                <div class="stats-card-trend positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>All time</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stats-card">
+                <div class="stats-card-icon success">
+                    <i class="fas fa-play"></i>
+                </div>
+                <div class="stats-card-value">@Model.Count(o => o.Status == CharityMain.Models.Entities.OpportunityStatus.Active)</div>
+                <div class="stats-card-label">Active Now</div>
+                <div class="stats-card-trend positive">
+                    <i class="fas fa-check"></i>
+                    <span>Ready for volunteers</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stats-card">
+                <div class="stats-card-icon info">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stats-card-value">@Model.SelectMany(o => o.Applications ?? new List<CharityMain.Models.Entities.Application>()).Count()</div>
+                <div class="stats-card-label">Applications</div>
+                <div class="stats-card-trend neutral">
+                    <i class="fas fa-envelope"></i>
+                    <span>From volunteers</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="stats-card">
+                <div class="stats-card-icon warning">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stats-card-value">@Model.SelectMany(o => o.Applications ?? new List<CharityMain.Models.Entities.Application>()).Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)</div>
+                <div class="stats-card-label">Pending Review</div>
+                <div class="stats-card-trend warning">
+                    <i class="fas fa-hourglass-half"></i>
+                    <span>Needs attention</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
     <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="mb-0">@Model.Count</h4>
-                            <small>Total Opportunities</small>
+        <div class="col-12">
+            <div class="modern-card">
+                <div class="modern-card-body py-3">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <div class="position-relative">
+                                <input type="text"
+                                       class="modern-form-control ps-5"
+                                       placeholder="Search opportunities..."
+                                       data-search="#opportunitiesContainer"
+                                       id="opportunitySearch">
+                                <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                            </div>
                         </div>
-                        <i class="fas fa-briefcase fa-2x opacity-50"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-success text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="mb-0">@Model.Count(o => o.Status == CharityMain.Models.Entities.OpportunityStatus.Active)</h4>
-                            <small>Active Opportunities</small>
+                        <div class="col-md-6">
+                            <div class="d-flex gap-2 justify-content-md-end">
+                                <button class="btn btn-modern btn-modern-outline btn-sm active"
+                                        data-filter="all"
+                                        data-target="#opportunitiesContainer">
+                                    All
+                                </button>
+                                <button class="btn btn-modern btn-modern-success btn-sm"
+                                        data-filter="Active"
+                                        data-target="#opportunitiesContainer">
+                                    Active
+                                </button>
+                                <button class="btn btn-modern btn-modern-warning btn-sm"
+                                        data-filter="Inactive"
+                                        data-target="#opportunitiesContainer">
+                                    Inactive
+                                </button>
+                                <button class="btn btn-modern btn-modern-info btn-sm"
+                                        data-filter="Completed"
+                                        data-target="#opportunitiesContainer">
+                                    Completed
+                                </button>
+                            </div>
                         </div>
-                        <i class="fas fa-play fa-2x opacity-50"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-info text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="mb-0">@Model.SelectMany(o => o.Applications ?? new List<CharityMain.Models.Entities.Application>()).Count()</h4>
-                            <small>Total Applications</small>
-                        </div>
-                        <i class="fas fa-users fa-2x opacity-50"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="mb-0">@Model.SelectMany(o => o.Applications ?? new List<CharityMain.Models.Entities.Application>()).Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)</h4>
-                            <small>Pending Applications</small>
-                        </div>
-                        <i class="fas fa-clock fa-2x opacity-50"></i>
                     </div>
                 </div>
             </div>
@@ -108,16 +165,16 @@
     <!-- Opportunities Grid -->
     @if (Model.Any())
     {
-        <div class="row">
+        <div id="opportunitiesContainer" class="row g-4">
             @foreach (var opportunity in Model)
             {
                 var statusClass = opportunity.Status switch
                 {
-                    CharityMain.Models.Entities.OpportunityStatus.Active => "success",
-                    CharityMain.Models.Entities.OpportunityStatus.Completed => "info",
-                    CharityMain.Models.Entities.OpportunityStatus.Inactive => "warning",
-                    CharityMain.Models.Entities.OpportunityStatus.Cancelled => "danger",
-                    _ => "secondary"
+                    CharityMain.Models.Entities.OpportunityStatus.Active => "active",
+                    CharityMain.Models.Entities.OpportunityStatus.Completed => "completed",
+                    CharityMain.Models.Entities.OpportunityStatus.Inactive => "inactive",
+                    CharityMain.Models.Entities.OpportunityStatus.Cancelled => "cancelled",
+                    _ => "inactive"
                 };
 
                 var statusIcon = opportunity.Status switch
@@ -131,93 +188,118 @@
 
                 var applicationCount = opportunity.Applications?.Count ?? 0;
                 var pendingCount = opportunity.Applications?.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Pending) ?? 0;
+                var progressPercentage = opportunity.MaxVolunteers > 0 ? (opportunity.CurrentVolunteers * 100 / opportunity.MaxVolunteers) : 0;
 
-                <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <span class="badge bg-@statusClass">
-                                <i class="fas @statusIcon"></i> @opportunity.Status
-                            </span>
-                            <small class="text-muted">@opportunity.CreatedAt.ToString("MMM dd, yyyy")</small>
+                <div class="col-lg-6 col-xl-4" data-filter-item="@opportunity.Status" data-searchable>
+                    <div class="opportunity-card glass-card">
+                        <div class="opportunity-card-header">
+                            <div class="opportunity-badge @statusClass">
+                                <i class="fas @statusIcon"></i>
+                                @opportunity.Status
+                            </div>
+                            <small class="text-muted fw-medium">@opportunity.CreatedAt.ToString("MMM dd, yyyy")</small>
                         </div>
-                        <div class="card-body">
-                            <h5 class="card-title">@opportunity.Title</h5>
-                            <p class="card-text text-muted small">
-                                @(opportunity.Description.Length > 100 ?
-                                                        opportunity.Description.Substring(0, 100) + "..." : opportunity.Description)
+
+                        <div class="opportunity-card-body">
+                            <h3 class="opportunity-card-title">@opportunity.Title</h3>
+                            <p class="opportunity-card-description">
+                                @(opportunity.Description.Length > 120 ?
+                                                        opportunity.Description.Substring(0, 120) + "..." :
+                                                        opportunity.Description)
                     </p>
 
-                            <div class="mb-2">
-                                <small class="text-muted">
-                                    <i class="fas fa-map-marker-alt"></i> @opportunity.Location
-                                </small>
-                            </div>
-
-                            <div class="mb-2">
-                                <small class="text-muted">
+                            <div class="opportunity-meta">
+                                <div class="opportunity-meta-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>@opportunity.Location</span>
+                                </div>
+                                <div class="opportunity-meta-item">
                                     <i class="fas fa-calendar"></i>
-                                    @opportunity.StartDate.ToString("MMM dd") - @opportunity.EndDate.ToString("MMM dd, yyyy")
-                                </small>
-                            </div>
-
-                            <div class="mb-3">
-                                <small class="text-muted">
-                                    <i class="fas fa-users"></i>
-                                    @opportunity.CurrentVolunteers/@opportunity.MaxVolunteers volunteers
-                                </small>
-                        @if (opportunity.MaxVolunteers > 0)
+                                    <span>@opportunity.StartDate.ToString("MMM dd") - @opportunity.EndDate.ToString("MMM dd, yyyy")</span>
+                                </div>
+                        @if (!string.IsNullOrEmpty(opportunity.RequiredSkills))
                                 {
-                                    var percentage = (opportunity.CurrentVolunteers * 100) / opportunity.MaxVolunteers;
-                                    <div class="progress mt-1" style="height: 4px;">
-                                        <div class="progress-bar bg-@statusClass" style="width: @percentage%"></div>
+                                    <div class="opportunity-meta-item">
+                                        <i class="fas fa-star"></i>
+                                        <span>@(opportunity.RequiredSkills.Length > 30 ? opportunity.RequiredSkills.Substring(0, 30) + "..." : opportunity.RequiredSkills)</span>
                                     </div>
                                 }
                             </div>
 
+                            <!-- Volunteer Progress -->
+                            <div class="opportunity-progress">
+                                <div class="opportunity-progress-label">
+                                    <span class="fw-medium">
+                                        <i class="fas fa-users me-1"></i>
+                                        Volunteers
+                                    </span>
+                                    <span class="fw-bold">@opportunity.CurrentVolunteers/@opportunity.MaxVolunteers</span>
+                                </div>
+                                <div class="opportunity-progress-bar">
+                                    <div class="opportunity-progress-fill" style="width: @progressPercentage%"></div>
+                                </div>
+                            </div>
+
                             @if (applicationCount > 0)
                             {
-                                <div class="mb-3">
-                                    <small class="text-info">
-                                        <i class="fas fa-envelope"></i> @applicationCount applications
-                                        @if (pendingCount > 0)
-                                        {
-                                            <span class="badge bg-warning ms-1">@pendingCount pending</span>
-                                        }
-                                    </small>
+                                <div class="opportunity-applications">
+                                    <div class="application-count">
+                                        <i class="fas fa-envelope"></i>
+                                        <span>@applicationCount applications</span>
+                                    </div>
+                                    @if (pendingCount > 0)
+                                    {
+                                        <div class="application-badge">@pendingCount</div>
+                                    }
                                 </div>
                             }
-                        </div>
-                        <div class="card-footer bg-transparent">
-                            <div class="btn-group w-100 mb-2" role="group">
-                                <a href="@Url.Action("EditOpportunity", new { id = opportunity.Id })" class="btn btn-outline-primary btn-sm">
-                                    <i class="fas fa-edit"></i> Edit
+
+                            <!-- Action Buttons -->
+                            <div class="action-buttons mt-4">
+                                <a href="@Url.Action("EditOpportunity", new { id = opportunity.Id })"
+                                   class="btn btn-modern btn-modern-primary btn-sm btn-icon"
+                                   data-tooltip="Edit opportunity details">
+                                    <i class="fas fa-edit"></i>
+                                    Edit
                                 </a>
 
-                                <a href="@Url.Action("OpportunityApplications", new { id = opportunity.Id })" class="btn btn-outline-info btn-sm">
-                                    <i class="fas fa-users"></i> Applications
+                                <a href="@Url.Action("OpportunityApplications", new { id = opportunity.Id })"
+                                   class="btn btn-modern btn-modern-info btn-sm btn-icon"
+                                   data-tooltip="Manage applications">
+                                    <i class="fas fa-users"></i>
+                                    Apps
                                     @if (applicationCount > 0)
                                     {
-                                        <span class="badge bg-secondary">@applicationCount</span>
+                                        <span class="badge bg-light text-dark ms-1">@applicationCount</span>
                                     }
                                 </a>
 
                                 @if (opportunity.Status == CharityMain.Models.Entities.OpportunityStatus.Active)
                                 {
-                                    <button class="btn btn-outline-warning btn-sm" onclick="changeStatus(@opportunity.Id, 'Inactive')">
-                                        <i class="fas fa-pause"></i> Pause
+                                    <button class="btn btn-modern btn-modern-warning btn-sm btn-icon"
+                                            onclick="changeStatus(@opportunity.Id, 'Inactive')"
+                                            data-tooltip="Pause this opportunity">
+                                        <i class="fas fa-pause"></i>
+                                        Pause
                                     </button>
                                 }
                                 else if (opportunity.Status == CharityMain.Models.Entities.OpportunityStatus.Inactive)
                                 {
-                                    <button class="btn btn-outline-success btn-sm" onclick="changeStatus(@opportunity.Id, 'Active')">
-                                        <i class="fas fa-play"></i> Activate
+                                    <button class="btn btn-modern btn-modern-success btn-sm btn-icon"
+                                            onclick="changeStatus(@opportunity.Id, 'Active')"
+                                            data-tooltip="Activate this opportunity">
+                                        <i class="fas fa-play"></i>
+                                        Activate
                                     </button>
                                 }
-                            </div>
 
-                            <button class="btn btn-outline-danger btn-sm w-100" onclick="deleteOpportunity(@opportunity.Id, '@opportunity.Title')">
-                                <i class="fas fa-trash"></i> Delete
-                            </button>
+                                <button class="btn btn-modern btn-modern-danger btn-sm btn-icon"
+                                        onclick="deleteOpportunity(@opportunity.Id, '@opportunity.Title')"
+                                        data-tooltip="Delete or cancel opportunity">
+                                    <i class="fas fa-trash"></i>
+                                    Delete
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -226,37 +308,90 @@
     }
     else
     {
-        <div class="text-center py-5">
-            <i class="fas fa-briefcase fa-4x text-muted mb-3"></i>
-            <h4>No Opportunities Yet</h4>
-            <p class="text-muted mb-4">Start connecting with volunteers by creating your first opportunity.</p>
-            <a href="@Url.Action("CreateOpportunity")" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Create Your First Opportunity
-            </a>
+        <div class="row">
+            <div class="col-12">
+                <div class="modern-card text-center py-5">
+                    <div class="modern-card-body">
+                        <div class="mb-4">
+                            <i class="fas fa-briefcase display-1 text-muted opacity-25"></i>
+                        </div>
+                        <h3 class="text-muted mb-3">No Opportunities Yet</h3>
+                        <p class="text-muted mb-4 fs-5">Start connecting with volunteers by creating your first opportunity.</p>
+                        <a href="@Url.Action("CreateOpportunity")" class="btn btn-modern btn-modern-primary btn-lg animate-pulse">
+                            <i class="fas fa-plus"></i>
+                            Create Your First Opportunity
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     }
+
+    <!-- Quick Actions Floating Button (Mobile) -->
+    <div class="floating-actions d-lg-none">
+        <button class="btn btn-modern btn-modern-primary rounded-circle p-3 shadow-lg"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+            <i class="fas fa-plus"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+                <a class="dropdown-item" href="@Url.Action("CreateOpportunity")">
+                    <i class="fas fa-plus me-2"></i>
+                    Create Opportunity
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item" href="@Url.Action("VolunteerHours")">
+                    <i class="fas fa-clock me-2"></i>
+                    Volunteer Hours
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item" href="@Url.Action("Reports")">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Analytics
+                </a>
+            </li>
+        </ul>
+    </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
-<div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog">
+<!-- Enhanced Delete Confirmation Modal -->
+<div class="modal fade modern-modal" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title">Confirm Delete</h5>
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Confirm Deletion
+                </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="deleteForm" method="post">
                 @Html.AntiForgeryToken()
                 <div class="modal-body">
-                    <p>Are you sure you want to delete "<span id="opportunityTitle"></span>"?</p>
-                    <div class="alert alert-warning">
-                        <small><strong>Note:</strong> If this opportunity has approved volunteers, it will be cancelled instead of deleted.</small>
+                    <div class="text-center mb-3">
+                        <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                    </div>
+                    <p class="text-center mb-3">
+                        Are you sure you want to delete "<span id="opportunityTitle" class="fw-bold"></span>"?
+                    </p>
+                    <div class="modern-alert modern-alert-warning">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            <strong>Note:</strong> If this opportunity has approved volunteers, it will be cancelled instead of deleted.
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fas fa-trash"></i> Delete
+                    <button type="button" class="btn btn-modern btn-modern-outline" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-modern btn-modern-danger">
+                        <i class="fas fa-trash"></i>
+                        Delete
                     </button>
                 </div>
             </form>
@@ -264,58 +399,6 @@
     </div>
 </div>
 
-<script>
-    function deleteOpportunity(id, title) {
-        document.getElementById('opportunityTitle').textContent = title;
-        document.getElementById('deleteForm').action = '@Url.Action("DeleteOpportunity")/' + id;
-        new bootstrap.Modal(document.getElementById('deleteModal')).show();
-    }
-
-    function changeStatus(id, newStatus) {
-        if (confirm(`Are you sure you want to change this opportunity status to ${newStatus}?`)) {
-            // Create a form to submit the status change
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = '@Url.Action("ChangeOpportunityStatus")';
-
-            // Add anti-forgery token
-            const tokenInput = document.createElement('input');
-            tokenInput.type = 'hidden';
-            tokenInput.name = '__RequestVerificationToken';
-            tokenInput.value = $('input[name="__RequestVerificationToken"]').val();
-
-            // Add opportunity ID
-            const idInput = document.createElement('input');
-            idInput.type = 'hidden';
-            idInput.name = 'id';
-            idInput.value = id;
-
-            // Add status
-            const statusInput = document.createElement('input');
-            statusInput.type = 'hidden';
-            statusInput.name = 'status';
-            statusInput.value = newStatus;
-
-            // Append inputs and submit
-            form.appendChild(tokenInput);
-            form.appendChild(idInput);
-            form.appendChild(statusInput);
-            document.body.appendChild(form);
-            form.submit();
-        }
-    }
-
-    // Auto-hide alerts
-    document.addEventListener('DOMContentLoaded', function() {
-        const alerts = document.querySelectorAll('.alert');
-        alerts.forEach(alert => {
-            setTimeout(() => {
-                if (alert.parentElement) {
-                    alert.style.opacity = '0';
-                    alert.style.transform = 'translateY(-20px)';
-                    setTimeout(() => alert.remove(), 300);
-                }
-            }, 5000);
-        });
-    });
-</script>
+@section Scripts {
+    <script src="~/js/modern-ngo.js"></script>
+}
