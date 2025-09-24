@@ -1,0 +1,165 @@
+﻿@model CharityMain.Models.Entities.Opportunity
+@{
+    ViewData["Title"] = "Create Opportunity";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-plus"></i> Create New Volunteer Opportunity</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form method="post" action="@Url.Action("CreateOpportunity")">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="Title" class="form-label required">Opportunity Title</label>
+                            <input type="text" class="form-control" id="Title" name="Title"
+                                   maxlength="100" required placeholder="e.g., Community Garden Cleanup" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Description" class="form-label required">Description</label>
+                            <textarea class="form-control" id="Description" name="Description" rows="4"
+                                      maxlength="1000" required placeholder="Describe what volunteers will do..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Location" class="form-label required">Location</label>
+                            <input type="text" class="form-control" id="Location" name="Location"
+                                   maxlength="100" required placeholder="e.g., Karachi Community Center" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="RequiredSkills" class="form-label">Required Skills (Optional)</label>
+                            <input type="text" class="form-control" id="RequiredSkills" name="RequiredSkills"
+                                   maxlength="500" placeholder="e.g., Basic computer skills" />
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="StartDate" class="form-label required">Start Date</label>
+                                <input type="date" class="form-control" id="StartDate" name="StartDate" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="EndDate" class="form-label required">End Date</label>
+                                <input type="date" class="form-control" id="EndDate" name="EndDate" required />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="MaxVolunteers" class="form-label required">Maximum Volunteers Needed</label>
+                            <input type="number" class="form-control" id="MaxVolunteers" name="MaxVolunteers"
+                                   value="1" min="1" max="100" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Category" class="form-label">Category (Optional)</label>
+                            <select class="form-select" id="Category" name="Category">
+                                <option value="">Select a category...</option>
+                                <option value="Education">Education</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Environment">Environment</option>
+                                <option value="Community">Community Service</option>
+                                <option value="Youth">Youth Development</option>
+                                <option value="Elderly">Elderly Care</option>
+                                <option value="Animals">Animal Welfare</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Arts">Arts & Culture</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="IsUrgent" name="IsUrgent" value="true" />
+                                <label class="form-check-label" for="IsUrgent">
+                                    <i class="fas fa-exclamation-triangle text-warning"></i> Mark as Urgent
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Create Opportunity
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Smart JavaScript for date handling and validation -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set default dates - 7 days from now for start, 30 days for end
+        const today = new Date();
+        const startDate = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+        const endDate = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+        document.getElementById('StartDate').value = startDate.toISOString().split('T')[0];
+        document.getElementById('EndDate').value = endDate.toISOString().split('T')[0];
+
+        // Set minimum date to today
+        document.getElementById('StartDate').setAttribute('min', today.toISOString().split('T')[0]);
+
+        // Update end date minimum when start date changes
+        document.getElementById('StartDate').addEventListener('change', function() {
+            document.getElementById('EndDate').setAttribute('min', this.value);
+
+            // If end date is before start date, clear it
+            const endDateInput = document.getElementById('EndDate');
+            if (endDateInput.value && endDateInput.value <= this.value) {
+                endDateInput.value = '';
+            }
+        });
+
+        // Auto-hide alerts after 5 seconds
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                if (alert.parentElement) {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateY(-20px)';
+                    setTimeout(() => alert.remove(), 300);
+                }
+            }, 5000);
+        });
+    });
+</script>
+
+<style>
+    .form-label.required::after {
+        content: " *";
+        color: red;
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+    }
+
+    .btn {
+        border-radius: 8px;
+    }
+</style>
