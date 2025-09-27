@@ -36,11 +36,40 @@ namespace CharityMain.Models.Entities
         [StringLength(20)]
         public string? PostalCode { get; set; }
 
+        [StringLength(20)]
+        public string? PhoneNumber { get; set; }
+
         public bool IsApproved { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         [StringLength(200)]
         public string? LogoPath { get; set; }
+
+        [StringLength(500)]
+        public string? CoverImagePath { get; set; }
+
+        [StringLength(200)]
+        public string? Tagline { get; set; }
+
+        // Social Media Links
+        [StringLength(200)]
+        public string? FacebookUrl { get; set; }
+
+        [StringLength(200)]
+        public string? TwitterUrl { get; set; }
+
+        [StringLength(200)]
+        public string? InstagramUrl { get; set; }
+
+        [StringLength(200)]
+        public string? LinkedInUrl { get; set; }
+
+        // Organization Details
+        public int? FoundingYear { get; set; }
+
+        // Impact Statistics
+        public int TotalVolunteersServed { get; set; } = 0;
+        public int TotalProjectsCompleted { get; set; } = 0;
 
         public bool IsActive { get; set; } = true;
 

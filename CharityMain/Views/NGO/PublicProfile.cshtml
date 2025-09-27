@@ -1,0 +1,225 @@
+﻿@model CharityMain.Models.Entities.NGO
+@{
+    ViewData["Title"] = Model.OrganizationName;
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/ngo-public-profile.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<!-- Hero Section -->
+<div class="ngo-hero" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('@(Model.CoverImagePath ?? "/images/default-cover.jpg")');">
+    <div class="hero-overlay">
+        <div class="container">
+            <div class="ngo-header">
+                @if (!string.IsNullOrEmpty(Model.LogoPath))
+                {
+                    <img src="@Model.LogoPath" alt="@Model.OrganizationName Logo" class="ngo-logo" />
+                }
+                else
+                {
+                    <div class="ngo-logo-placeholder">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                }
+                <div class="ngo-info">
+                    <h1 class="ngo-name">@Model.OrganizationName</h1>
+                    @if (!string.IsNullOrEmpty(Model.Tagline))
+                    {
+                        <p class="ngo-tagline">@Model.Tagline</p>
+                    }
+                    <div class="ngo-meta">
+                        @if (Model.IsApproved)
+                        {
+                            <span class="verified-badge">
+                                <i class="fas fa-check-circle"></i> Verified Organization
+                            </span>
+                        }
+                        <span class="ngo-location">
+                            <i class="fas fa-map-marker-alt"></i> @Model.City, @Model.Country
+                        </span>
+                        @if (ViewBag.YearsOfOperation > 0)
+                        {
+                            <span class="ngo-years">
+                                <i class="fas fa-calendar-alt"></i> @ViewBag.YearsOfOperation+ Years of Service
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container ngo-content">
+    <div class="row mt-5">
+        <!-- Left Column: About & Mission -->
+        <div class="col-lg-8">
+            <div class="content-card">
+                <h2 class="section-heading">
+                    <i class="fas fa-info-circle"></i> About Us
+                </h2>
+                <p class="content-text">@Model.Description</p>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Mission))
+            {
+                <div class="content-card">
+                    <h2 class="section-heading">
+                        <i class="fas fa-bullseye"></i> Our Mission
+                    </h2>
+                    <p class="content-text mission-text">@Model.Mission</p>
+                </div>
+            }
+
+            <!-- Active Opportunities -->
+            @if (Model.Opportunities.Any())
+            {
+                <div class="content-card">
+                    <h2 class="section-heading">
+                        <i class="fas fa-hands-helping"></i> Current Opportunities
+                    </h2>
+                    <div class="opportunities-grid">
+                        @foreach (var opportunity in Model.Opportunities.Take(6))
+                        {
+                            <div class="opportunity-card">
+                                <h4>@opportunity.Title</h4>
+                                <p class="opportunity-desc">
+                                    @(opportunity.Description.Length > 100 ?
+                                                                opportunity.Description.Substring(0, 100) + "..." :
+                                                                opportunity.Description)
+                        </p>
+                        <div class="opportunity-meta">
+                            <span><i class="fas fa-map-marker-alt"></i> @opportunity.Location</span>
+                            <span><i class="fas fa-calendar"></i> @opportunity.StartDate.ToString("MMM dd")</span>
+                        </div>
+                        <a href="#" class="btn-apply">
+                            Learn More <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Right Column: Impact & Contact -->
+        <div class="col-lg-4">
+            <!-- Impact Statistics -->
+            <div class="sidebar-card impact-card">
+                <h3 class="sidebar-heading">
+                    <i class="fas fa-chart-line"></i> Our Impact
+                </h3>
+                <div class="impact-stats">
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">@Model.TotalVolunteersServed.ToString("N0")</div>
+                            <div class="stat-label">Volunteers Engaged</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">@Model.TotalProjectsCompleted.ToString("N0")</div>
+                            <div class="stat-label">Projects Completed</div>
+                        </div>
+                    </div>
+
+                    @if (ViewBag.YearsOfOperation > 0)
+                    {
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number">@ViewBag.YearsOfOperation</div>
+                                <div class="stat-label">Years of Service</div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">@Model.Opportunities.Count()</div>
+                            <div class="stat-label">Active Opportunities</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="sidebar-card contact-card">
+                <h3 class="sidebar-heading">
+                    <i class="fas fa-envelope"></i> Contact Us
+                </h3>
+                <div class="contact-info">
+                    @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                    {
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <a href="tel:@Model.PhoneNumber">@Model.PhoneNumber</a>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Website))
+                    {
+                        <div class="contact-item">
+                            <i class="fas fa-globe"></i>
+                            <a href="@Model.Website" target="_blank">Visit Website</a>
+                        </div>
+                    }
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>@Model.Address, @Model.City, @Model.Country</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Media Links -->
+            @if (!string.IsNullOrEmpty(Model.FacebookUrl) || !string.IsNullOrEmpty(Model.TwitterUrl) ||
+                        !string.IsNullOrEmpty(Model.InstagramUrl) || !string.IsNullOrEmpty(Model.LinkedInUrl))
+            {
+                <div class="sidebar-card social-card">
+                    <h3 class="sidebar-heading">
+                        <i class="fas fa-share-alt"></i> Connect With Us
+                    </h3>
+                    <div class="social-links">
+                        @if (!string.IsNullOrEmpty(Model.FacebookUrl))
+                        {
+                            <a href="@Model.FacebookUrl" target="_blank" class="social-btn facebook" title="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.TwitterUrl))
+                        {
+                            <a href="@Model.TwitterUrl" target="_blank" class="social-btn twitter" title="Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.InstagramUrl))
+                        {
+                            <a href="@Model.InstagramUrl" target="_blank" class="social-btn instagram" title="Instagram">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.LinkedInUrl))
+                        {
+                            <a href="@Model.LinkedInUrl" target="_blank" class="social-btn linkedin" title="LinkedIn">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

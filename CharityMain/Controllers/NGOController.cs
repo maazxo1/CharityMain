@@ -56,13 +56,31 @@ namespace CharityMain.Controllers
         }
 
         // ===== NGO PROFILE MANAGEMENT =====
-        public IActionResult CreateProfile()
+
+        // GET: Create Profile
+        public async Task<IActionResult> CreateProfile()
         {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Check if profile already exists
+            var existingNGO = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (existingNGO != null)
+            {
+                TempData["ErrorMessage"] = "You already have an NGO profile.";
+                return RedirectToAction("Index");
+            }
+
             return View();
         }
 
+        // POST: Create Profile (WITH FILE UPLOAD) - ONLY ONE METHOD
         [HttpPost]
-        public async Task<IActionResult> CreateProfile(NGO model)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateProfile(NGO model, IFormFile? Logo, IFormFile? CoverImage)
         {
             ModelState.Remove("User");
             ModelState.Remove("UserId");
@@ -76,38 +94,91 @@ namespace CharityMain.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
+            // Check if NGO profile already exists
+            var existingNGO = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (existingNGO != null)
+            {
+                TempData["ErrorMessage"] = "NGO profile already exists.";
+                return RedirectToAction("Index");
+            }
+
             if (ModelState.IsValid)
             {
-                var existingNGO = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-                if (existingNGO != null)
-                {
-                    TempData["ErrorMessage"] = "NGO profile already exists.";
-                    return RedirectToAction("Index");
-                }
-
                 try
                 {
-                    var ngo = new NGO
+                    // Handle Logo Upload
+                    if (Logo != null && Logo.Length > 0)
                     {
-                        UserId = user.Id,
-                        OrganizationName = model.OrganizationName,
-                        Description = model.Description,
-                        Mission = model.Mission ?? string.Empty,
-                        Website = model.Website,
-                        Address = model.Address,
-                        City = model.City,
-                        Country = model.Country,
-                        PostalCode = model.PostalCode,
-                        IsApproved = false,
-                        CreatedAt = DateTime.UtcNow,
-                        IsActive = true,
-                        LogoPath = null
-                    };
+                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
+                        var fileExtension = Path.GetExtension(Logo.FileName).ToLower();
 
-                    _context.NGOs.Add(ngo);
+                        if (!allowedExtensions.Contains(fileExtension))
+                        {
+                            TempData["ErrorMessage"] = "Invalid logo file type. Only JPG, PNG, and GIF are allowed.";
+                            return View(model);
+                        }
+
+                        if (Logo.Length > 5 * 1024 * 1024) // 5MB limit
+                        {
+                            TempData["ErrorMessage"] = "Logo file size must be less than 5MB.";
+                            return View(model);
+                        }
+
+                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "logos");
+                        Directory.CreateDirectory(uploadsFolder);
+
+                        var uniqueFileName = $"{Guid.NewGuid()}_{Logo.FileName}";
+                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await Logo.CopyToAsync(fileStream);
+                        }
+
+                        model.LogoPath = $"/uploads/logos/{uniqueFileName}";
+                    }
+
+                    // Handle Cover Image Upload
+                    if (CoverImage != null && CoverImage.Length > 0)
+                    {
+                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                        var fileExtension = Path.GetExtension(CoverImage.FileName).ToLower();
+
+                        if (!allowedExtensions.Contains(fileExtension))
+                        {
+                            TempData["ErrorMessage"] = "Invalid cover image file type. Only JPG and PNG are allowed.";
+                            return View(model);
+                        }
+
+                        if (CoverImage.Length > 10 * 1024 * 1024) // 10MB limit
+                        {
+                            TempData["ErrorMessage"] = "Cover image file size must be less than 10MB.";
+                            return View(model);
+                        }
+
+                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "covers");
+                        Directory.CreateDirectory(uploadsFolder);
+
+                        var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await CoverImage.CopyToAsync(fileStream);
+                        }
+
+                        model.CoverImagePath = $"/uploads/covers/{uniqueFileName}";
+                    }
+
+                    model.UserId = user.Id;
+                    model.CreatedAt = DateTime.UtcNow;
+                    model.IsApproved = false;
+                    model.IsActive = true;
+
+                    _context.NGOs.Add(model);
                     await _context.SaveChangesAsync();
 
-                    TempData["SuccessMessage"] = "Profile submitted successfully! Your organization will be reviewed and approved by our admin team.";
+                    TempData["SuccessMessage"] = "Your NGO profile has been created successfully! It will be reviewed by our team within 1-2 business days.";
                     return RedirectToAction("Index");
                 }
                 catch (Exception ex)
@@ -117,6 +188,27 @@ namespace CharityMain.Controllers
             }
 
             return View(model);
+        }
+
+        // GET: Public Profile (Accessible to everyone)
+        [AllowAnonymous]
+        public async Task<IActionResult> PublicProfile(int id)
+        {
+            var ngo = await _context.NGOs
+                .Include(n => n.Opportunities.Where(o => o.Status == OpportunityStatus.Active))
+                .FirstOrDefaultAsync(n => n.Id == id && n.IsApproved && n.IsActive);
+
+            if (ngo == null)
+            {
+                TempData["ErrorMessage"] = "Organization not found or not available.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            // Calculate years of operation
+            ViewBag.YearsOfOperation = ngo.FoundingYear.HasValue ?
+                DateTime.Now.Year - ngo.FoundingYear.Value : 0;
+
+            return View(ngo);
         }
 
         // ===== OPPORTUNITY MANAGEMENT =====

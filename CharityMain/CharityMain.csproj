@@ -27,6 +27,8 @@
     <Folder Include="Models\Dtos\" />
     <Folder Include="Services\interfaces\" />
     <Folder Include="Services\implementations\" />
+    <Folder Include="wwwroot\css\Uploads\logos\" />
+    <Folder Include="wwwroot\css\Uploads\covers\" />
   </ItemGroup>
 
 </Project>
