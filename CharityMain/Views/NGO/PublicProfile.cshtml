@@ -1,225 +1,218 @@
 ﻿@model CharityMain.Models.Entities.NGO
+@using CharityMain.Models.Entities
 @{
     ViewData["Title"] = Model.OrganizationName;
     Layout = "_Layout";
 }
 
-<link rel="stylesheet" href="~/css/ngo-public-profile.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-<!-- Hero Section -->
-<div class="ngo-hero" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('@(Model.CoverImagePath ?? "/images/default-cover.jpg")');">
-    <div class="hero-overlay">
-        <div class="container">
-            <div class="ngo-header">
-                @if (!string.IsNullOrEmpty(Model.LogoPath))
-                {
-                    <img src="@Model.LogoPath" alt="@Model.OrganizationName Logo" class="ngo-logo" />
-                }
-                else
-                {
-                    <div class="ngo-logo-placeholder">
-                        <i class="fas fa-hand-holding-heart"></i>
-                    </div>
-                }
-                <div class="ngo-info">
-                    <h1 class="ngo-name">@Model.OrganizationName</h1>
-                    @if (!string.IsNullOrEmpty(Model.Tagline))
-                    {
-                        <p class="ngo-tagline">@Model.Tagline</p>
-                    }
-                    <div class="ngo-meta">
-                        @if (Model.IsApproved)
-                        {
-                            <span class="verified-badge">
-                                <i class="fas fa-check-circle"></i> Verified Organization
-                            </span>
-                        }
-                        <span class="ngo-location">
-                            <i class="fas fa-map-marker-alt"></i> @Model.City, @Model.Country
-                        </span>
-                        @if (ViewBag.YearsOfOperation > 0)
-                        {
-                            <span class="ngo-years">
-                                <i class="fas fa-calendar-alt"></i> @ViewBag.YearsOfOperation+ Years of Service
-                            </span>
-                        }
-                    </div>
+<!-- Hero Section with Cover Image -->
+<div style="position: relative; height: 350px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); overflow: hidden;">
+    @if (!string.IsNullOrEmpty(Model.CoverImagePath))
+    {
+        <img src="@Model.CoverImagePath" alt="@Model.OrganizationName Cover" style="width: 100%; height: 100%; object-fit: cover;">
+        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.7));"></div>
+    }
+
+    <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 32px 24px; color: white;">
+        <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: flex-end; gap: 24px;">
+            <!-- Logo -->
+            @if (!string.IsNullOrEmpty(Model.LogoPath))
+            {
+                <img src="@Model.LogoPath" alt="@Model.OrganizationName Logo"
+                     style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid white; object-fit: cover; background: white;">
+            }
+            else
+            {
+                <div style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid white; background: white; display: flex; align-items: center; justify-content: center; color: #667eea; font-size: 48px; font-weight: 700;">
+                    @Model.OrganizationName.Substring(0, 1).ToUpper()
                 </div>
+            }
+
+            <div style="flex: 1; padding-bottom: 8px;">
+                <h1 style="font-size: 36px; font-weight: 700; margin-bottom: 8px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">@Model.OrganizationName</h1>
+                <p style="font-size: 16px; opacity: 0.95;">
+                    <i class="fas fa-map-marker-alt me-2"></i>@Model.City, @Model.Country
+                    @if (Model.IsApproved)
+                    {
+                        <span style="margin-left: 16px; background: rgba(34,197,94,0.2); backdrop-filter: blur(10px); padding: 4px 12px; border-radius: 12px; font-size: 14px;">
+                            <i class="fas fa-check-circle me-1"></i>Verified
+                        </span>
+                    }
+                </p>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Main Content -->
-<div class="container ngo-content">
-    <div class="row mt-5">
-        <!-- Left Column: About & Mission -->
-        <div class="col-lg-8">
-            <div class="content-card">
-                <h2 class="section-heading">
-                    <i class="fas fa-info-circle"></i> About Us
-                </h2>
-                <p class="content-text">@Model.Description</p>
-            </div>
+<div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px;">
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px;">
 
-            @if (!string.IsNullOrEmpty(Model.Mission))
-            {
-                <div class="content-card">
-                    <h2 class="section-heading">
-                        <i class="fas fa-bullseye"></i> Our Mission
-                    </h2>
-                    <p class="content-text mission-text">@Model.Mission</p>
-                </div>
-            }
+        <!-- Left Column -->
+        <div>
+            <!-- About Section -->
+            <div style="background: white; border-radius: 16px; padding: 32px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <h2 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 16px;">About Us</h2>
+                <p style="color: #4a5568; line-height: 1.8; font-size: 16px; margin-bottom: 20px;">@Model.Description</p>
+
+                @if (!string.IsNullOrEmpty(Model.Mission))
+                {
+                    <div style="background: #f0f9ff; border-left: 4px solid #3b82f6; padding: 16px; border-radius: 8px;">
+                        <h3 style="font-size: 16px; font-weight: 600; color: #1e40af; margin-bottom: 8px;">Our Mission</h3>
+                        <p style="color: #1e3a8a; margin: 0;">@Model.Mission</p>
+                    </div>
+                }
+            </div>
 
             <!-- Active Opportunities -->
-            @if (Model.Opportunities.Any())
-            {
-                <div class="content-card">
-                    <h2 class="section-heading">
-                        <i class="fas fa-hands-helping"></i> Current Opportunities
-                    </h2>
-                    <div class="opportunities-grid">
-                        @foreach (var opportunity in Model.Opportunities.Take(6))
+            <div style="background: white; border-radius: 16px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <h2 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 24px;">
+                    <i class="fas fa-hands-helping" style="color: #6366f1; margin-right: 10px;"></i>Volunteer Opportunities
+                </h2>
+
+                @if (Model.Opportunities != null && Model.Opportunities.Any())
+                {
+                    <div style="display: grid; gap: 20px;">
+                        @foreach (var opportunity in Model.Opportunities.Where(o => o.Status == OpportunityStatus.Active && o.IsActive))
                         {
-                            <div class="opportunity-card">
-                                <h4>@opportunity.Title</h4>
-                                <p class="opportunity-desc">
-                                    @(opportunity.Description.Length > 100 ?
-                                                                opportunity.Description.Substring(0, 100) + "..." :
-                                                                opportunity.Description)
-                        </p>
-                        <div class="opportunity-meta">
-                            <span><i class="fas fa-map-marker-alt"></i> @opportunity.Location</span>
-                            <span><i class="fas fa-calendar"></i> @opportunity.StartDate.ToString("MMM dd")</span>
-                        </div>
-                        <a href="#" class="btn-apply">
-                            Learn More <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
+                            <div style="border: 2px solid #e5e7eb; border-radius: 12px; overflow: hidden; transition: all 0.3s ease; cursor: pointer;"
+                                 onmouseover="this.style.borderColor='#6366f1'; this.style.boxShadow='0 4px 12px rgba(99,102,241,0.2)';"
+                                 onmouseout="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none';"
+                                 onclick="window.location.href='@Url.Action("OpportunityDetails", "NGO", new { id = opportunity.Id })'">
+
+                                <!-- Cover Image -->
+                                @if (!string.IsNullOrEmpty(opportunity.CoverImagePath))
+                                {
+                                    <img src="@opportunity.CoverImagePath" alt="@opportunity.Title"
+                                         style="width: 100%; height: 200px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div style="width: 100%; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-hand-holding-heart" style="font-size: 64px; color: white; opacity: 0.8;"></i>
+                                    </div>
+                                }
+
+                                <!-- Content -->
+                                <div style="padding: 20px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                        <div>
+                                            <span style="background: #eff6ff; color: #1e40af; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                                                @opportunity.Category
+                                            </span>
+                                        </div>
+                                        @if (opportunity.IsRemote)
+                                        {
+                                            <span style="background: #dcfce7; color: #166534; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                                                <i class="fas fa-laptop me-1"></i>REMOTE
+                                            </span>
                                         }
+                                    </div>
+
+                                    <h3 style="font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px;">@opportunity.Title</h3>
+                                    <p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin-bottom: 16px;">@opportunity.ShortDescription</p>
+
+                                    <div style="display: flex; gap: 20px; color: #6b7280; font-size: 14px;">
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <i class="fas fa-calendar-alt" style="color: #6366f1;"></i>
+                                            @opportunity.StartDate.ToString("MMM dd")
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <i class="fas fa-map-marker-alt" style="color: #6366f1;"></i>
+                                            @opportunity.Location
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <i class="fas fa-users" style="color: #6366f1;"></i>
+                                            @opportunity.Applications.Count(a => a.Status == ApplicationStatus.Approved)/@opportunity.MaxVolunteers
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
                     </div>
-                </div>
-            }
+                }
+                else
+                {
+                    <div style="text-align: center; padding: 40px; color: #9ca3af;">
+                        <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 16px;"></i>
+                        <p style="font-size: 16px;">No active opportunities at the moment.</p>
+                    </div>
+                }
+            </div>
         </div>
 
-        <!-- Right Column: Impact & Contact -->
-        <div class="col-lg-4">
-            <!-- Impact Statistics -->
-            <div class="sidebar-card impact-card">
-                <h3 class="sidebar-heading">
-                    <i class="fas fa-chart-line"></i> Our Impact
-                </h3>
-                <div class="impact-stats">
-                    <div class="stat-item">
-                        <div class="stat-icon">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-number">@Model.TotalVolunteersServed.ToString("N0")</div>
-                            <div class="stat-label">Volunteers Engaged</div>
-                        </div>
-                    </div>
+        <!-- Right Column - Info Card -->
+        <div>
+            <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 100px;">
+                <h3 style="font-size: 18px; font-weight: 600; color: #1a1a1a; margin-bottom: 20px;">Organization Info</h3>
 
-                    <div class="stat-item">
-                        <div class="stat-icon">
-                            <i class="fas fa-project-diagram"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-number">@Model.TotalProjectsCompleted.ToString("N0")</div>
-                            <div class="stat-label">Projects Completed</div>
-                        </div>
-                    </div>
-
-                    @if (ViewBag.YearsOfOperation > 0)
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    @if (Model.FoundingYear.HasValue)
                     {
-                        <div class="stat-item">
-                            <div class="stat-icon">
-                                <i class="fas fa-clock"></i>
-                            </div>
-                            <div class="stat-content">
-                                <div class="stat-number">@ViewBag.YearsOfOperation</div>
-                                <div class="stat-label">Years of Service</div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <i class="fas fa-calendar" style="color: #6366f1; font-size: 18px; width: 24px;"></i>
+                            <div>
+                                <div style="font-size: 12px; color: #6b7280;">Founded</div>
+                                <div style="font-weight: 600; color: #1a1a1a;">@Model.FoundingYear</div>
                             </div>
                         </div>
                     }
 
-                    <div class="stat-item">
-                        <div class="stat-icon">
-                            <i class="fas fa-briefcase"></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-number">@Model.Opportunities.Count()</div>
-                            <div class="stat-label">Active Opportunities</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Contact Information -->
-            <div class="sidebar-card contact-card">
-                <h3 class="sidebar-heading">
-                    <i class="fas fa-envelope"></i> Contact Us
-                </h3>
-                <div class="contact-info">
-                    @if (!string.IsNullOrEmpty(Model.PhoneNumber))
-                    {
-                        <div class="contact-item">
-                            <i class="fas fa-phone"></i>
-                            <a href="tel:@Model.PhoneNumber">@Model.PhoneNumber</a>
-                        </div>
-                    }
                     @if (!string.IsNullOrEmpty(Model.Website))
                     {
-                        <div class="contact-item">
-                            <i class="fas fa-globe"></i>
-                            <a href="@Model.Website" target="_blank">Visit Website</a>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <i class="fas fa-globe" style="color: #6366f1; font-size: 18px; width: 24px;"></i>
+                            <div style="flex: 1; overflow: hidden;">
+                                <div style="font-size: 12px; color: #6b7280;">Website</div>
+                                <a href="@Model.Website" target="_blank" style="font-weight: 600; color: #6366f1; text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    @Model.Website
+                                </a>
+                            </div>
                         </div>
                     }
-                    <div class="contact-item">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span>@Model.Address, @Model.City, @Model.Country</span>
+
+                    @if (!string.IsNullOrEmpty(Model.ContactEmail))
+                    {
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <i class="fas fa-envelope" style="color: #6366f1; font-size: 18px; width: 24px;"></i>
+                            <div style="flex: 1; overflow: hidden;">
+                                <div style="font-size: 12px; color: #6b7280;">Contact Email</div>
+                                <a href="mailto:@Model.ContactEmail" style="font-weight: 600; color: #6366f1; text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    @Model.ContactEmail
+                                </a>
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Phone))
+                    {
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <i class="fas fa-phone" style="color: #6366f1; font-size: 18px; width: 24px;"></i>
+                            <div>
+                                <div style="font-size: 12px; color: #6b7280;">Phone</div>
+                                <div style="font-weight: 600; color: #1a1a1a;">@Model.Phone</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
+                    <h4 style="font-size: 16px; font-weight: 600; color: #1a1a1a; margin-bottom: 16px;">Impact Statistics</h4>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div style="text-align: center; padding: 12px; background: #f9fafb; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #6366f1;">@Model.Opportunities.Count(o => o.Status == OpportunityStatus.Active)</div>
+                            <div style="font-size: 12px; color: #6b7280;">Active</div>
+                        </div>
+                        <div style="text-align: center; padding: 12px; background: #f9fafb; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #10b981;">@Model.Opportunities.Count(o => o.Status == OpportunityStatus.Completed)</div>
+                            <div style="font-size: 12px; color: #6b7280;">Completed</div>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Social Media Links -->
-            @if (!string.IsNullOrEmpty(Model.FacebookUrl) || !string.IsNullOrEmpty(Model.TwitterUrl) ||
-                        !string.IsNullOrEmpty(Model.InstagramUrl) || !string.IsNullOrEmpty(Model.LinkedInUrl))
-            {
-                <div class="sidebar-card social-card">
-                    <h3 class="sidebar-heading">
-                        <i class="fas fa-share-alt"></i> Connect With Us
-                    </h3>
-                    <div class="social-links">
-                        @if (!string.IsNullOrEmpty(Model.FacebookUrl))
-                        {
-                            <a href="@Model.FacebookUrl" target="_blank" class="social-btn facebook" title="Facebook">
-                                <i class="fab fa-facebook-f"></i>
-                            </a>
-                        }
-                        @if (!string.IsNullOrEmpty(Model.TwitterUrl))
-                        {
-                            <a href="@Model.TwitterUrl" target="_blank" class="social-btn twitter" title="Twitter">
-                                <i class="fab fa-twitter"></i>
-                            </a>
-                        }
-                        @if (!string.IsNullOrEmpty(Model.InstagramUrl))
-                        {
-                            <a href="@Model.InstagramUrl" target="_blank" class="social-btn instagram" title="Instagram">
-                                <i class="fab fa-instagram"></i>
-                            </a>
-                        }
-                        @if (!string.IsNullOrEmpty(Model.LinkedInUrl))
-                        {
-                            <a href="@Model.LinkedInUrl" target="_blank" class="social-btn linkedin" title="LinkedIn">
-                                <i class="fab fa-linkedin-in"></i>
-                            </a>
-                        }
-                    </div>
-                </div>
-            }
         </div>
     </div>
 </div>

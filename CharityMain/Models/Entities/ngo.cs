@@ -36,6 +36,14 @@ namespace CharityMain.Models.Entities
         [StringLength(20)]
         public string? PostalCode { get; set; }
 
+        // FIXED: Added missing properties
+        [StringLength(100)]
+        [EmailAddress]
+        public string? ContactEmail { get; set; }
+
+        [StringLength(20)]
+        public string? Phone { get; set; }
+
         [StringLength(20)]
         public string? PhoneNumber { get; set; }
 
@@ -70,7 +78,6 @@ namespace CharityMain.Models.Entities
         // Impact Statistics
         public int TotalVolunteersServed { get; set; } = 0;
         public int TotalProjectsCompleted { get; set; } = 0;
-
         public bool IsActive { get; set; } = true;
 
         // Navigation properties

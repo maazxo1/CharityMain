@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 <div class="dashboard-container">
-    <!-- Success/Error Messages -->
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success">
@@ -35,13 +34,24 @@
         </div>
     }
 
-    <!-- Dashboard Header -->
-    <div class="dashboard-header">
-        <h1 class="dashboard-title">@Model.OrganizationName</h1>
-        <p class="dashboard-subtitle">Manage your volunteer opportunities and organization profile</p>
+    <!-- Dashboard Header with View Profile Button - INLINE STYLES -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 20px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 300px;">
+            <h1 style="font-size: 32px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px;">@Model.OrganizationName</h1>
+            <p style="font-size: 15px; color: #6b7280; font-weight: 400; margin: 0;">Manage your volunteer opportunities and organization profile</p>
+        </div>
+
+        <div style="display: flex; align-items: center; flex-shrink: 0;">
+            <a href="@Url.Action("PublicProfile", "NGO", new { id = Model.Id })"
+               style="display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important; color: white !important; padding: 10px 24px !important; margin: 0 !important; border: none !important; border-radius: 8px !important; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; font-size: 14px !important; font-weight: 600 !important; line-height: 1.5 !important; text-decoration: none !important; white-space: nowrap !important; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25) !important; cursor: pointer !important; transition: all 0.2s ease !important;"
+               onmouseover="this.style.background='linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(99, 102, 241, 0.35)';"
+               onmouseout="this.style.background='linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(99, 102, 241, 0.25)';">
+                <i class="fas fa-eye"></i>
+                <span>View My Profile</span>
+            </a>
+        </div>
     </div>
 
-    <!-- Organization Status Alert -->
     <div class="alert @(Model.IsApproved ? "alert-success" : "alert-warning")">
         <i class="fas @(Model.IsApproved ? "fa-check-circle" : "fa-clock") alert-icon"></i>
         <div class="alert-content">
@@ -59,7 +69,6 @@
         </div>
     </div>
 
-    <!-- Status Cards with REAL DATA -->
     <div class="status-grid">
         <div class="status-card">
             <div class="status-card-header">
@@ -118,7 +127,6 @@
         </div>
     </div>
 
-    <!-- Available Actions -->
     @if (Model.IsApproved)
     {
         <div class="actions-section">
@@ -199,7 +207,6 @@
         </div>
     }
 
-    <!-- Organization Profile Summary -->
     <div class="quick-stats">
         <div class="quick-stats-header">
             <h3 class="quick-stats-title">Organization Profile</h3>
@@ -227,7 +234,6 @@
 </div>
 
 <script>
-    // Auto-hide success messages after 5 seconds
     document.addEventListener('DOMContentLoaded', function() {
         const alerts = document.querySelectorAll('.alert-success');
         alerts.forEach(alert => {

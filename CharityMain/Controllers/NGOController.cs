@@ -23,19 +23,11 @@ namespace CharityMain.Controllers
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null) return RedirectToAction("CreateProfile");
 
-            if (ngo == null)
-            {
-                return RedirectToAction("CreateProfile");
-            }
-
-            // Pass NGO info to dashboard with real opportunity data
             ViewBag.ActiveOpportunities = await _context.Opportunities
                 .Where(o => o.NGOId == ngo.Id && o.Status == OpportunityStatus.Active)
                 .CountAsync();
@@ -56,28 +48,20 @@ namespace CharityMain.Controllers
         }
 
         // ===== NGO PROFILE MANAGEMENT =====
-
-        // GET: Create Profile
         public async Task<IActionResult> CreateProfile()
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
-            // Check if profile already exists
             var existingNGO = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
             if (existingNGO != null)
             {
                 TempData["ErrorMessage"] = "You already have an NGO profile.";
                 return RedirectToAction("Index");
             }
-
             return View();
         }
 
-        // POST: Create Profile (WITH FILE UPLOAD) - ONLY ONE METHOD
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateProfile(NGO model, IFormFile? Logo, IFormFile? CoverImage)
@@ -87,14 +71,12 @@ namespace CharityMain.Controllers
             ModelState.Remove("Opportunities");
 
             var user = await _userManager.GetUserAsync(User);
-
             if (user == null)
             {
                 TempData["ErrorMessage"] = "User session expired. Please log in again.";
                 return RedirectToAction("Login", "Account");
             }
 
-            // Check if NGO profile already exists
             var existingNGO = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
             if (existingNGO != null)
             {
@@ -106,7 +88,6 @@ namespace CharityMain.Controllers
             {
                 try
                 {
-                    // Handle Logo Upload
                     if (Logo != null && Logo.Length > 0)
                     {
                         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
@@ -118,7 +99,7 @@ namespace CharityMain.Controllers
                             return View(model);
                         }
 
-                        if (Logo.Length > 5 * 1024 * 1024) // 5MB limit
+                        if (Logo.Length > 5 * 1024 * 1024)
                         {
                             TempData["ErrorMessage"] = "Logo file size must be less than 5MB.";
                             return View(model);
@@ -138,7 +119,6 @@ namespace CharityMain.Controllers
                         model.LogoPath = $"/uploads/logos/{uniqueFileName}";
                     }
 
-                    // Handle Cover Image Upload
                     if (CoverImage != null && CoverImage.Length > 0)
                     {
                         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
@@ -150,7 +130,7 @@ namespace CharityMain.Controllers
                             return View(model);
                         }
 
-                        if (CoverImage.Length > 10 * 1024 * 1024) // 10MB limit
+                        if (CoverImage.Length > 10 * 1024 * 1024)
                         {
                             TempData["ErrorMessage"] = "Cover image file size must be less than 10MB.";
                             return View(model);
@@ -178,7 +158,7 @@ namespace CharityMain.Controllers
                     _context.NGOs.Add(model);
                     await _context.SaveChangesAsync();
 
-                    TempData["SuccessMessage"] = "Your NGO profile has been created successfully! It will be reviewed by our team within 1-2 business days.";
+                    TempData["SuccessMessage"] = "Your NGO profile has been created successfully!";
                     return RedirectToAction("Index");
                 }
                 catch (Exception ex)
@@ -190,7 +170,164 @@ namespace CharityMain.Controllers
             return View(model);
         }
 
-        // GET: Public Profile (Accessible to everyone)
+        public async Task<IActionResult> EditProfile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null)
+            {
+                TempData["ErrorMessage"] = "Organization profile not found.";
+                return RedirectToAction("Index");
+            }
+
+            return View(ngo);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProfile(NGO model, IFormFile? Logo, IFormFile? CoverImage, bool RemoveLogo = false, bool RemoveCoverImage = false)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var existingNGO = await _context.NGOs.FirstOrDefaultAsync(n => n.Id == model.Id && n.UserId == user.Id);
+            if (existingNGO == null)
+            {
+                TempData["ErrorMessage"] = "Organization not found.";
+                return RedirectToAction("Index");
+            }
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    if (RemoveLogo && !string.IsNullOrEmpty(existingNGO.LogoPath))
+                    {
+                        var oldLogoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.LogoPath.TrimStart('/'));
+                        if (System.IO.File.Exists(oldLogoPath))
+                        {
+                            System.IO.File.Delete(oldLogoPath);
+                        }
+                        existingNGO.LogoPath = null;
+                    }
+
+                    if (RemoveCoverImage && !string.IsNullOrEmpty(existingNGO.CoverImagePath))
+                    {
+                        var oldCoverPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.CoverImagePath.TrimStart('/'));
+                        if (System.IO.File.Exists(oldCoverPath))
+                        {
+                            System.IO.File.Delete(oldCoverPath);
+                        }
+                        existingNGO.CoverImagePath = null;
+                    }
+
+                    if (Logo != null && Logo.Length > 0)
+                    {
+                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                        var extension = Path.GetExtension(Logo.FileName).ToLower();
+
+                        if (!allowedExtensions.Contains(extension))
+                        {
+                            TempData["ErrorMessage"] = "Logo must be JPG or PNG format.";
+                            return View(model);
+                        }
+
+                        if (Logo.Length > 5 * 1024 * 1024)
+                        {
+                            TempData["ErrorMessage"] = "Logo file size must be less than 5MB.";
+                            return View(model);
+                        }
+
+                        if (!string.IsNullOrEmpty(existingNGO.LogoPath))
+                        {
+                            var oldLogoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.LogoPath.TrimStart('/'));
+                            if (System.IO.File.Exists(oldLogoPath))
+                            {
+                                System.IO.File.Delete(oldLogoPath);
+                            }
+                        }
+
+                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "logos");
+                        Directory.CreateDirectory(uploadsFolder);
+
+                        var uniqueFileName = $"{Guid.NewGuid()}_{Logo.FileName}";
+                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await Logo.CopyToAsync(fileStream);
+                        }
+
+                        existingNGO.LogoPath = $"/uploads/logos/{uniqueFileName}";
+                    }
+
+                    if (CoverImage != null && CoverImage.Length > 0)
+                    {
+                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                        var extension = Path.GetExtension(CoverImage.FileName).ToLower();
+
+                        if (!allowedExtensions.Contains(extension))
+                        {
+                            TempData["ErrorMessage"] = "Cover image must be JPG or PNG format.";
+                            return View(model);
+                        }
+
+                        if (CoverImage.Length > 10 * 1024 * 1024)
+                        {
+                            TempData["ErrorMessage"] = "Cover image file size must be less than 10MB.";
+                            return View(model);
+                        }
+
+                        if (!string.IsNullOrEmpty(existingNGO.CoverImagePath))
+                        {
+                            var oldCoverPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.CoverImagePath.TrimStart('/'));
+                            if (System.IO.File.Exists(oldCoverPath))
+                            {
+                                System.IO.File.Delete(oldCoverPath);
+                            }
+                        }
+
+                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "covers");
+                        Directory.CreateDirectory(uploadsFolder);
+
+                        var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await CoverImage.CopyToAsync(fileStream);
+                        }
+
+                        existingNGO.CoverImagePath = $"/uploads/covers/{uniqueFileName}";
+                    }
+
+                    existingNGO.OrganizationName = model.OrganizationName;
+                    existingNGO.Description = model.Description;
+                    existingNGO.Mission = model.Mission;
+                    existingNGO.Website = model.Website;
+                    existingNGO.Address = model.Address;
+                    existingNGO.City = model.City;
+                    existingNGO.Country = model.Country;
+                    existingNGO.ContactEmail = model.ContactEmail;
+                    existingNGO.Phone = model.Phone;
+                    existingNGO.FoundingYear = model.FoundingYear;
+
+                    await _context.SaveChangesAsync();
+
+                    TempData["SuccessMessage"] = "Profile updated successfully!";
+                    return RedirectToAction("Index");
+                }
+                catch (Exception ex)
+                {
+                    TempData["ErrorMessage"] = $"Error updating profile: {ex.Message}";
+                }
+            }
+
+            return View(model);
+        }
+
         [AllowAnonymous]
         public async Task<IActionResult> PublicProfile(int id)
         {
@@ -200,33 +337,24 @@ namespace CharityMain.Controllers
 
             if (ngo == null)
             {
-                TempData["ErrorMessage"] = "Organization not found or not available.";
+                TempData["ErrorMessage"] = "Organization not found.";
                 return RedirectToAction("Index", "Home");
             }
 
-            // Calculate years of operation
-            ViewBag.YearsOfOperation = ngo.FoundingYear.HasValue ?
-                DateTime.Now.Year - ngo.FoundingYear.Value : 0;
-
+            ViewBag.YearsOfOperation = ngo.FoundingYear.HasValue ? DateTime.Now.Year - ngo.FoundingYear.Value : 0;
             return View(ngo);
         }
 
         // ===== OPPORTUNITY MANAGEMENT =====
-
-        // GET: My Opportunities
         public async Task<IActionResult> MyOpportunities()
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-
             if (ngo == null || !ngo.IsApproved)
             {
-                TempData["ErrorMessage"] = "Your NGO profile needs to be approved before you can manage opportunities.";
+                TempData["ErrorMessage"] = "Your NGO profile needs approval.";
                 return RedirectToAction("Index");
             }
 
@@ -240,55 +368,38 @@ namespace CharityMain.Controllers
             return View(opportunities);
         }
 
-        // GET: Create Opportunity
         public async Task<IActionResult> CreateOpportunity()
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-
             if (ngo == null || !ngo.IsApproved)
             {
-                TempData["ErrorMessage"] = "Your NGO profile needs to be approved before you can create opportunities.";
+                TempData["ErrorMessage"] = "Your organization must be approved.";
                 return RedirectToAction("Index");
             }
 
-            var opportunity = new Opportunity
-            {
-                StartDate = DateTime.Today.AddDays(7),
-                EndDate = DateTime.Today.AddMonths(1)
-            };
-
-            return View(opportunity);
+            return View(new Opportunity { StartDate = DateTime.Today.AddDays(7), EndDate = DateTime.Today.AddMonths(1) });
         }
 
-        // POST: Create Opportunity
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateOpportunity(Opportunity model)
+        public async Task<IActionResult> CreateOpportunity(Opportunity model, IFormFile? CoverImage)
         {
             ModelState.Remove("NGO");
             ModelState.Remove("Applications");
 
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-
             if (ngo == null || !ngo.IsApproved)
             {
-                TempData["ErrorMessage"] = "Your NGO profile needs to be approved before you can create opportunities.";
+                TempData["ErrorMessage"] = "Your organization must be approved.";
                 return RedirectToAction("Index");
             }
 
-            // Custom validation
             if (model.StartDate < DateTime.Today)
             {
                 ModelState.AddModelError("StartDate", "Start date cannot be in the past.");
@@ -303,10 +414,53 @@ namespace CharityMain.Controllers
             {
                 try
                 {
+                    if (CoverImage != null && CoverImage.Length > 0)
+                    {
+                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                        var extension = Path.GetExtension(CoverImage.FileName).ToLower();
+
+                        if (!allowedExtensions.Contains(extension))
+                        {
+                            TempData["ErrorMessage"] = "Cover image must be JPG or PNG format.";
+                            return View(model);
+                        }
+
+                        if (CoverImage.Length > 10 * 1024 * 1024)
+                        {
+                            TempData["ErrorMessage"] = "Cover image must be less than 10MB.";
+                            return View(model);
+                        }
+
+                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "opportunities");
+                        Directory.CreateDirectory(uploadsFolder);
+
+                        var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await CoverImage.CopyToAsync(fileStream);
+                        }
+
+                        model.CoverImagePath = $"/uploads/opportunities/{uniqueFileName}";
+                    }
+
+                    // CRITICAL FIX: Set Description for database compatibility
+                    if (string.IsNullOrEmpty(model.Description))
+                    {
+                        model.Description = model.FullDescription ?? model.ShortDescription ?? "No description provided";
+                    }
+
                     model.NGOId = ngo.Id;
                     model.CreatedAt = DateTime.UtcNow;
+                    model.IsActive = true;
                     model.Status = OpportunityStatus.Active;
                     model.CurrentVolunteers = 0;
+
+                    if (string.IsNullOrEmpty(model.RequiredSkills))
+                    {
+                        model.RequiredSkills = "Not specified";
+                    }
 
                     _context.Opportunities.Add(model);
                     await _context.SaveChangesAsync();
@@ -316,33 +470,27 @@ namespace CharityMain.Controllers
                 }
                 catch (Exception ex)
                 {
-                    TempData["ErrorMessage"] = $"Error creating opportunity: {ex.Message}";
+                    TempData["ErrorMessage"] = $"Error: {ex.InnerException?.Message ?? ex.Message}";
                 }
+            }
+            else
+            {
+                var errors = string.Join(", ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                TempData["ErrorMessage"] = $"Validation errors: {errors}";
             }
 
             return View(model);
         }
 
-        // GET: Edit Opportunity
         public async Task<IActionResult> EditOpportunity(int id)
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null) return RedirectToAction("Index");
 
-            if (ngo == null || !ngo.IsApproved)
-            {
-                TempData["ErrorMessage"] = "Access denied.";
-                return RedirectToAction("Index");
-            }
-
-            var opportunity = await _context.Opportunities
-                .FirstOrDefaultAsync(o => o.Id == id && o.NGOId == ngo.Id);
-
+            var opportunity = await _context.Opportunities.FirstOrDefaultAsync(o => o.Id == id && o.NGOId == ngo.Id);
             if (opportunity == null)
             {
                 TempData["ErrorMessage"] = "Opportunity not found.";
@@ -352,39 +500,27 @@ namespace CharityMain.Controllers
             return View(opportunity);
         }
 
-        // POST: Edit Opportunity
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditOpportunity(int id, Opportunity model)
+        public async Task<IActionResult> EditOpportunity(Opportunity model, IFormFile? CoverImage, bool RemoveCoverImage = false)
         {
             ModelState.Remove("NGO");
             ModelState.Remove("Applications");
 
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null) return RedirectToAction("Index");
 
-            if (ngo == null || !ngo.IsApproved)
-            {
-                TempData["ErrorMessage"] = "Access denied.";
-                return RedirectToAction("Index");
-            }
-
-            var opportunity = await _context.Opportunities
-                .FirstOrDefaultAsync(o => o.Id == id && o.NGOId == ngo.Id);
-
-            if (opportunity == null)
+            var existingOpportunity = await _context.Opportunities.FirstOrDefaultAsync(o => o.Id == model.Id && o.NGOId == ngo.Id);
+            if (existingOpportunity == null)
             {
                 TempData["ErrorMessage"] = "Opportunity not found.";
                 return RedirectToAction("MyOpportunities");
             }
 
-            // Custom validation
-            if (model.StartDate < DateTime.Today && model.StartDate != opportunity.StartDate)
+            if (model.StartDate < DateTime.Today && model.StartDate != existingOpportunity.StartDate)
             {
                 ModelState.AddModelError("StartDate", "Start date cannot be in the past.");
             }
@@ -398,14 +534,70 @@ namespace CharityMain.Controllers
             {
                 try
                 {
-                    opportunity.Title = model.Title;
-                    opportunity.Description = model.Description;
-                    opportunity.RequiredSkills = model.RequiredSkills;
-                    opportunity.Location = model.Location;
-                    opportunity.StartDate = model.StartDate;
-                    opportunity.EndDate = model.EndDate;
-                    opportunity.MaxVolunteers = model.MaxVolunteers;
-                    opportunity.Status = model.Status;
+                    if (RemoveCoverImage && !string.IsNullOrEmpty(existingOpportunity.CoverImagePath))
+                    {
+                        var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingOpportunity.CoverImagePath.TrimStart('/'));
+                        if (System.IO.File.Exists(oldImagePath))
+                        {
+                            System.IO.File.Delete(oldImagePath);
+                        }
+                        existingOpportunity.CoverImagePath = null;
+                    }
+
+                    if (CoverImage != null && CoverImage.Length > 0)
+                    {
+                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                        var extension = Path.GetExtension(CoverImage.FileName).ToLower();
+
+                        if (!allowedExtensions.Contains(extension))
+                        {
+                            TempData["ErrorMessage"] = "Cover image must be JPG or PNG format.";
+                            return View(model);
+                        }
+
+                        if (CoverImage.Length > 10 * 1024 * 1024)
+                        {
+                            TempData["ErrorMessage"] = "Cover image must be less than 10MB.";
+                            return View(model);
+                        }
+
+                        if (!string.IsNullOrEmpty(existingOpportunity.CoverImagePath))
+                        {
+                            var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingOpportunity.CoverImagePath.TrimStart('/'));
+                            if (System.IO.File.Exists(oldImagePath))
+                            {
+                                System.IO.File.Delete(oldImagePath);
+                            }
+                        }
+
+                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "opportunities");
+                        Directory.CreateDirectory(uploadsFolder);
+
+                        var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await CoverImage.CopyToAsync(fileStream);
+                        }
+
+                        existingOpportunity.CoverImagePath = $"/uploads/opportunities/{uniqueFileName}";
+                    }
+
+                    existingOpportunity.Title = model.Title;
+                    existingOpportunity.ShortDescription = model.ShortDescription;
+                    existingOpportunity.FullDescription = model.FullDescription;
+                    existingOpportunity.Description = model.FullDescription ?? model.ShortDescription ?? existingOpportunity.Description;
+                    existingOpportunity.RequiredSkills = model.RequiredSkills;
+                    existingOpportunity.MinVolunteers = model.MinVolunteers;
+                    existingOpportunity.MaxVolunteers = model.MaxVolunteers;
+                    existingOpportunity.StartDate = model.StartDate;
+                    existingOpportunity.EndDate = model.EndDate;
+                    existingOpportunity.TimeCommitment = model.TimeCommitment;
+                    existingOpportunity.Location = model.Location;
+                    existingOpportunity.IsRemote = model.IsRemote;
+                    existingOpportunity.Category = model.Category;
+                    existingOpportunity.UpdatedAt = DateTime.UtcNow;
 
                     await _context.SaveChangesAsync();
 
@@ -414,31 +606,22 @@ namespace CharityMain.Controllers
                 }
                 catch (Exception ex)
                 {
-                    TempData["ErrorMessage"] = $"Error updating opportunity: {ex.Message}";
+                    TempData["ErrorMessage"] = $"Error: {ex.Message}";
                 }
             }
 
             return View(model);
         }
 
-        // POST: Delete Opportunity
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteOpportunity(int id)
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-
-            if (ngo == null || !ngo.IsApproved)
-            {
-                TempData["ErrorMessage"] = "Access denied.";
-                return RedirectToAction("Index");
-            }
+            if (ngo == null) return RedirectToAction("Index");
 
             var opportunity = await _context.Opportunities
                 .Include(o => o.Applications)
@@ -458,10 +641,19 @@ namespace CharityMain.Controllers
                 {
                     opportunity.Status = OpportunityStatus.Cancelled;
                     await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "Opportunity has been cancelled (since it has approved volunteers).";
+                    TempData["SuccessMessage"] = "Opportunity cancelled (has approved volunteers).";
                 }
                 else
                 {
+                    if (!string.IsNullOrEmpty(opportunity.CoverImagePath))
+                    {
+                        var imagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", opportunity.CoverImagePath.TrimStart('/'));
+                        if (System.IO.File.Exists(imagePath))
+                        {
+                            System.IO.File.Delete(imagePath);
+                        }
+                    }
+
                     _context.Opportunities.Remove(opportunity);
                     await _context.SaveChangesAsync();
                     TempData["SuccessMessage"] = "Opportunity deleted successfully.";
@@ -469,34 +661,23 @@ namespace CharityMain.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error deleting opportunity: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error: {ex.Message}";
             }
 
             return RedirectToAction("MyOpportunities");
         }
 
-        // POST: Change Opportunity Status
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangeOpportunityStatus(int id, string status)
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null || !ngo.IsApproved) return RedirectToAction("Index");
 
-            if (ngo == null || !ngo.IsApproved)
-            {
-                TempData["ErrorMessage"] = "Access denied.";
-                return RedirectToAction("Index");
-            }
-
-            var opportunity = await _context.Opportunities
-                .FirstOrDefaultAsync(o => o.Id == id && o.NGOId == ngo.Id);
-
+            var opportunity = await _context.Opportunities.FirstOrDefaultAsync(o => o.Id == id && o.NGOId == ngo.Id);
             if (opportunity == null)
             {
                 TempData["ErrorMessage"] = "Opportunity not found.";
@@ -509,8 +690,7 @@ namespace CharityMain.Controllers
                 {
                     opportunity.Status = newStatus;
                     await _context.SaveChangesAsync();
-
-                    TempData["SuccessMessage"] = $"Opportunity status changed to {newStatus}.";
+                    TempData["SuccessMessage"] = $"Status changed to {newStatus}.";
                 }
                 else
                 {
@@ -519,30 +699,38 @@ namespace CharityMain.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error changing status: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error: {ex.Message}";
             }
 
             return RedirectToAction("MyOpportunities");
         }
 
-        // ===== APPLICATION MANAGEMENT =====
+        [AllowAnonymous]
+        public async Task<IActionResult> OpportunityDetails(int id)
+        {
+            var opportunity = await _context.Opportunities
+                .Include(o => o.NGO)
+                .Include(o => o.Applications)
+                .FirstOrDefaultAsync(o => o.Id == id && o.IsActive);
 
-        // GET: View Applications for an Opportunity
+            if (opportunity == null)
+            {
+                TempData["ErrorMessage"] = "Opportunity not found.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            ViewBag.CurrentVolunteers = opportunity.Applications.Count(a => a.Status == ApplicationStatus.Approved);
+            return View(opportunity);
+        }
+
+        // ===== APPLICATION MANAGEMENT =====
         public async Task<IActionResult> OpportunityApplications(int id)
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-
-            if (ngo == null || !ngo.IsApproved)
-            {
-                TempData["ErrorMessage"] = "Access denied.";
-                return RedirectToAction("Index");
-            }
+            if (ngo == null || !ngo.IsApproved) return RedirectToAction("Index");
 
             var opportunity = await _context.Opportunities
                 .Include(o => o.Applications)
@@ -560,24 +748,15 @@ namespace CharityMain.Controllers
             return View(opportunity.Applications.OrderByDescending(a => a.ApplicationDate).ToList());
         }
 
-        // POST: Update Application Status
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateApplicationStatus(int applicationId, string status, int opportunityId)
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-
-            if (ngo == null || !ngo.IsApproved)
-            {
-                TempData["ErrorMessage"] = "Access denied.";
-                return RedirectToAction("Index");
-            }
+            if (ngo == null || !ngo.IsApproved) return RedirectToAction("Index");
 
             var application = await _context.Applications
                 .Include(a => a.Opportunity)
@@ -598,7 +777,6 @@ namespace CharityMain.Controllers
                     application.ApprovedAt = newStatus == ApplicationStatus.Approved ? DateTime.UtcNow : null;
                     application.ApprovedBy = newStatus == ApplicationStatus.Approved ? user.Email : null;
 
-                    // Update volunteer count
                     if (newStatus == ApplicationStatus.Approved && previousStatus != ApplicationStatus.Approved)
                     {
                         application.Opportunity.CurrentVolunteers++;
@@ -618,30 +796,20 @@ namespace CharityMain.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error updating application: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error: {ex.Message}";
             }
 
             return RedirectToAction("OpportunityApplications", new { id = opportunityId });
         }
 
         // ===== VOLUNTEER HOUR MANAGEMENT =====
-
-        // GET: Volunteer Hours for NGO
         public async Task<IActionResult> VolunteerHours()
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-
-            if (ngo == null || !ngo.IsApproved)
-            {
-                TempData["ErrorMessage"] = "Access denied.";
-                return RedirectToAction("Index");
-            }
+            if (ngo == null || !ngo.IsApproved) return RedirectToAction("Index");
 
             var volunteerHours = await _context.VolunteerHours
                 .Include(vh => vh.Application)
@@ -659,24 +827,15 @@ namespace CharityMain.Controllers
             return View(volunteerHours);
         }
 
-        // POST: Verify Volunteer Hours
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> VerifyVolunteerHours(int hourId, bool verify)
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-
-            if (ngo == null || !ngo.IsApproved)
-            {
-                TempData["ErrorMessage"] = "Access denied.";
-                return RedirectToAction("Index");
-            }
+            if (ngo == null || !ngo.IsApproved) return RedirectToAction("Index");
 
             var volunteerHour = await _context.VolunteerHours
                 .Include(vh => vh.Application)
@@ -696,36 +855,24 @@ namespace CharityMain.Controllers
                 volunteerHour.VerifiedBy = verify ? user.Email : null;
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] = verify ?
-                    "Volunteer hours verified successfully." :
-                    "Volunteer hours verification removed.";
+                TempData["SuccessMessage"] = verify ? "Hours verified successfully." : "Verification removed.";
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error updating verification: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error: {ex.Message}";
             }
 
             return RedirectToAction("VolunteerHours");
         }
 
-        // ===== REPORTING & ANALYTICS =====
-
-        // GET: NGO Reports
+        // ===== REPORTS =====
         public async Task<IActionResult> Reports()
         {
             var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (user == null) return RedirectToAction("Login", "Account");
 
             var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
-
-            if (ngo == null || !ngo.IsApproved)
-            {
-                TempData["ErrorMessage"] = "Access denied.";
-                return RedirectToAction("Index");
-            }
+            if (ngo == null || !ngo.IsApproved) return RedirectToAction("Index");
 
             var report = new
             {

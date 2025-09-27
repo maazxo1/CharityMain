@@ -1,4 +1,5 @@
 ﻿@model List<CharityMain.Models.Entities.Opportunity>
+@using CharityMain.Models.Entities
 @{
     ViewData["Title"] = "My Opportunities";
     Layout = "_Layout";
@@ -69,7 +70,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h4 class="mb-0">@Model.Count(o => o.Status == CharityMain.Models.Entities.OpportunityStatus.Active)</h4>
+                            <h4 class="mb-0">@Model.Count(o => o.Status == OpportunityStatus.Active)</h4>
                             <small>Active Opportunities</small>
                         </div>
                         <i class="fas fa-play fa-2x opacity-50"></i>
@@ -82,7 +83,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h4 class="mb-0">@Model.SelectMany(o => o.Applications ?? new List<CharityMain.Models.Entities.Application>()).Count()</h4>
+                            <h4 class="mb-0">@Model.SelectMany(o => o.Applications ?? new List<Application>()).Count()</h4>
                             <small>Total Applications</small>
                         </div>
                         <i class="fas fa-users fa-2x opacity-50"></i>
@@ -95,7 +96,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h4 class="mb-0">@Model.SelectMany(o => o.Applications ?? new List<CharityMain.Models.Entities.Application>()).Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)</h4>
+                            <h4 class="mb-0">@Model.SelectMany(o => o.Applications ?? new List<Application>()).Count(a => a.Status == ApplicationStatus.Pending)</h4>
                             <small>Pending Applications</small>
                         </div>
                         <i class="fas fa-clock fa-2x opacity-50"></i>
@@ -113,24 +114,24 @@
             {
                 var statusClass = opportunity.Status switch
                 {
-                    CharityMain.Models.Entities.OpportunityStatus.Active => "success",
-                    CharityMain.Models.Entities.OpportunityStatus.Completed => "info",
-                    CharityMain.Models.Entities.OpportunityStatus.Inactive => "warning",
-                    CharityMain.Models.Entities.OpportunityStatus.Cancelled => "danger",
+                    OpportunityStatus.Active => "success",
+                    OpportunityStatus.Completed => "info",
+                    OpportunityStatus.Closed => "warning",
+                    OpportunityStatus.Cancelled => "danger",
                     _ => "secondary"
                 };
 
                 var statusIcon = opportunity.Status switch
                 {
-                    CharityMain.Models.Entities.OpportunityStatus.Active => "fa-check-circle",
-                    CharityMain.Models.Entities.OpportunityStatus.Completed => "fa-flag-checkered",
-                    CharityMain.Models.Entities.OpportunityStatus.Inactive => "fa-pause-circle",
-                    CharityMain.Models.Entities.OpportunityStatus.Cancelled => "fa-times-circle",
+                    OpportunityStatus.Active => "fa-check-circle",
+                    OpportunityStatus.Completed => "fa-flag-checkered",
+                    OpportunityStatus.Closed => "fa-pause-circle",
+                    OpportunityStatus.Cancelled => "fa-times-circle",
                     _ => "fa-question-circle"
                 };
 
                 var applicationCount = opportunity.Applications?.Count ?? 0;
-                var pendingCount = opportunity.Applications?.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Pending) ?? 0;
+                var pendingCount = opportunity.Applications?.Count(a => a.Status == ApplicationStatus.Pending) ?? 0;
 
                 <div class="col-md-6 col-lg-4 mb-4">
                     <div class="card h-100 shadow-sm">
@@ -143,8 +144,8 @@
                         <div class="card-body">
                             <h5 class="card-title">@opportunity.Title</h5>
                             <p class="card-text text-muted small">
-                                @(opportunity.Description.Length > 100 ?
-                                                        opportunity.Description.Substring(0, 100) + "..." : opportunity.Description)
+                                @(opportunity.FullDescription.Length > 100 ?
+                                                        opportunity.FullDescription.Substring(0, 100) + "..." : opportunity.FullDescription)
                     </p>
 
                             <div class="mb-2">
@@ -201,13 +202,13 @@
                                     }
                                 </a>
 
-                                @if (opportunity.Status == CharityMain.Models.Entities.OpportunityStatus.Active)
+                                @if (opportunity.Status == OpportunityStatus.Active)
                                 {
-                                    <button class="btn btn-outline-warning btn-sm" onclick="changeStatus(@opportunity.Id, 'Inactive')">
-                                        <i class="fas fa-pause"></i> Pause
+                                    <button class="btn btn-outline-warning btn-sm" onclick="changeStatus(@opportunity.Id, 'Closed')">
+                                        <i class="fas fa-pause"></i> Close
                                     </button>
                                 }
-                                else if (opportunity.Status == CharityMain.Models.Entities.OpportunityStatus.Inactive)
+                                else if (opportunity.Status == OpportunityStatus.Closed)
                                 {
                                     <button class="btn btn-outline-success btn-sm" onclick="changeStatus(@opportunity.Id, 'Active')">
                                         <i class="fas fa-play"></i> Activate
@@ -273,30 +274,25 @@
 
     function changeStatus(id, newStatus) {
         if (confirm(`Are you sure you want to change this opportunity status to ${newStatus}?`)) {
-            // Create a form to submit the status change
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = '@Url.Action("ChangeOpportunityStatus")';
 
-            // Add anti-forgery token
             const tokenInput = document.createElement('input');
             tokenInput.type = 'hidden';
             tokenInput.name = '__RequestVerificationToken';
-            tokenInput.value = $('input[name="__RequestVerificationToken"]').val();
+            tokenInput.value = document.querySelector('input[name="__RequestVerificationToken"]').value;
 
-            // Add opportunity ID
             const idInput = document.createElement('input');
             idInput.type = 'hidden';
             idInput.name = 'id';
             idInput.value = id;
 
-            // Add status
             const statusInput = document.createElement('input');
             statusInput.type = 'hidden';
             statusInput.name = 'status';
             statusInput.value = newStatus;
 
-            // Append inputs and submit
             form.appendChild(tokenInput);
             form.appendChild(idInput);
             form.appendChild(statusInput);
@@ -305,7 +301,6 @@
         }
     }
 
-    // Auto-hide alerts
     document.addEventListener('DOMContentLoaded', function() {
         const alerts = document.querySelectorAll('.alert');
         alerts.forEach(alert => {
