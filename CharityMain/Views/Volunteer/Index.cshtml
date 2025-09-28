@@ -1,0 +1,99 @@
+﻿@{
+    ViewData["Title"] = "Volunteer Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-primary">
+                <i class="fas fa-heart"></i> Welcome, @ViewBag.VolunteerName!
+            </h1>
+            <p class="text-muted">Your volunteer dashboard - track your impact and find new opportunities</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-alt fa-2x mb-2"></i>
+                    <h3>@ViewBag.TotalApplications</h3>
+                    <p>Total Applications</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h3>@ViewBag.ApprovedApplications</h3>
+                    <p>Approved</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x mb-2"></i>
+                    <h3>@ViewBag.PendingApplications</h3>
+                    <p>Pending Review</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-stopwatch fa-2x mb-2"></i>
+                    <h3>@ViewBag.TotalHours</h3>
+                    <p>Hours Volunteered</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt text-warning"></i> Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <a href="@Url.Action("BrowseOpportunities")" class="btn btn-outline-primary btn-lg w-100">
+                                <i class="fas fa-search fa-2x d-block mb-2"></i>
+                                <strong>Browse Opportunities</strong>
+                                <small class="d-block">Find volunteer opportunities</small>
+                            </a>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <a href="@Url.Action("MyApplications")" class="btn btn-outline-success btn-lg w-100">
+                                <i class="fas fa-list fa-2x d-block mb-2"></i>
+                                <strong>My Applications</strong>
+                                <small class="d-block">Track your applications</small>
+                            </a>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <a href="@Url.Action("MyHours")" class="btn btn-outline-info btn-lg w-100">
+                                <i class="fas fa-clock fa-2x d-block mb-2"></i>
+                                <strong>My Hours</strong>
+                                <small class="d-block">Log volunteer hours</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,311 @@
+﻿@model List<CharityMain.Models.Entities.VolunteerHour>
+@using CharityMain.Models.Entities
+@{
+    ViewData["Title"] = "My Volunteer Hours";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="text-primary">
+                        <i class="fas fa-clock"></i> My Volunteer Hours
+                    </h1>
+                    <p class="text-muted">Track and log your volunteer hours</p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#logHoursModal">
+                        <i class="fas fa-plus"></i> Log Hours
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h3>@ViewBag.TotalHours</h3>
+                    <p class="mb-0">Verified Hours</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x mb-2"></i>
+                    <h3>@ViewBag.PendingHours</h3>
+                    <p class="mb-0">Pending Verification</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar fa-2x mb-2"></i>
+                    <h3>@ViewBag.TotalSessions</h3>
+                    <p class="mb-0">Total Sessions</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-2x mb-2"></i>
+                    <h3>@ViewBag.VerifiedSessions</h3>
+                    <p class="mb-0">Verified Sessions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hour Entries -->
+    @if (Model.Any())
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Hour History</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Opportunity</th>
+                                <th>Organization</th>
+                                <th>Hours</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var hour in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@hour.ActivityDate.ToString("MMM dd, yyyy")</strong>
+                                    </td>
+                                    <td>
+                                        <strong>@hour.Application.Opportunity.Title</strong>
+                                    </td>
+                                    <td>
+                                        @hour.Application.Opportunity.NGO.OrganizationName
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-dark fs-6">@hour.HoursLogged hrs</span>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(hour.Description))
+                                        {
+                                            <span>@(hour.Description.Length > 50 ? hour.Description.Substring(0, 50) + "..." : hour.Description)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted fst-italic">No description</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (hour.IsVerified)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check"></i> Verified
+                                            </span>
+                                            @if (hour.VerifiedAt.HasValue)
+                                            {
+                                                <br>
+                                
+                                                <small class="text-muted">@hour.VerifiedAt.Value.ToString("MMM dd")</small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-clock"></i> Pending
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!hour.IsVerified)
+                                        {
+                                            <button type="button" class="btn btn-outline-danger btn-sm"
+                                                    data-bs-toggle="modal" data-bs-target="#deleteModal-@hour.Id">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                </tr>
+
+                                <!-- Delete Modal -->
+                                @if (!hour.IsVerified)
+                                {
+                                    <div class="modal fade" id="deleteModal-@hour.Id" tabindex="-1">
+                                        <div class="modal-dialog modal-sm">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h6 class="modal-title">Delete Hour Entry</h6>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Delete @hour.HoursLogged hours from @hour.ActivityDate.ToString("MMM dd")?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                    <form asp-action="DeleteHourEntry" method="post" class="d-inline">
+                                                        <input type="hidden" name="hourId" value="@hour.Id" />
+                                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- No Hours -->
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-clock fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Hours Logged Yet</h4>
+                <p class="text-muted">Start logging your volunteer hours to track your impact.</p>
+                @if (ViewBag.ApprovedApplications != null && ((List<Application>)ViewBag.ApprovedApplications).Any())
+                {
+                    <button type="button" class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#logHoursModal">
+                        <i class="fas fa-plus"></i> Log Your First Hours
+                    </button>
+                }
+                else
+                {
+                    <p class="text-muted">You need approved applications before you can log hours.</p>
+                    <a href="@Url.Action("BrowseOpportunities")" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Find Opportunities
+                    </a>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Navigation -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Log Hours Modal -->
+<div class="modal fade" id="logHoursModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="LogHours" method="post">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus"></i> Log Volunteer Hours
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    @if (ViewBag.ApprovedApplications != null && ((List<Application>)ViewBag.ApprovedApplications).Any())
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Select Opportunity *</label>
+                            <select class="form-select" name="applicationId" required>
+                                <option value="">Choose an opportunity...</option>
+                                @foreach (var app in (List<Application>)ViewBag.ApprovedApplications)
+                                {
+                                    <option value="@app.Id">@app.Opportunity.Title - @app.Opportunity.NGO.OrganizationName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Activity Date *</label>
+                                <input type="date" class="form-control" name="activityDate" required max="@DateTime.Today.ToString("yyyy-MM-dd")">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Hours Worked *</label>
+                                <input type="number" class="form-control" name="hoursLogged" step="0.5" min="0.5" max="24" required placeholder="e.g., 4.5">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description of Work Done</label>
+                            <textarea class="form-control" name="description" rows="3"
+                                  placeholder="Briefly describe what you accomplished during this volunteer session..."></textarea>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> Your logged hours will be sent to the organization for verification before being added to your official volunteer record.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>No Approved Applications</strong><br>
+                            You need to have approved volunteer applications before you can log hours.
+                        </div>
+                        <div class="text-center">
+                            <a href="@Url.Action("BrowseOpportunities")" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Browse Opportunities
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    @if (ViewBag.ApprovedApplications != null && ((List<Application>)ViewBag.ApprovedApplications).Any())
+                    {
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Log Hours
+                        </button>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,235 @@
+﻿@model List<CharityMain.Models.Entities.Application>
+@using CharityMain.Models.Entities
+@{
+    ViewData["Title"] = "My Applications";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-primary">
+                <i class="fas fa-file-alt"></i> My Applications
+            </h1>
+            <p class="text-muted">Track all your volunteer applications and their status</p>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-alt fa-2x mb-2"></i>
+                    <h3>@ViewBag.TotalApplications</h3>
+                    <p class="mb-0">Total Applications</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x mb-2"></i>
+                    <h3>@ViewBag.PendingApplications</h3>
+                    <p class="mb-0">Pending Review</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h3>@ViewBag.ApprovedApplications</h3>
+                    <p class="mb-0">Approved</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-times-circle fa-2x mb-2"></i>
+                    <h3>@ViewBag.RejectedApplications</h3>
+                    <p class="mb-0">Rejected</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applications List -->
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var application in Model)
+            {
+                var statusClass = application.Status switch
+                {
+                    ApplicationStatus.Pending => "warning",
+                    ApplicationStatus.Approved => "success",
+                    ApplicationStatus.Rejected => "danger",
+                    ApplicationStatus.Withdrawn => "secondary",
+                    _ => "secondary"
+                };
+
+                var statusIcon = application.Status switch
+                {
+                    ApplicationStatus.Pending => "fa-clock",
+                    ApplicationStatus.Approved => "fa-check-circle",
+                    ApplicationStatus.Rejected => "fa-times-circle",
+                    ApplicationStatus.Withdrawn => "fa-minus-circle",
+                    _ => "fa-question-circle"
+                };
+
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100 border-@statusClass">
+                        <div class="card-header bg-@statusClass text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">
+                                    <i class="fas @statusIcon"></i> @application.Status
+                                </h6>
+                                <small>Applied: @application.ApplicationDate.ToString("MMM dd, yyyy")</small>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">@application.Opportunity.Title</h5>
+
+                            <div class="mb-2">
+                                <strong><i class="fas fa-building text-muted"></i> @application.Opportunity.NGO.OrganizationName</strong>
+                            </div>
+
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-map-marker-alt"></i> @application.Opportunity.Location
+                                </small>
+                            </div>
+
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i>
+                                    @application.Opportunity.StartDate.ToString("MMM dd") - @application.Opportunity.EndDate.ToString("MMM dd, yyyy")
+                                </small>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(application.WhyInterested))
+                            {
+                                <div class="mb-2">
+                                    <small><strong>Your Message:</strong></small>
+                                    <p class="small text-muted">
+                                        @(application.WhyInterested.Length > 100
+                                                                    ? application.WhyInterested.Substring(0, 100) + "..."
+                                                                    : application.WhyInterested)
+                        </p>
+                    </div>
+                                        }
+
+                            @if (application.Status == ApplicationStatus.Approved && application.ApprovedAt.HasValue)
+                            {
+                                <div class="alert alert-success small mb-2">
+                                    <i class="fas fa-check"></i> Approved on @application.ApprovedAt.Value.ToString("MMM dd, yyyy")
+                                </div>
+                            }
+                        </div>
+
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex gap-2">
+                                <a href="@Url.Action("ApplicationDetails", new { id = application.Id })"
+                                   class="btn btn-outline-primary btn-sm flex-fill">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
+
+                                <a href="@Url.Action("OpportunityDetails", new { id = application.OpportunityId })"
+                                   class="btn btn-outline-info btn-sm flex-fill">
+                                    <i class="fas fa-external-link-alt"></i> View Opportunity
+                                </a>
+
+                                @if (application.Status == ApplicationStatus.Pending)
+                                {
+                                    <button type="button" class="btn btn-outline-danger btn-sm flex-fill"
+                                            data-bs-toggle="modal" data-bs-target="#withdrawModal-@application.Id">
+                                        <i class="fas fa-times"></i> Withdraw
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Withdraw Modal -->
+                @if (application.Status == ApplicationStatus.Pending)
+                {
+                    <div class="modal fade" id="withdrawModal-@application.Id" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Withdraw Application</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>Are you sure you want to withdraw your application for:</p>
+                                    <p><strong>@application.Opportunity.Title</strong> at @application.Opportunity.NGO.OrganizationName?</p>
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        This action cannot be undone. You'll need to reapply if you change your mind.
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <form asp-action="WithdrawApplication" method="post" class="d-inline">
+                                        <input type="hidden" name="applicationId" value="@application.Id" />
+                                        <button type="submit" class="btn btn-danger">
+                                            <i class="fas fa-times"></i> Withdraw Application
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    }
+    else
+    {
+        <!-- No Applications -->
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-file-alt fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Applications Yet</h4>
+                <p class="text-muted">You haven't submitted any volunteer applications yet.</p>
+                <a href="@Url.Action("BrowseOpportunities")" class="btn btn-primary btn-lg">
+                    <i class="fas fa-search"></i> Browse Opportunities
+                </a>
+            </div>
+        </div>
+    }
+
+    <!-- Navigation -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>

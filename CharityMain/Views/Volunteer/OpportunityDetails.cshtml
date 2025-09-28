@@ -1,0 +1,388 @@
+﻿@model CharityMain.Models.Entities.Opportunity
+@using CharityMain.Models.Entities
+@{
+    ViewData["Title"] = "Opportunity Details";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Opportunity Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 class="text-primary">@Model.Title</h1>
+                    <h5 class="text-muted">
+                        <i class="fas fa-building"></i> @Model.NGO.OrganizationName
+                    </h5>
+                </div>
+                <div class="text-end">
+                    @if (Model.IsUrgent || ViewBag.SpotsLeft <= 2)
+                    {
+                        <span class="badge bg-warning text-dark fs-6">
+                            <i class="fas fa-exclamation-circle"></i> Urgent
+                        </span>
+                    }
+                    @if (Model.IsRemote)
+                    {
+                        <span class="badge bg-info fs-6 ms-1">
+                            <i class="fas fa-laptop"></i> Remote
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Description -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle text-primary"></i> Description</h5>
+                </div>
+                <div class="card-body">
+                    <p>@(Model.FullDescription ?? Model.Description)</p>
+
+                    @if (!string.IsNullOrEmpty(Model.Requirements))
+                    {
+                        <hr>
+                        <h6><i class="fas fa-clipboard-list"></i> Requirements</h6>
+                        <p>@Model.Requirements</p>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.RequiredSkills))
+                    {
+                        <hr>
+                        <h6><i class="fas fa-tools"></i> Required Skills</h6>
+                        <p>@Model.RequiredSkills</p>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Benefits))
+                    {
+                        <hr>
+                        <h6><i class="fas fa-gift"></i> Benefits</h6>
+                        <p>@Model.Benefits</p>
+                    }
+                </div>
+            </div>
+
+            <!-- NGO Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-building text-primary"></i> About the Organization</h5>
+                </div>
+                <div class="card-body">
+                    <h6>@Model.NGO.OrganizationName</h6>
+                    <p>@Model.NGO.Description</p>
+
+                    @if (!string.IsNullOrEmpty(Model.NGO.Mission))
+                    {
+                        <p><strong>Mission:</strong> @Model.NGO.Mission</p>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.NGO.Website))
+                    {
+                        <p>
+                            <strong>Website:</strong>
+                            <a href="@Model.NGO.Website" target="_blank" class="text-decoration-none">
+                                @Model.NGO.Website <i class="fas fa-external-link-alt"></i>
+                            </a>
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Application Status -->
+            @if (ViewBag.ExistingApplication != null)
+            {
+                var app = ViewBag.ExistingApplication as Application;
+                var statusClass = app.Status switch
+                {
+                    ApplicationStatus.Pending => "warning",
+                    ApplicationStatus.Approved => "success",
+                    ApplicationStatus.Rejected => "danger",
+                    _ => "secondary"
+                };
+
+                <div class="card mb-4 border-@statusClass">
+                    <div class="card-header bg-@statusClass text-white">
+                        <h6 class="mb-0"><i class="fas fa-file-alt"></i> Your Application</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <strong>Status:</strong>
+                            <span class="badge bg-@statusClass">@app.Status</span>
+                        </p>
+                        <p class="mb-2">
+                            <strong>Applied:</strong> @app.ApplicationDate.ToString("MMM dd, yyyy")
+                        </p>
+                        @if (!string.IsNullOrEmpty(app.WhyInterested))
+                        {
+                            <p class="mb-0">
+                                <strong>Your Message:</strong> @app.WhyInterested
+                            </p>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Quick Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-calendar text-primary"></i> Quick Info</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-5"><strong>Location:</strong></div>
+                        <div class="col-7">@Model.Location</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5"><strong>Start Date:</strong></div>
+                        <div class="col-7">@Model.StartDate.ToString("MMM dd, yyyy")</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5"><strong>End Date:</strong></div>
+                        <div class="col-7">@Model.EndDate.ToString("MMM dd, yyyy")</div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.TimeCommitment))
+                    {
+                        <div class="row mb-2">
+                            <div class="col-5"><strong>Time:</strong></div>
+                            <div class="col-7">@Model.TimeCommitment</div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Category))
+                    {
+                        <div class="row mb-2">
+                            <div class="col-5"><strong>Category:</strong></div>
+                            <div class="col-7">
+                                <span class="badge bg-secondary">@Model.Category</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Volunteer Spots -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-users text-primary"></i> Volunteer Spots</h6>
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-2" style="height: 20px;">
+                        <div class="progress-bar bg-success"
+                             style="width: @(Model.MaxVolunteers > 0 ? (ViewBag.CurrentVolunteers * 100 / Model.MaxVolunteers) : 0)%">
+                            @ViewBag.CurrentVolunteers / @Model.MaxVolunteers
+                        </div>
+                    </div>
+                    <p class="mb-0 text-center">
+                        <strong>@ViewBag.SpotsLeft spots remaining</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Apply Button -->
+            <div class="card">
+                <div class="card-body text-center">
+                    @if (ViewBag.CanApply)
+                    {
+                        <button type="button" class="btn btn-success btn-lg w-100" data-bs-toggle="modal" data-bs-target="#applyModal">
+                            <i class="fas fa-hand-paper"></i> Apply Now
+                        </button>
+                        <small class="text-muted d-block mt-2">Click to submit your application</small>
+                    }
+                    else if (ViewBag.ExistingApplication != null)
+                    {
+                        <button class="btn btn-secondary btn-lg w-100" disabled>
+                            <i class="fas fa-check"></i> Already Applied
+                        </button>
+                    }
+                    else if (ViewBag.SpotsLeft <= 0)
+                    {
+                        <button class="btn btn-secondary btn-lg w-100" disabled>
+                            <i class="fas fa-users"></i> No Spots Available
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary btn-lg w-100" disabled>
+                            <i class="fas fa-calendar-times"></i> Application Closed
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="@Url.Action("BrowseOpportunities")" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Browse
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Application Modal -->
+<div class="modal fade" id="applyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form asp-action="ApplyForOpportunity" method="post">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-hand-paper"></i> Apply for @Model.Title
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="OpportunityId" value="@Model.Id" />
+
+                    <!-- Personal Info Section -->
+                    <h6 class="text-primary mb-3"><i class="fas fa-user"></i> Personal Information</h6>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" name="PhoneNumber" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" name="DateOfBirth">
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label">Address</label>
+                            <input type="text" class="form-control" name="Address" placeholder="Street address">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-control" name="City">
+                        </div>
+                    </div>
+
+                    <!-- Emergency Contact Section -->
+                    <h6 class="text-primary mb-3"><i class="fas fa-phone"></i> Emergency Contact</h6>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Name *</label>
+                            <input type="text" class="form-control" name="EmergencyContactName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Phone *</label>
+                            <input type="tel" class="form-control" name="EmergencyContactPhone" required>
+                        </div>
+                    </div>
+
+                    <!-- Education Section -->
+                    <h6 class="text-primary mb-3"><i class="fas fa-graduation-cap"></i> Education & Skills</h6>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Education Level</label>
+                            <select class="form-select" name="EducationLevel">
+                                <option value="">Select level</option>
+                                <option value="High School">High School</option>
+                                <option value="Bachelor's Degree">Bachelor's Degree</option>
+                                <option value="Master's Degree">Master's Degree</option>
+                                <option value="PhD">PhD</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Field of Study</label>
+                            <input type="text" class="form-control" name="EducationField" placeholder="e.g., Computer Science">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Special Skills</label>
+                        <textarea class="form-control" name="SpecialSkills" rows="2"
+                                  placeholder="e.g., First Aid, Teaching, Languages, Technical skills"></textarea>
+                    </div>
+
+                    <!-- Motivation Section -->
+                    <h6 class="text-primary mb-3"><i class="fas fa-heart"></i> Motivation</h6>
+                    <div class="mb-3">
+                        <label class="form-label">Why are you interested in this opportunity? *</label>
+                        <textarea class="form-control" name="WhyInterested" rows="4" required
+                                  placeholder="Tell us what motivates you to volunteer for this specific opportunity..."></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">What do you hope to gain from this experience?</label>
+                        <textarea class="form-control" name="WhatHopeToGain" rows="3"
+                                  placeholder="Describe your goals and what you hope to learn or achieve..."></textarea>
+                    </div>
+
+                    <!-- Availability Section -->
+                    <h6 class="text-primary mb-3"><i class="fas fa-calendar"></i> Availability</h6>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Preferred Start Date</label>
+                            <input type="date" class="form-control" name="PreferredStartDate">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Time Preference</label>
+                            <select class="form-select" name="AvailabilityTimes">
+                                <option value="">Any time</option>
+                                <option value="Morning">Morning (6AM-12PM)</option>
+                                <option value="Afternoon">Afternoon (12PM-6PM)</option>
+                                <option value="Evening">Evening (6PM-10PM)</option>
+                                <option value="Weekends">Weekends only</option>
+                                <option value="Flexible">Flexible</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Consent Section -->
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="BackgroundCheckConsent" value="true" required>
+                            <label class="form-check-label">
+                                <strong>I consent to a background check if required by this organization *</strong>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Next Steps:</strong> After submitting this application, the organization will review your information and contact you within 5-7 business days.
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-paper-plane"></i> Submit Application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
