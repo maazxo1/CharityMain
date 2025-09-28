@@ -1,10 +1,17 @@
 ﻿@model CharityMain.Models.Entities.NGO
 @using CharityMain.Models.Entities
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
 @{
     ViewData["Title"] = Model.OrganizationName;
     Layout = "_Layout";
+
+    // Check if current user is the owner
+    var currentUser = await UserManager.GetUserAsync(User);
+    bool isOwner = currentUser != null && currentUser.Id == Model.UserId;
 }
 
+<link rel="stylesheet" href="~/css/ngo-dashboard.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 <!-- Hero Section with Cover Image -->
@@ -32,7 +39,7 @@
 
             <div style="flex: 1; padding-bottom: 8px;">
                 <h1 style="font-size: 36px; font-weight: 700; margin-bottom: 8px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">@Model.OrganizationName</h1>
-                <p style="font-size: 16px; opacity: 0.95;">
+                <p style="font-size: 16px; opacity: 0.95; margin-bottom: 16px;">
                     <i class="fas fa-map-marker-alt me-2"></i>@Model.City, @Model.Country
                     @if (Model.IsApproved)
                     {
@@ -41,6 +48,15 @@
                         </span>
                     }
                 </p>
+
+                <!-- Edit Profile Button - Only shows for owner -->
+                @if (isOwner)
+                {
+                    <a href="@Url.Action("EditProfile", "NGO")" class="btn-edit-profile">
+                        <i class="fas fa-edit"></i>
+                        Edit Profile
+                    </a>
+                }
             </div>
         </div>
     </div>

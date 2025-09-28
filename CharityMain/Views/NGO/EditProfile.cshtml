@@ -1,0 +1,256 @@
+﻿@model CharityMain.Models.Entities.NGO
+@{
+    ViewData["Title"] = "Edit Organization Profile";
+    Layout = "_Layout";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit NGO Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header Section -->
+        <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+            <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+                <i class="fas fa-edit mr-2 text-blue-600"></i> Edit Organization Profile
+            </h1>
+            <p class="text-gray-600 mt-2">Update your organization's information and details</p>
+        </div>
+
+        <!-- Form Section -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded">
+                    <i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMessage"]
+                </div>
+            }
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded">
+                    <i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <form id="editProfileForm" asp-action="EditProfile" asp-controller="NGO" method="post" enctype="multipart/form-data" class="space-y-6">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="UserId" />
+                <input type="hidden" asp-for="CreatedAt" />
+                <input type="hidden" asp-for="IsApproved" />
+                <input type="hidden" asp-for="IsActive" />
+
+                <!-- Basic Information -->
+                <div class="border-b pb-4">
+                    <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                        <i class="fas fa-building mr-2 text-blue-600"></i> Basic Information
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-signature mr-1"></i> Organization Name <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" asp-for="OrganizationName" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-globe mr-1"></i> Website
+                            </label>
+                            <input type="url" asp-for="Website" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="https://example.org">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700">
+                            <i class="fas fa-bullseye mr-1"></i> Mission Statement <span class="text-red-500">*</span>
+                        </label>
+                        <textarea asp-for="Mission" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" rows="3" required placeholder="What is your organization's mission?"></textarea>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700">
+                            <i class="fas fa-info-circle mr-1"></i> Description <span class="text-red-500">*</span>
+                        </label>
+                        <textarea asp-for="Description" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" rows="5" required placeholder="Tell us about your organization, its work, and impact..."></textarea>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700">
+                            <i class="fas fa-calendar mr-1"></i> Founding Year
+                        </label>
+                        <input type="number" asp-for="FoundingYear" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" min="1900" max="2025" placeholder="e.g., 2010">
+                    </div>
+                </div>
+
+                <!-- Media Section -->
+                <div class="border-b pb-4">
+                    <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                        <i class="fas fa-images mr-2 text-blue-600"></i> Media & Branding
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-image mr-1"></i> Organization Logo
+                            </label>
+                            @if (!string.IsNullOrEmpty(Model.LogoPath))
+                            {
+                                <div class="mt-1">
+                                    <img src="@Model.LogoPath" alt="Current Logo" class="max-w-[200px] mb-2 rounded">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" name="RemoveLogo" class="form-check-input h-4 w-4 text-blue-600" id="removeLogo">
+                                        <label class="ml-2 text-sm text-gray-600" for="removeLogo">Remove current logo</label>
+                                    </div>
+                                </div>
+                            }
+                            <input type="file" name="Logo" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" accept=".jpg,.jpeg,.png" id="logoInput">
+                            <div class="image-preview mt-2" id="logoPreview"></div>
+                            <p class="text-xs text-gray-500 mt-1">Recommended: 300x300px, max 5MB (JPG, PNG)</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-panorama mr-1"></i> Cover Image
+                            </label>
+                            @if (!string.IsNullOrEmpty(Model.CoverImagePath))
+                            {
+                                <div class="mt-1">
+                                    <img src="@Model.CoverImagePath" alt="Current Cover" class="max-w-[300px] mb-2 rounded">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" name="RemoveCoverImage" class="form-check-input h-4 w-4 text-blue-600" id="removeCover">
+                                        <label class="ml-2 text-sm text-gray-600" for="removeCover">Remove current cover image</label>
+                                    </div>
+                                </div>
+                            }
+                            <input type="file" name="CoverImage" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" accept=".jpg,.jpeg,.png" id="coverInput">
+                            <div class="image-preview mt-2" id="coverPreview"></div>
+                            <p class="text-xs text-gray-500 mt-1">Recommended: 1920x600px, max 10MB (JPG, PNG)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="border-b pb-4">
+                    <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                        <i class="fas fa-map-marker-alt mr-2 text-blue-600"></i> Contact & Location
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-envelope mr-1"></i> Contact Email <span class="text-red-500">*</span>
+                            </label>
+                            <input type="email" asp-for="ContactEmail" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-phone mr-1"></i> Phone Number
+                            </label>
+                            <input type="tel" asp-for="Phone" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="+1 (555) 123-4567">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700">
+                            <i class="fas fa-road mr-1"></i> Address
+                        </label>
+                        <input type="text" asp-for="Address" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="123 Main Street, Suite 100">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-city mr-1"></i> City
+                            </label>
+                            <input type="text" asp-for="City" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="New York">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fas fa-flag mr-1"></i> Country
+                            </label>
+                            <input type="text" asp-for="Country" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="United States">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Media -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                        <i class="fas fa-share-alt mr-2 text-blue-600"></i> Social Media Links
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fab fa-facebook mr-1 text-blue-600"></i> Facebook
+                            </label>
+                            <input type="url" asp-for="FacebookUrl" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="https://facebook.com/your-page">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fab fa-twitter mr-1 text-blue-500"></i> Twitter
+                            </label>
+                            <input type="url" asp-for="TwitterUrl" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="https://twitter.com/your-handle">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fab fa-instagram mr-1 text-pink-600"></i> Instagram
+                            </label>
+                            <input type="url" asp-for="InstagramUrl" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="https://instagram.com/your-organization">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">
+                                <i class="fab fa-linkedin mr-1 text-blue-700"></i> LinkedIn
+                            </label>
+                            <input type="url" asp-for="LinkedInUrl" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="https://linkedin.com/company/your-org">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex justify-end space-x-4 mt-6">
+                    <a asp-action="Index" class="inline-flex items-center px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300">
+                        <i class="fas fa-arrow-left mr-2"></i> Cancel
+                    </a>
+                    <button type="submit" class="submit-btn inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        <i class="fas fa-save mr-2"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Image Preview Functionality
+        function setupImagePreview(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+
+            if (input) {
+                input.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            preview.innerHTML = `<img src="${e.target.result}" alt="Preview" class="max-w-[200px] rounded">`;
+                            preview.style.display = 'block';
+                        }
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+        }
+
+        setupImagePreview('logoInput', 'logoPreview');
+        setupImagePreview('coverInput', 'coverPreview');
+
+        // Form validation enhancement
+        document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('.submit-btn');
+            if (this.checkValidity()) {
+                submitBtn.classList.add('loading');
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Saving...';
+            } else {
+                e.preventDefault();
+                this.reportValidity(); // Show browser validation messages
+            }
+        });
+    </script>
+</body>
+</html>

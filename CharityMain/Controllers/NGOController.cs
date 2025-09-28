@@ -84,90 +84,93 @@ namespace CharityMain.Controllers
                 return RedirectToAction("Index");
             }
 
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                try
-                {
-                    if (Logo != null && Logo.Length > 0)
-                    {
-                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-                        var fileExtension = Path.GetExtension(Logo.FileName).ToLower();
-
-                        if (!allowedExtensions.Contains(fileExtension))
-                        {
-                            TempData["ErrorMessage"] = "Invalid logo file type. Only JPG, PNG, and GIF are allowed.";
-                            return View(model);
-                        }
-
-                        if (Logo.Length > 5 * 1024 * 1024)
-                        {
-                            TempData["ErrorMessage"] = "Logo file size must be less than 5MB.";
-                            return View(model);
-                        }
-
-                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "logos");
-                        Directory.CreateDirectory(uploadsFolder);
-
-                        var uniqueFileName = $"{Guid.NewGuid()}_{Logo.FileName}";
-                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
-                        {
-                            await Logo.CopyToAsync(fileStream);
-                        }
-
-                        model.LogoPath = $"/uploads/logos/{uniqueFileName}";
-                    }
-
-                    if (CoverImage != null && CoverImage.Length > 0)
-                    {
-                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-                        var fileExtension = Path.GetExtension(CoverImage.FileName).ToLower();
-
-                        if (!allowedExtensions.Contains(fileExtension))
-                        {
-                            TempData["ErrorMessage"] = "Invalid cover image file type. Only JPG and PNG are allowed.";
-                            return View(model);
-                        }
-
-                        if (CoverImage.Length > 10 * 1024 * 1024)
-                        {
-                            TempData["ErrorMessage"] = "Cover image file size must be less than 10MB.";
-                            return View(model);
-                        }
-
-                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "covers");
-                        Directory.CreateDirectory(uploadsFolder);
-
-                        var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
-                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
-                        {
-                            await CoverImage.CopyToAsync(fileStream);
-                        }
-
-                        model.CoverImagePath = $"/uploads/covers/{uniqueFileName}";
-                    }
-
-                    model.UserId = user.Id;
-                    model.CreatedAt = DateTime.UtcNow;
-                    model.IsApproved = false;
-                    model.IsActive = true;
-
-                    _context.NGOs.Add(model);
-                    await _context.SaveChangesAsync();
-
-                    TempData["SuccessMessage"] = "Your NGO profile has been created successfully!";
-                    return RedirectToAction("Index");
-                }
-                catch (Exception ex)
-                {
-                    TempData["ErrorMessage"] = $"Error creating profile: {ex.Message}";
-                }
+                var errors = string.Join("; ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                TempData["ErrorMessage"] = $"Validation errors: {errors}";
+                return View(model);
             }
 
-            return View(model);
+            try
+            {
+                if (Logo != null && Logo.Length > 0)
+                {
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
+                    var fileExtension = Path.GetExtension(Logo.FileName).ToLower();
+
+                    if (!allowedExtensions.Contains(fileExtension))
+                    {
+                        TempData["ErrorMessage"] = "Invalid logo file type. Only JPG, PNG, and GIF are allowed.";
+                        return View(model);
+                    }
+
+                    if (Logo.Length > 5 * 1024 * 1024)
+                    {
+                        TempData["ErrorMessage"] = "Logo file size must be less than 5MB.";
+                        return View(model);
+                    }
+
+                    var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "logos");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var uniqueFileName = $"{Guid.NewGuid()}_{Logo.FileName}";
+                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await Logo.CopyToAsync(fileStream);
+                    }
+
+                    model.LogoPath = $"/Uploads/logos/{uniqueFileName}";
+                }
+
+                if (CoverImage != null && CoverImage.Length > 0)
+                {
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                    var fileExtension = Path.GetExtension(CoverImage.FileName).ToLower();
+
+                    if (!allowedExtensions.Contains(fileExtension))
+                    {
+                        TempData["ErrorMessage"] = "Invalid cover image file type. Only JPG and PNG are allowed.";
+                        return View(model);
+                    }
+
+                    if (CoverImage.Length > 10 * 1024 * 1024)
+                    {
+                        TempData["ErrorMessage"] = "Cover image file size must be less than 10MB.";
+                        return View(model);
+                    }
+
+                    var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "covers");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await CoverImage.CopyToAsync(fileStream);
+                    }
+
+                    model.CoverImagePath = $"/Uploads/covers/{uniqueFileName}";
+                }
+
+                model.UserId = user.Id;
+                model.CreatedAt = DateTime.UtcNow;
+                model.IsApproved = false;
+                model.IsActive = true;
+
+                _context.NGOs.Add(model);
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = "Your NGO profile has been created successfully!";
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error creating profile: {ex.Message}";
+                return View(model);
+            }
         }
 
         public async Task<IActionResult> EditProfile()
@@ -199,133 +202,148 @@ namespace CharityMain.Controllers
                 return RedirectToAction("Index");
             }
 
-            if (ModelState.IsValid)
+            // Remove properties that shouldn't be validated
+            ModelState.Remove("User");
+            ModelState.Remove("UserId");
+            ModelState.Remove("Opportunities");
+            ModelState.Remove("CreatedAt");
+            ModelState.Remove("IsApproved");
+            ModelState.Remove("IsActive");
+
+            if (!ModelState.IsValid)
             {
-                try
+                var errors = string.Join("; ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                TempData["ErrorMessage"] = $"Validation errors: {errors}";
+                return View(model);
+            }
+
+            try
+            {
+                if (RemoveLogo && !string.IsNullOrEmpty(existingNGO.LogoPath))
                 {
-                    if (RemoveLogo && !string.IsNullOrEmpty(existingNGO.LogoPath))
+                    var oldLogoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.LogoPath.TrimStart('/'));
+                    if (System.IO.File.Exists(oldLogoPath))
+                    {
+                        System.IO.File.Delete(oldLogoPath);
+                    }
+                    existingNGO.LogoPath = null;
+                }
+
+                if (RemoveCoverImage && !string.IsNullOrEmpty(existingNGO.CoverImagePath))
+                {
+                    var oldCoverPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.CoverImagePath.TrimStart('/'));
+                    if (System.IO.File.Exists(oldCoverPath))
+                    {
+                        System.IO.File.Delete(oldCoverPath);
+                    }
+                    existingNGO.CoverImagePath = null;
+                }
+
+                if (Logo != null && Logo.Length > 0)
+                {
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                    var extension = Path.GetExtension(Logo.FileName).ToLower();
+
+                    if (!allowedExtensions.Contains(extension))
+                    {
+                        TempData["ErrorMessage"] = "Logo must be JPG or PNG format.";
+                        return View(model);
+                    }
+
+                    if (Logo.Length > 5 * 1024 * 1024)
+                    {
+                        TempData["ErrorMessage"] = "Logo file size must be less than 5MB.";
+                        return View(model);
+                    }
+
+                    if (!string.IsNullOrEmpty(existingNGO.LogoPath))
                     {
                         var oldLogoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.LogoPath.TrimStart('/'));
                         if (System.IO.File.Exists(oldLogoPath))
                         {
                             System.IO.File.Delete(oldLogoPath);
                         }
-                        existingNGO.LogoPath = null;
                     }
 
-                    if (RemoveCoverImage && !string.IsNullOrEmpty(existingNGO.CoverImagePath))
+                    var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "logos");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var uniqueFileName = $"{Guid.NewGuid()}_{Logo.FileName}";
+                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await Logo.CopyToAsync(fileStream);
+                    }
+
+                    existingNGO.LogoPath = $"/Uploads/logos/{uniqueFileName}";
+                }
+
+                if (CoverImage != null && CoverImage.Length > 0)
+                {
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                    var extension = Path.GetExtension(CoverImage.FileName).ToLower();
+
+                    if (!allowedExtensions.Contains(extension))
+                    {
+                        TempData["ErrorMessage"] = "Cover image must be JPG or PNG format.";
+                        return View(model);
+                    }
+
+                    if (CoverImage.Length > 10 * 1024 * 1024)
+                    {
+                        TempData["ErrorMessage"] = "Cover image file size must be less than 10MB.";
+                        return View(model);
+                    }
+
+                    if (!string.IsNullOrEmpty(existingNGO.CoverImagePath))
                     {
                         var oldCoverPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.CoverImagePath.TrimStart('/'));
                         if (System.IO.File.Exists(oldCoverPath))
                         {
                             System.IO.File.Delete(oldCoverPath);
                         }
-                        existingNGO.CoverImagePath = null;
                     }
 
-                    if (Logo != null && Logo.Length > 0)
+                    var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "covers");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
                     {
-                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-                        var extension = Path.GetExtension(Logo.FileName).ToLower();
-
-                        if (!allowedExtensions.Contains(extension))
-                        {
-                            TempData["ErrorMessage"] = "Logo must be JPG or PNG format.";
-                            return View(model);
-                        }
-
-                        if (Logo.Length > 5 * 1024 * 1024)
-                        {
-                            TempData["ErrorMessage"] = "Logo file size must be less than 5MB.";
-                            return View(model);
-                        }
-
-                        if (!string.IsNullOrEmpty(existingNGO.LogoPath))
-                        {
-                            var oldLogoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.LogoPath.TrimStart('/'));
-                            if (System.IO.File.Exists(oldLogoPath))
-                            {
-                                System.IO.File.Delete(oldLogoPath);
-                            }
-                        }
-
-                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "logos");
-                        Directory.CreateDirectory(uploadsFolder);
-
-                        var uniqueFileName = $"{Guid.NewGuid()}_{Logo.FileName}";
-                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
-                        {
-                            await Logo.CopyToAsync(fileStream);
-                        }
-
-                        existingNGO.LogoPath = $"/uploads/logos/{uniqueFileName}";
+                        await CoverImage.CopyToAsync(fileStream);
                     }
 
-                    if (CoverImage != null && CoverImage.Length > 0)
-                    {
-                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-                        var extension = Path.GetExtension(CoverImage.FileName).ToLower();
-
-                        if (!allowedExtensions.Contains(extension))
-                        {
-                            TempData["ErrorMessage"] = "Cover image must be JPG or PNG format.";
-                            return View(model);
-                        }
-
-                        if (CoverImage.Length > 10 * 1024 * 1024)
-                        {
-                            TempData["ErrorMessage"] = "Cover image file size must be less than 10MB.";
-                            return View(model);
-                        }
-
-                        if (!string.IsNullOrEmpty(existingNGO.CoverImagePath))
-                        {
-                            var oldCoverPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingNGO.CoverImagePath.TrimStart('/'));
-                            if (System.IO.File.Exists(oldCoverPath))
-                            {
-                                System.IO.File.Delete(oldCoverPath);
-                            }
-                        }
-
-                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "covers");
-                        Directory.CreateDirectory(uploadsFolder);
-
-                        var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
-                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
-                        {
-                            await CoverImage.CopyToAsync(fileStream);
-                        }
-
-                        existingNGO.CoverImagePath = $"/uploads/covers/{uniqueFileName}";
-                    }
-
-                    existingNGO.OrganizationName = model.OrganizationName;
-                    existingNGO.Description = model.Description;
-                    existingNGO.Mission = model.Mission;
-                    existingNGO.Website = model.Website;
-                    existingNGO.Address = model.Address;
-                    existingNGO.City = model.City;
-                    existingNGO.Country = model.Country;
-                    existingNGO.ContactEmail = model.ContactEmail;
-                    existingNGO.Phone = model.Phone;
-                    existingNGO.FoundingYear = model.FoundingYear;
-
-                    await _context.SaveChangesAsync();
-
-                    TempData["SuccessMessage"] = "Profile updated successfully!";
-                    return RedirectToAction("Index");
+                    existingNGO.CoverImagePath = $"/Uploads/covers/{uniqueFileName}";
                 }
-                catch (Exception ex)
-                {
-                    TempData["ErrorMessage"] = $"Error updating profile: {ex.Message}";
-                }
+
+                existingNGO.OrganizationName = model.OrganizationName;
+                existingNGO.Description = model.Description;
+                existingNGO.Mission = model.Mission;
+                existingNGO.Website = model.Website;
+                existingNGO.Address = model.Address;
+                existingNGO.City = model.City;
+                existingNGO.Country = model.Country;
+                existingNGO.ContactEmail = model.ContactEmail;
+                existingNGO.Phone = model.Phone;
+                existingNGO.FoundingYear = model.FoundingYear;
+                existingNGO.FacebookUrl = model.FacebookUrl;
+                existingNGO.TwitterUrl = model.TwitterUrl;
+                existingNGO.InstagramUrl = model.InstagramUrl;
+                existingNGO.LinkedInUrl = model.LinkedInUrl;
+
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = "Profile updated successfully!";
+                return RedirectToAction("Index");
             }
-
-            return View(model);
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error updating profile: {ex.Message}";
+                return View(model);
+            }
         }
 
         [AllowAnonymous]
@@ -410,76 +428,73 @@ namespace CharityMain.Controllers
                 ModelState.AddModelError("EndDate", "End date must be after start date.");
             }
 
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                try
-                {
-                    if (CoverImage != null && CoverImage.Length > 0)
-                    {
-                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-                        var extension = Path.GetExtension(CoverImage.FileName).ToLower();
-
-                        if (!allowedExtensions.Contains(extension))
-                        {
-                            TempData["ErrorMessage"] = "Cover image must be JPG or PNG format.";
-                            return View(model);
-                        }
-
-                        if (CoverImage.Length > 10 * 1024 * 1024)
-                        {
-                            TempData["ErrorMessage"] = "Cover image must be less than 10MB.";
-                            return View(model);
-                        }
-
-                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "opportunities");
-                        Directory.CreateDirectory(uploadsFolder);
-
-                        var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
-                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
-                        {
-                            await CoverImage.CopyToAsync(fileStream);
-                        }
-
-                        model.CoverImagePath = $"/uploads/opportunities/{uniqueFileName}";
-                    }
-
-                    // CRITICAL FIX: Set Description for database compatibility
-                    if (string.IsNullOrEmpty(model.Description))
-                    {
-                        model.Description = model.FullDescription ?? model.ShortDescription ?? "No description provided";
-                    }
-
-                    model.NGOId = ngo.Id;
-                    model.CreatedAt = DateTime.UtcNow;
-                    model.IsActive = true;
-                    model.Status = OpportunityStatus.Active;
-                    model.CurrentVolunteers = 0;
-
-                    if (string.IsNullOrEmpty(model.RequiredSkills))
-                    {
-                        model.RequiredSkills = "Not specified";
-                    }
-
-                    _context.Opportunities.Add(model);
-                    await _context.SaveChangesAsync();
-
-                    TempData["SuccessMessage"] = "Opportunity created successfully!";
-                    return RedirectToAction("MyOpportunities");
-                }
-                catch (Exception ex)
-                {
-                    TempData["ErrorMessage"] = $"Error: {ex.InnerException?.Message ?? ex.Message}";
-                }
-            }
-            else
-            {
-                var errors = string.Join(", ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                var errors = string.Join("; ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
                 TempData["ErrorMessage"] = $"Validation errors: {errors}";
+                return View(model);
             }
 
-            return View(model);
+            try
+            {
+                if (CoverImage != null && CoverImage.Length > 0)
+                {
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                    var extension = Path.GetExtension(CoverImage.FileName).ToLower();
+
+                    if (!allowedExtensions.Contains(extension))
+                    {
+                        TempData["ErrorMessage"] = "Cover image must be JPG or PNG format.";
+                        return View(model);
+                    }
+
+                    if (CoverImage.Length > 10 * 1024 * 1024)
+                    {
+                        TempData["ErrorMessage"] = "Cover image must be less than 10MB.";
+                        return View(model);
+                    }
+
+                    var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "opportunities");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await CoverImage.CopyToAsync(fileStream);
+                    }
+
+                    model.CoverImagePath = $"/Uploads/opportunities/{uniqueFileName}";
+                }
+
+                if (string.IsNullOrEmpty(model.Description))
+                {
+                    model.Description = model.FullDescription ?? model.ShortDescription ?? "No description provided";
+                }
+
+                model.NGOId = ngo.Id;
+                model.CreatedAt = DateTime.UtcNow;
+                model.IsActive = true;
+                model.Status = OpportunityStatus.Active;
+                model.CurrentVolunteers = 0;
+
+                if (string.IsNullOrEmpty(model.RequiredSkills))
+                {
+                    model.RequiredSkills = "Not specified";
+                }
+
+                _context.Opportunities.Add(model);
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = "Opportunity created successfully!";
+                return RedirectToAction("MyOpportunities");
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error: {ex.InnerException?.Message ?? ex.Message}";
+                return View(model);
+            }
         }
 
         public async Task<IActionResult> EditOpportunity(int id)
@@ -506,6 +521,7 @@ namespace CharityMain.Controllers
         {
             ModelState.Remove("NGO");
             ModelState.Remove("Applications");
+            ModelState.Remove("Description"); // Added to prevent validation error for Description
 
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Login", "Account");
@@ -530,87 +546,90 @@ namespace CharityMain.Controllers
                 ModelState.AddModelError("EndDate", "End date must be after start date.");
             }
 
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                try
+                var errors = string.Join("; ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                TempData["ErrorMessage"] = $"Validation errors: {errors}";
+                return View(model);
+            }
+
+            try
+            {
+                if (RemoveCoverImage && !string.IsNullOrEmpty(existingOpportunity.CoverImagePath))
                 {
-                    if (RemoveCoverImage && !string.IsNullOrEmpty(existingOpportunity.CoverImagePath))
+                    var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingOpportunity.CoverImagePath.TrimStart('/'));
+                    if (System.IO.File.Exists(oldImagePath))
+                    {
+                        System.IO.File.Delete(oldImagePath);
+                    }
+                    existingOpportunity.CoverImagePath = null;
+                }
+
+                if (CoverImage != null && CoverImage.Length > 0)
+                {
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                    var extension = Path.GetExtension(CoverImage.FileName).ToLower();
+
+                    if (!allowedExtensions.Contains(extension))
+                    {
+                        TempData["ErrorMessage"] = "Cover image must be JPG or PNG format.";
+                        return View(model);
+                    }
+
+                    if (CoverImage.Length > 10 * 1024 * 1024)
+                    {
+                        TempData["ErrorMessage"] = "Cover image must be less than 10MB.";
+                        return View(model);
+                    }
+
+                    if (!string.IsNullOrEmpty(existingOpportunity.CoverImagePath))
                     {
                         var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingOpportunity.CoverImagePath.TrimStart('/'));
                         if (System.IO.File.Exists(oldImagePath))
                         {
                             System.IO.File.Delete(oldImagePath);
                         }
-                        existingOpportunity.CoverImagePath = null;
                     }
 
-                    if (CoverImage != null && CoverImage.Length > 0)
+                    var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "opportunities");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
                     {
-                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-                        var extension = Path.GetExtension(CoverImage.FileName).ToLower();
-
-                        if (!allowedExtensions.Contains(extension))
-                        {
-                            TempData["ErrorMessage"] = "Cover image must be JPG or PNG format.";
-                            return View(model);
-                        }
-
-                        if (CoverImage.Length > 10 * 1024 * 1024)
-                        {
-                            TempData["ErrorMessage"] = "Cover image must be less than 10MB.";
-                            return View(model);
-                        }
-
-                        if (!string.IsNullOrEmpty(existingOpportunity.CoverImagePath))
-                        {
-                            var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", existingOpportunity.CoverImagePath.TrimStart('/'));
-                            if (System.IO.File.Exists(oldImagePath))
-                            {
-                                System.IO.File.Delete(oldImagePath);
-                            }
-                        }
-
-                        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "opportunities");
-                        Directory.CreateDirectory(uploadsFolder);
-
-                        var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
-                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
-                        {
-                            await CoverImage.CopyToAsync(fileStream);
-                        }
-
-                        existingOpportunity.CoverImagePath = $"/uploads/opportunities/{uniqueFileName}";
+                        await CoverImage.CopyToAsync(fileStream);
                     }
 
-                    existingOpportunity.Title = model.Title;
-                    existingOpportunity.ShortDescription = model.ShortDescription;
-                    existingOpportunity.FullDescription = model.FullDescription;
-                    existingOpportunity.Description = model.FullDescription ?? model.ShortDescription ?? existingOpportunity.Description;
-                    existingOpportunity.RequiredSkills = model.RequiredSkills;
-                    existingOpportunity.MinVolunteers = model.MinVolunteers;
-                    existingOpportunity.MaxVolunteers = model.MaxVolunteers;
-                    existingOpportunity.StartDate = model.StartDate;
-                    existingOpportunity.EndDate = model.EndDate;
-                    existingOpportunity.TimeCommitment = model.TimeCommitment;
-                    existingOpportunity.Location = model.Location;
-                    existingOpportunity.IsRemote = model.IsRemote;
-                    existingOpportunity.Category = model.Category;
-                    existingOpportunity.UpdatedAt = DateTime.UtcNow;
-
-                    await _context.SaveChangesAsync();
-
-                    TempData["SuccessMessage"] = "Opportunity updated successfully!";
-                    return RedirectToAction("MyOpportunities");
+                    existingOpportunity.CoverImagePath = $"/Uploads/opportunities/{uniqueFileName}";
                 }
-                catch (Exception ex)
-                {
-                    TempData["ErrorMessage"] = $"Error: {ex.Message}";
-                }
+
+                existingOpportunity.Title = model.Title;
+                existingOpportunity.ShortDescription = model.ShortDescription;
+                existingOpportunity.FullDescription = model.FullDescription;
+                existingOpportunity.Description = model.FullDescription ?? model.ShortDescription ?? existingOpportunity.Description;
+                existingOpportunity.RequiredSkills = model.RequiredSkills;
+                existingOpportunity.MinVolunteers = model.MinVolunteers;
+                existingOpportunity.MaxVolunteers = model.MaxVolunteers;
+                existingOpportunity.StartDate = model.StartDate;
+                existingOpportunity.EndDate = model.EndDate;
+                existingOpportunity.TimeCommitment = model.TimeCommitment;
+                existingOpportunity.Location = model.Location;
+                existingOpportunity.IsRemote = model.IsRemote;
+                existingOpportunity.Category = model.Category;
+                existingOpportunity.UpdatedAt = DateTime.UtcNow;
+
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = "Opportunity updated successfully!";
+                return RedirectToAction("MyOpportunities");
             }
-
-            return View(model);
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error: {ex.Message}";
+                return View(model);
+            }
         }
 
         [HttpPost]
