@@ -1,0 +1,297 @@
+﻿@{
+    ViewData["Title"] = "Analytics Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-2">
+                <i class="fas fa-chart-line text-primary"></i>
+                Analytics Dashboard
+            </h1>
+            <p class="text-muted">Comprehensive system insights and data visualization</p>
+        </div>
+    </div>
+
+    <!-- Chart Grid -->
+    <div class="row">
+        <!-- User Registration Trend -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-plus"></i>
+                        User Registration Trend (Last 6 Months)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="userRegistrationChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Role Distribution -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users-cog"></i>
+                        User Role Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="roleDistributionChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- NGO Approval Status -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-building"></i>
+                        NGO Approval Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="ngoApprovalChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Opportunities Created -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-check"></i>
+                        Opportunities Created (Last 3 Months)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="opportunityChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="@Url.Action("ExportUsersToExcel")" class="btn btn-outline-primary btn-block w-100">
+                                <i class="fas fa-file-excel"></i> Export Users to Excel
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="@Url.Action("ExportNGOsToExcel")" class="btn btn-outline-success btn-block w-100">
+                                <i class="fas fa-file-excel"></i> Export NGOs to Excel
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="@Url.Action("Reports")" class="btn btn-outline-info btn-block w-100">
+                                <i class="fas fa-chart-bar"></i> View Reports
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-block w-100">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Chart color schemes
+        const primaryColor = 'rgba(0, 123, 255, 0.8)';
+        const successColor = 'rgba(40, 167, 69, 0.8)';
+        const infoColor = 'rgba(23, 162, 184, 0.8)';
+        const warningColor = 'rgba(255, 193, 7, 0.8)';
+        const dangerColor = 'rgba(220, 53, 69, 0.8)';
+
+        // User Registration Chart
+        fetch('@Url.Action("GetChartData", "Admin")?chartType=userRegistrations')
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    const ctx = document.getElementById('userRegistrationChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: result.data.map(d => d.month),
+                            datasets: [{
+                                label: 'New Users',
+                                data: result.data.map(d => d.count),
+                                borderColor: primaryColor,
+                                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        stepSize: 1
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+
+        // Role Distribution Chart
+        fetch('@Url.Action("GetChartData", "Admin")?chartType=roleDistribution')
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    const ctx = document.getElementById('roleDistributionChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: result.data.labels,
+                            datasets: [{
+                                data: result.data.values,
+                                backgroundColor: [
+                                    dangerColor,
+                                    successColor,
+                                    infoColor,
+                                    warningColor
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+
+        // NGO Approval Chart
+        fetch('@Url.Action("GetChartData", "Admin")?chartType=ngoApprovals')
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    const ctx = document.getElementById('ngoApprovalChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: result.data.labels,
+                            datasets: [{
+                                data: result.data.values,
+                                backgroundColor: [
+                                    successColor,
+                                    warningColor
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+
+        // Opportunity Creation Chart
+        fetch('@Url.Action("GetChartData", "Admin")?chartType=opportunities')
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    const ctx = document.getElementById('opportunityChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: result.data.map(d => d.month),
+                            datasets: [{
+                                label: 'Opportunities Posted',
+                                data: result.data.map(d => d.count),
+                                backgroundColor: warningColor,
+                                borderColor: 'rgba(255, 193, 7, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        stepSize: 1
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+    </script>
+}
+
+<style>
+    .card {
+        border: none;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-radius: 8px 8px 0 0 !important;
+    }
+
+    .shadow-sm {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+    }
+
+    canvas {
+        max-height: 300px;
+    }
+
+    .btn-block {
+        padding: 10px;
+    }
+</style>

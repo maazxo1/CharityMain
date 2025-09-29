@@ -29,6 +29,10 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+builder.Services.AddScoped<RoleManager<IdentityRole>>();
+// Add Certificate Service
+builder.Services.AddScoped<CharityMain.Services.CertificateService>();
+
 //Roll Manager
 builder.Services.AddScoped<RoleManager<IdentityRole>>();
 

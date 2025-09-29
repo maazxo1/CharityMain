@@ -12,11 +12,15 @@ namespace CharityMain.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly CharityMain.Services.CertificateService _certificateService;
 
-        public VolunteerController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public VolunteerController(ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            CharityMain.Services.CertificateService certificateService)
         {
             _context = context;
             _userManager = userManager;
+            _certificateService = certificateService;
         }
 
         // ===== VOLUNTEER DASHBOARD =====
@@ -41,12 +45,40 @@ namespace CharityMain.Controllers
                 .Where(vh => vh.Application.VolunteerId == userId && vh.IsVerified)
                 .SumAsync(vh => (decimal?)vh.HoursLogged) ?? 0;
 
+            // Get recent applications
+            var recentApplications = await _context.Applications
+                .Include(a => a.Opportunity)
+                    .ThenInclude(o => o.NGO)
+                .Where(a => a.VolunteerId == userId)
+                .OrderByDescending(a => a.ApplicationDate)
+                .Take(5)
+                .ToListAsync();
+
+            // Get upcoming opportunities (approved applications)
+            var upcomingOpportunities = await _context.Applications
+                .Include(a => a.Opportunity)
+                    .ThenInclude(o => o.NGO)
+                .Where(a => a.VolunteerId == userId &&
+                       a.Status == ApplicationStatus.Approved &&
+                       a.Opportunity.StartDate > DateTime.Now)
+                .OrderBy(a => a.Opportunity.StartDate)
+                .Take(3)
+                .ToListAsync();
+
+            // Calculate impact score
+            var impactScore = CalculateImpactScore(totalHoursLogged, approvedApplications);
+
             // Pass data to view
+            ViewBag.User = user;
             ViewBag.VolunteerName = $"{user.FirstName} {user.LastName}";
             ViewBag.TotalApplications = totalApplications;
             ViewBag.ApprovedApplications = approvedApplications;
             ViewBag.PendingApplications = pendingApplications;
             ViewBag.TotalHours = totalHoursLogged;
+            ViewBag.ImpactScore = impactScore;
+            ViewBag.RecentApplications = recentApplications;
+            ViewBag.UpcomingOpportunities = upcomingOpportunities;
+            ViewBag.MemberSince = user.CreatedAt.ToString("MMMM yyyy");
 
             return View();
         }
@@ -91,14 +123,14 @@ namespace CharityMain.Controllers
                 .OrderByDescending(o => o.CreatedAt)
                 .ToListAsync();
 
-            // Get unique categories and locations for filter dropdowns - FIXED
+            // Get unique categories and locations for filter dropdowns
             ViewBag.Categories = await _context.Opportunities
-    .Where(o => o.Status == OpportunityStatus.Active &&
-               o.NGO.IsApproved &&
-               !string.IsNullOrEmpty(o.Category))
-    .Select(o => o.Category)
-    .Distinct()
-    .ToListAsync() ?? new List<string>();
+                .Where(o => o.Status == OpportunityStatus.Active &&
+                           o.NGO.IsApproved &&
+                           !string.IsNullOrEmpty(o.Category))
+                .Select(o => o.Category)
+                .Distinct()
+                .ToListAsync() ?? new List<string>();
 
             ViewBag.Locations = await _context.Opportunities
                 .Where(o => o.Status == OpportunityStatus.Active &&
@@ -153,7 +185,6 @@ namespace CharityMain.Controllers
             return View(opportunity);
         }
 
-        // ===== APPLY FOR OPPORTUNITY =====
         // ===== APPLY FOR OPPORTUNITY =====
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -216,7 +247,6 @@ namespace CharityMain.Controllers
                 return RedirectToAction("OpportunityDetails", new { id = application.OpportunityId });
             }
         }
-
 
         // ===== MY APPLICATIONS =====
         public async Task<IActionResult> MyApplications()
@@ -299,7 +329,7 @@ namespace CharityMain.Controllers
             return View(application);
         }
 
-
+        // ===== MY HOURS =====
         // ===== MY HOURS =====
         public async Task<IActionResult> MyHours()
         {
@@ -325,10 +355,11 @@ namespace CharityMain.Controllers
             ViewBag.TotalSessions = totalSessions;
             ViewBag.VerifiedSessions = verifiedSessions;
 
-            // Get approved applications for logging new hours
+            // Get approved applications for logging new hours AND certificate download
             var approvedApplications = await _context.Applications
                 .Include(a => a.Opportunity)
                     .ThenInclude(o => o.NGO)
+                .Include(a => a.VolunteerHours)
                 .Where(a => a.VolunteerId == user.Id && a.Status == ApplicationStatus.Approved)
                 .ToListAsync();
 
@@ -337,7 +368,6 @@ namespace CharityMain.Controllers
             return View(volunteerHours);
         }
 
-        // ===== LOG HOURS =====
         // ===== LOG HOURS =====
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -440,6 +470,142 @@ namespace CharityMain.Controllers
             {
                 TempData["ErrorMessage"] = $"Error deleting hour entry: {ex.Message}";
                 return RedirectToAction("MyHours");
+            }
+        }
+
+        // ===== VOLUNTEER PROFILE =====
+        public async Task<IActionResult> Profile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            // Get volunteer statistics
+            var totalApplications = await _context.Applications
+                .CountAsync(a => a.VolunteerId == user.Id);
+
+            var approvedApplications = await _context.Applications
+                .CountAsync(a => a.VolunteerId == user.Id && a.Status == ApplicationStatus.Approved);
+
+            var totalHours = await _context.VolunteerHours
+                .Where(vh => vh.Application.VolunteerId == user.Id && vh.IsVerified)
+                .SumAsync(vh => (decimal?)vh.HoursLogged) ?? 0;
+
+            var impactScore = CalculateImpactScore(totalHours, approvedApplications);
+
+            ViewBag.TotalApplications = totalApplications;
+            ViewBag.ApprovedApplications = approvedApplications;
+            ViewBag.TotalHours = totalHours;
+            ViewBag.ImpactScore = impactScore;
+            ViewBag.MemberSince = user.CreatedAt.ToString("MMMM yyyy");
+
+            return View(user);
+        }
+
+        // ===== UPDATE PROFILE =====
+        // ===== UPDATE PROFILE =====
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateProfile(string firstName, string lastName,
+            string phoneNumber, string address, string city, string country,
+            string skills, string interests, string bio, string profilePicture)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            try
+            {
+                user.FirstName = firstName?.Trim() ?? "";
+                user.LastName = lastName?.Trim() ?? "";
+                user.PhoneNumber = phoneNumber?.Trim();
+                user.Address = address?.Trim();
+                user.City = city?.Trim();
+                user.Country = country?.Trim();
+                user.Skills = skills?.Trim();
+                user.Interests = interests?.Trim();
+                user.Bio = bio?.Trim();
+
+                // Update profile picture if provided
+                if (!string.IsNullOrWhiteSpace(profilePicture))
+                {
+                    user.ProfilePicture = profilePicture;
+                }
+
+                var result = await _userManager.UpdateAsync(user);
+
+                if (result.Succeeded)
+                {
+                    TempData["SuccessMessage"] = "Profile updated successfully!";
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "Failed to update profile. Please try again.";
+                }
+
+                return RedirectToAction("Profile");
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error updating profile: {ex.Message}";
+                return RedirectToAction("Profile");
+            }
+        }
+        // ===== HELPER METHOD =====
+        private int CalculateImpactScore(decimal totalHours, int approvedApplications)
+        {
+            var score = (int)((totalHours * 2) + (approvedApplications * 10));
+            return Math.Min(score, 1000);
+        }
+
+        // ===== GENERATE CERTIFICATE =====
+        public async Task<IActionResult> GenerateCertificate(int applicationId)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            try
+            {
+                var application = await _context.Applications
+                    .Include(a => a.Opportunity)
+                        .ThenInclude(o => o.NGO)
+                    .Include(a => a.VolunteerHours)
+                    .FirstOrDefaultAsync(a => a.Id == applicationId &&
+                                       a.VolunteerId == user.Id &&
+                                       a.Status == ApplicationStatus.Approved);
+
+                if (application == null)
+                {
+                    TempData["ErrorMessage"] = "Application not found or not eligible for certificate.";
+                    return RedirectToAction("MyApplications");
+                }
+
+                // Calculate total verified hours
+                var totalHours = application.VolunteerHours
+                    .Where(vh => vh.IsVerified)
+                    .Sum(vh => vh.HoursLogged);
+
+                if (totalHours == 0)
+                {
+                    TempData["ErrorMessage"] = "No verified hours found. Complete and verify hours first.";
+                    return RedirectToAction("MyHours");
+                }
+
+                // Generate certificate
+                var certificatePdf = _certificateService.GenerateVolunteerCertificate(
+                    volunteerName: $"{user.FirstName} {user.LastName}",
+                    organizationName: application.Opportunity.NGO.OrganizationName,
+                    hoursCompleted: totalHours,
+                    opportunityTitle: application.Opportunity.Title,
+                    completionDate: DateTime.Now
+                );
+
+                // Return as downloadable PDF
+                return File(certificatePdf, "application/pdf",
+                    $"Certificate_{user.LastName}_{DateTime.Now:yyyyMMdd}.pdf");
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error generating certificate: {ex.Message}";
+                return RedirectToAction("MyApplications");
             }
         }
     }

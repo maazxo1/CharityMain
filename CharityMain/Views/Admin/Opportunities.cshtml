@@ -1,0 +1,374 @@
+﻿@model List<CharityMain.Models.Entities.Opportunity>
+@{
+    ViewData["Title"] = "Opportunity Management";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-calendar-check text-warning"></i>
+                        Opportunity Management
+                    </h1>
+                    <p class="text-muted">Monitor and manage all volunteer opportunities</p>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>@Model.Count</h3>
+                    <p>Total Opportunities</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>@Model.Count(o => o.Status == CharityMain.Models.Entities.OpportunityStatus.Active)</h3>
+                    <p>Active</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-warning">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>@Model.Count(o => o.Status == CharityMain.Models.Entities.OpportunityStatus.Closed)</h3>
+                    <p>Closed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-danger">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>@Model.Count(o => o.Status == CharityMain.Models.Entities.OpportunityStatus.Completed)</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Opportunities Table -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i>
+                    All Opportunities
+                </h5>
+                <div class="input-group" style="width: 300px;">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search opportunities...">
+                    <button class="btn btn-outline-secondary" type="button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>NGO</th>
+                                <th>Location</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                                <th>Volunteers</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="opportunitiesTable">
+                            @foreach (var opportunity in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@opportunity.Title</strong>
+                                        <br />
+                                        @if (!string.IsNullOrEmpty(opportunity.Description))
+                                        {
+                                            <small class="text-muted">@(opportunity.Description.Length > 50 ? opportunity.Description.Substring(0, 50) + "..." : opportunity.Description)</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @opportunity.NGO?.OrganizationName
+                                        <br />
+                                        <small class="text-muted">@opportunity.NGO?.User?.Email</small>
+                                    </td>
+                                    <td>@opportunity.Location</td>
+                                    <td>@opportunity.StartDate.ToString("MMM dd, yyyy")</td>
+                                    <td>@opportunity.EndDate.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        @if (opportunity.Status == CharityMain.Models.Entities.OpportunityStatus.Active)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else if (opportunity.Status == CharityMain.Models.Entities.OpportunityStatus.Closed)
+                                        {
+                                            <span class="badge bg-warning text-dark">Closed</span>
+                                        }
+                                        else if (opportunity.Status == CharityMain.Models.Entities.OpportunityStatus.Completed)
+                                        {
+                                            <span class="badge bg-secondary">Completed</span>
+                                        }
+                                        else if (opportunity.Status == CharityMain.Models.Entities.OpportunityStatus.Cancelled)
+                                        {
+                                            <span class="badge bg-danger">Cancelled</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info">@opportunity.Status</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            @opportunity.CurrentVolunteers / @opportunity.MaxVolunteers
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" onclick="viewOpportunity(@opportunity.Id)">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteOpportunity(@opportunity.Id, '@opportunity.Title')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No opportunities found</h5>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- View Opportunity Modal -->
+<div class="modal fade" id="viewOpportunityModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle"></i>
+                    Opportunity Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="opportunityDetailsContent">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('keyup', function() {
+            const searchValue = this.value.toLowerCase();
+            const tableRows = document.querySelectorAll('#opportunitiesTable tr');
+
+            tableRows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        });
+
+        // View opportunity details
+        function viewOpportunity(opportunityId) {
+            const modal = new bootstrap.Modal(document.getElementById('viewOpportunityModal'));
+            modal.show();
+
+            fetch(`/Admin/GetOpportunityDetails?opportunityId=${opportunityId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const opp = data.opportunity;
+                        document.getElementById('opportunityDetailsContent').innerHTML = `
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <h4>${opp.title}</h4>
+                                    <hr />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>NGO:</strong>
+                                    <p>${opp.ngoName}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Location:</strong>
+                                    <p>${opp.location}</p>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <strong>Description:</strong>
+                                    <p>${opp.description}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Required Skills:</strong>
+                                    <p>${opp.requiredSkills || 'Not specified'}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Status:</strong>
+                                    <p><span class="badge bg-${opp.status === 'Active' ? 'success' : 'secondary'}">${opp.status}</span></p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Start Date:</strong>
+                                    <p>${opp.startDate}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>End Date:</strong>
+                                    <p>${opp.endDate}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Volunteers:</strong>
+                                    <p>${opp.currentVolunteers} / ${opp.maxVolunteers}</p>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Created:</strong>
+                                    <p>${opp.createdAt}</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        document.getElementById('opportunityDetailsContent').innerHTML = `
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i>
+                                ${data.message}
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('opportunityDetailsContent').innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Error loading opportunity details
+                        </div>
+                    `;
+                });
+        }
+
+        // Delete opportunity
+        function deleteOpportunity(opportunityId, title) {
+            if (confirm(`Are you sure you want to delete "${title}"? This action cannot be undone.`)) {
+                fetch('/Admin/DeleteOpportunity', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    },
+                    body: JSON.stringify({ opportunityId: opportunityId })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+            }
+        }
+    </script>
+}
+
+<style>
+    .stat-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+    }
+
+    .stat-content h3 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .stat-content p {
+        margin: 0;
+        color: #6c757d;
+        font-size: 14px;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .card {
+        border: none;
+    }
+
+    .shadow-sm {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+    }
+</style>

@@ -1,99 +1,283 @@
-﻿@{
+﻿@using CharityMain.Models.Entities
+@{
     ViewData["Title"] = "Volunteer Dashboard";
     Layout = "_Layout";
 }
 
-<div class="container mt-4">
+<link rel="stylesheet" href="~/css/professional-dashboard.css">
+
+<div class="dashboard-container">
     <!-- Welcome Header -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <h1 class="text-primary">
-                <i class="fas fa-heart"></i> Welcome, @ViewBag.VolunteerName!
-            </h1>
-            <p class="text-muted">Your volunteer dashboard - track your impact and find new opportunities</p>
-        </div>
-    </div>
-
-    <!-- Statistics Cards -->
-    <div class="row mb-4">
-        <div class="col-md-3 mb-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body text-center">
-                    <i class="fas fa-file-alt fa-2x mb-2"></i>
-                    <h3>@ViewBag.TotalApplications</h3>
-                    <p>Total Applications</p>
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="welcome-title">
+                        <i class="fas fa-hand-sparkles"></i> Welcome back, @ViewBag.VolunteerName!
+                    </h1>
+                    <p class="welcome-subtitle">Here's what's happening with your volunteer journey</p>
                 </div>
-            </div>
-        </div>
-
-        <div class="col-md-3 mb-3">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <i class="fas fa-check-circle fa-2x mb-2"></i>
-                    <h3>@ViewBag.ApprovedApplications</h3>
-                    <p>Approved</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3 mb-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <i class="fas fa-clock fa-2x mb-2"></i>
-                    <h3>@ViewBag.PendingApplications</h3>
-                    <p>Pending Review</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3 mb-3">
-            <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                    <i class="fas fa-stopwatch fa-2x mb-2"></i>
-                    <h3>@ViewBag.TotalHours</h3>
-                    <p>Hours Volunteered</p>
+                <div class="col-md-4 text-md-end">
+                    <div class="header-date">
+                        <i class="fas fa-calendar-day"></i>
+                        <span id="currentDate"></span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        <i class="fas fa-bolt text-warning"></i> Quick Actions
-                    </h5>
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Left Column: Profile Preview & Quick Actions -->
+            <div class="col-lg-4 mb-4">
+                <!-- Profile Preview Card -->
+                <div class="dashboard-card profile-preview-card">
+                    <div class="profile-banner">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    </div>
+                    <div class="profile-content">
+                        <h3 class="profile-name">@ViewBag.VolunteerName</h3>
+                        <p class="profile-email">@ViewBag.User.Email</p>
+                        <div class="profile-badge">
+                            <i class="fas fa-shield-alt"></i>
+                            Member since @ViewBag.MemberSince
+                        </div>
+
+                        <!-- Quick Profile Stats -->
+                        <div class="profile-mini-stats">
+                            <div class="mini-stat">
+                                <div class="mini-stat-value">@ViewBag.ImpactScore</div>
+                                <div class="mini-stat-label">Impact</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-value">@ViewBag.TotalHours</div>
+                                <div class="mini-stat-label">Hours</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-value">@ViewBag.ApprovedApplications</div>
+                                <div class="mini-stat-label">Projects</div>
+                            </div>
+                        </div>
+
+                        <a href="@Url.Action("Profile", "Volunteer")" class="btn btn-view-profile">
+                            <i class="fas fa-user-circle"></i> View Full Profile
+                        </a>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <a href="@Url.Action("BrowseOpportunities")" class="btn btn-outline-primary btn-lg w-100">
-                                <i class="fas fa-search fa-2x d-block mb-2"></i>
-                                <strong>Browse Opportunities</strong>
-                                <small class="d-block">Find volunteer opportunities</small>
-                            </a>
-                        </div>
 
-                        <div class="col-md-4 mb-3">
-                            <a href="@Url.Action("MyApplications")" class="btn btn-outline-success btn-lg w-100">
-                                <i class="fas fa-list fa-2x d-block mb-2"></i>
-                                <strong>My Applications</strong>
-                                <small class="d-block">Track your applications</small>
-                            </a>
-                        </div>
+                <!-- Quick Actions Card -->
+                <div class="dashboard-card quick-actions-card mt-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="@Url.Action("BrowseOpportunities", "Volunteer")" class="action-btn action-primary">
+                            <div class="action-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div class="action-content">
+                                <div class="action-title">Find Opportunities</div>
+                                <div class="action-subtitle">Discover new ways to help</div>
+                            </div>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
 
-                        <div class="col-md-4 mb-3">
-                            <a href="@Url.Action("MyHours")" class="btn btn-outline-info btn-lg w-100">
-                                <i class="fas fa-clock fa-2x d-block mb-2"></i>
-                                <strong>My Hours</strong>
-                                <small class="d-block">Log volunteer hours</small>
-                            </a>
+                        <a href="@Url.Action("MyApplications", "Volunteer")" class="action-btn action-success">
+                            <div class="action-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="action-content">
+                                <div class="action-title">My Applications</div>
+                                <div class="action-subtitle">@ViewBag.PendingApplications pending</div>
+                            </div>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+
+                        <a href="@Url.Action("MyHours", "Volunteer")" class="action-btn action-warning">
+                            <div class="action-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="action-content">
+                                <div class="action-title">Log Hours</div>
+                                <div class="action-subtitle">Track your contributions</div>
+                            </div>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+
+                        <a href="@Url.Action("Profile", "Volunteer")" class="action-btn action-info">
+                            <div class="action-icon">
+                                <i class="fas fa-user-edit"></i>
+                            </div>
+                            <div class="action-content">
+                                <div class="action-title">Edit Profile</div>
+                                <div class="action-subtitle">Update your information</div>
+                            </div>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Stats & Activity -->
+            <div class="col-lg-8">
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-6 col-lg-3 mb-3">
+                        <div class="stat-card stat-gradient-1">
+                            <div class="stat-icon">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value">@ViewBag.ImpactScore</div>
+                                <div class="stat-label">Impact Score</div>
+                            </div>
                         </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3 mb-3">
+                        <div class="stat-card stat-gradient-2">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value">@ViewBag.TotalHours</div>
+                                <div class="stat-label">Hours Logged</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3 mb-3">
+                        <div class="stat-card stat-gradient-3">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value">@ViewBag.ApprovedApplications</div>
+                                <div class="stat-label">Approved</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-lg-3 mb-3">
+                        <div class="stat-card stat-gradient-4">
+                            <div class="stat-icon">
+                                <i class="fas fa-hourglass-half"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value">@ViewBag.PendingApplications</div>
+                                <div class="stat-label">Pending</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Opportunities -->
+                @if (ViewBag.UpcomingOpportunities != null && ViewBag.UpcomingOpportunities.Count > 0)
+                {
+                    <div class="dashboard-card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-calendar-check"></i> Upcoming Commitments</h5>
+                        </div>
+                        <div class="card-body">
+                            @foreach (var app in ViewBag.UpcomingOpportunities)
+                            {
+                                <div class="upcoming-item">
+                                    <div class="upcoming-date">
+                                        <div class="date-day">@app.Opportunity.StartDate.Day</div>
+                                        <div class="date-month">@app.Opportunity.StartDate.ToString("MMM")</div>
+                                    </div>
+                                    <div class="upcoming-info">
+                                        <h6>@app.Opportunity.Title</h6>
+                                        <p class="text-muted mb-1">
+                                            <i class="fas fa-building"></i> @app.Opportunity.NGO.OrganizationName
+                                        </p>
+                                        <p class="text-muted mb-0">
+                                            <i class="fas fa-map-marker-alt"></i> @app.Opportunity.Location
+                                        </p>
+                                    </div>
+                                    <div class="upcoming-action">
+                                        <a href="@Url.Action("OpportunityDetails", new { id = app.OpportunityId })"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- Recent Activity -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-history"></i> Recent Activity</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (ViewBag.RecentApplications != null && ViewBag.RecentApplications.Count > 0)
+                        {
+                            <div class="activity-timeline">
+                                @foreach (var app in ViewBag.RecentApplications)
+                                {
+                                    var statusClass = app.Status switch
+                                    {
+                                        ApplicationStatus.Approved => "status-approved",
+                                        ApplicationStatus.Rejected => "status-rejected",
+                                        ApplicationStatus.Pending => "status-pending",
+                                        _ => "status-default"
+                                    };
+
+                                    var statusIcon = app.Status switch
+                                    {
+                                        ApplicationStatus.Approved => "fa-check-circle",
+                                        ApplicationStatus.Rejected => "fa-times-circle",
+                                        ApplicationStatus.Pending => "fa-clock",
+                                        _ => "fa-circle"
+                                    };
+
+                                    <div class="activity-item">
+                                        <div class="activity-icon @statusClass">
+                                            <i class="fas @statusIcon"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <h6>@app.Opportunity.Title</h6>
+                                            <p class="text-muted mb-1">@app.Opportunity.NGO.OrganizationName</p>
+                                            <div class="activity-meta">
+                                                <span class="badge bg-@(app.Status == ApplicationStatus.Approved ? "success" : app.Status == ApplicationStatus.Pending ? "warning" : "danger")">
+                                                    @app.Status
+                                                </span>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar"></i> @app.ApplicationDate.ToString("MMM dd, yyyy")
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-4">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No recent activity yet. Start by browsing opportunities!</p>
+                                <a href="@Url.Action("BrowseOpportunities", "Volunteer")" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Find Opportunities
+                                </a>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    // Display current date
+    const dateElement = document.getElementById('currentDate');
+    const today = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    dateElement.textContent = today.toLocaleDateString('en-US', options);
+</script>

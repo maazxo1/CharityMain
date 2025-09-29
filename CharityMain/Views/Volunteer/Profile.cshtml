@@ -1,0 +1,495 @@
+﻿@model CharityMain.Models.Entities.ApplicationUser
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/professional-profile.css">
+
+<div class="profile-wrapper">
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="custom-notification custom-notification-success" style="position: relative; margin-bottom: 16px;">
+            <div class="notification-content">
+                <i class="fas fa-check-circle"></i>
+                <span>@TempData["SuccessMessage"]</span>
+            </div>
+            <button class="notification-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="custom-notification custom-notification-error" style="position: relative; margin-bottom: 16px;">
+            <div class="notification-content">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>@TempData["ErrorMessage"]</span>
+            </div>
+            <button class="notification-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    }
+
+    <!-- Profile Header -->
+    <div class="profile-header-card">
+        <div class="profile-header-content">
+            <div class="profile-avatar-section">
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilePicture))
+                {
+                    <img src="@Model.ProfilePicture" alt="Profile" class="profile-avatar-large-img" id="profileImage">
+                }
+                else
+                {
+                    <div class="profile-avatar-large" id="profileAvatarInitials">
+                        <span class="avatar-initials">@Model.FirstName.Substring(0, 1)@Model.LastName.Substring(0, 1)</span>
+                    </div>
+                }
+                <button type="button" class="change-avatar-btn" id="changeAvatarBtn" style="display: none;" onclick="document.getElementById('profilePictureInput').click()">
+                    <i class="fas fa-camera"></i>
+                </button>
+                <input type="file" id="profilePictureInput" accept="image/*" style="display: none;" onchange="previewProfilePicture(event)">
+            </div>
+            <div class="profile-header-info">
+                <h1 class="profile-main-name">@Model.FirstName @Model.LastName</h1>
+                <p class="profile-email-text">@Model.Email</p>
+                <div class="profile-meta-info">
+                    <span class="meta-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        Joined @ViewBag.MemberSince
+                    </span>
+                    @if (!string.IsNullOrWhiteSpace(Model.City) || !string.IsNullOrWhiteSpace(Model.Country))
+                    {
+                        <span class="meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            @Model.City@(!string.IsNullOrWhiteSpace(Model.City) && !string.IsNullOrWhiteSpace(Model.Country) ? ", " : "")@Model.Country
+                        </span>
+                    }
+                </div>
+            </div>
+            <div class="profile-header-actions">
+                <button type="button" class="btn-professional btn-primary" onclick="toggleEditMode()">
+                    <i class="fas fa-edit"></i>
+                    <span id="editButtonText">Edit Profile</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-value">@ViewBag.ImpactScore</div>
+            <div class="stat-label">Impact Score</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value">@ViewBag.TotalHours</div>
+            <div class="stat-label">Hours Volunteered</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value">@ViewBag.ApprovedApplications</div>
+            <div class="stat-label">Projects Completed</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-value">@ViewBag.TotalApplications</div>
+            <div class="stat-label">Total Applications</div>
+        </div>
+    </div>
+
+    <div class="profile-content-grid">
+        <!-- Left Column -->
+        <div class="profile-sidebar">
+            <!-- About Section -->
+            <div class="profile-section" id="aboutSection">
+                <div class="section-header">
+                    <h3 class="section-title">About</h3>
+                </div>
+                <div class="section-content">
+                    @if (!string.IsNullOrWhiteSpace(Model.Bio))
+                    {
+                        <p class="about-text">@Model.Bio</p>
+                    }
+                    else
+                    {
+                        <p class="empty-state">No bio added yet. Click "Edit Profile" to add information about yourself.</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="profile-section">
+                <div class="section-header">
+                    <h3 class="section-title">Contact Information</h3>
+                </div>
+                <div class="section-content">
+                    <div class="info-row">
+                        <div class="info-label">Email</div>
+                        <div class="info-value">@Model.Email</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Phone</div>
+                        <div class="info-value">
+                            @(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "Not provided" : Model.PhoneNumber)
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Address</div>
+                        <div class="info-value">
+                            @(string.IsNullOrWhiteSpace(Model.Address) ? "Not provided" : Model.Address)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="profile-main-content">
+            <!-- Edit Form (Hidden by default) -->
+            <div class="profile-section" id="editFormSection" style="display: none;">
+                <div class="section-header">
+                    <h3 class="section-title">Edit Profile</h3>
+                </div>
+                <div class="section-content">
+                    <form asp-action="UpdateProfile" method="post" id="profileForm">
+                        <input type="hidden" name="profilePicture" id="profilePictureData" value="@Model.ProfilePicture">
+
+                        <div class="form-section">
+                            <h4 class="form-section-title">Personal Information</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label-pro">First Name</label>
+                                    <input type="text" name="firstName" class="form-input-pro"
+                                           value="@Model.FirstName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label-pro">Last Name</label>
+                                    <input type="text" name="lastName" class="form-input-pro"
+                                           value="@Model.LastName" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label-pro">Bio</label>
+                                <textarea name="bio" class="form-input-pro" rows="4"
+                                          placeholder="Tell us about yourself and why you're passionate about volunteering...">@Model.Bio</textarea>
+                                <small class="form-help-text">Help organizations understand your motivations and experience</small>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h4 class="form-section-title">Contact Details</h4>
+                            <div class="form-group">
+                                <label class="form-label-pro">Phone Number</label>
+                                <input type="tel" name="phoneNumber" class="form-input-pro"
+                                       value="@Model.PhoneNumber" placeholder="+1 (555) 123-4567">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label-pro">City</label>
+                                    <input type="text" name="city" class="form-input-pro"
+                                           value="@Model.City" placeholder="New York">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label-pro">Country</label>
+                                    <input type="text" name="country" class="form-input-pro"
+                                           value="@Model.Country" placeholder="United States">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label-pro">Full Address</label>
+                                <input type="text" name="address" class="form-input-pro"
+                                       value="@Model.Address" placeholder="123 Main Street, Apt 4B">
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h4 class="form-section-title">Skills & Interests</h4>
+                            <div class="form-group">
+                                <label class="form-label-pro">Skills</label>
+                                <input type="text" name="skills" class="form-input-pro"
+                                       value="@Model.Skills"
+                                       placeholder="e.g., Teaching, First Aid, Event Planning, Social Media">
+                                <small class="form-help-text">Separate multiple skills with commas</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label-pro">Interests</label>
+                                <input type="text" name="interests" class="form-input-pro"
+                                       value="@Model.Interests"
+                                       placeholder="e.g., Education, Environment, Animal Welfare, Healthcare">
+                                <small class="form-help-text">Separate multiple interests with commas</small>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-professional btn-primary">
+                                <i class="fas fa-save"></i>
+                                Save Changes
+                            </button>
+                            <button type="button" class="btn-professional btn-secondary" onclick="toggleEditMode()">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Skills Section (View Mode) -->
+            <div class="profile-section" id="skillsSection">
+                <div class="section-header">
+                    <h3 class="section-title">Skills</h3>
+                </div>
+                <div class="section-content">
+                    @if (!string.IsNullOrWhiteSpace(Model.Skills))
+                    {
+                        <div class="tags-grid">
+                            @foreach (var skill in Model.Skills.Split(',').Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)))
+                            {
+                                <span class="tag-pro tag-blue">@skill</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="empty-state">No skills added yet</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Interests Section (View Mode) -->
+            <div class="profile-section" id="interestsSection">
+                <div class="section-header">
+                    <h3 class="section-title">Interests</h3>
+                </div>
+                <div class="section-content">
+                    @if (!string.IsNullOrWhiteSpace(Model.Interests))
+                    {
+                        <div class="tags-grid">
+                            @foreach (var interest in Model.Interests.Split(',').Select(i => i.Trim()).Where(i => !string.IsNullOrEmpty(i)))
+                            {
+                                <span class="tag-pro tag-green">@interest</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="empty-state">No interests added yet</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Achievements Section -->
+            <div class="profile-section">
+                <div class="section-header">
+                    <h3 class="section-title">Achievements</h3>
+                </div>
+                <div class="section-content">
+                    <div class="achievements-list">
+                        @if (ViewBag.TotalHours >= 10)
+                        {
+                            <div class="achievement-item achieved">
+                                <div class="achievement-icon">
+                                    <i class="fas fa-award"></i>
+                                </div>
+                                <div class="achievement-info">
+                                    <h4>Time Giver</h4>
+                                    <p>Volunteered 10+ hours</p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <div class="achievement-info">
+                                    <h4>Time Giver</h4>
+                                    <p>Volunteer 10 hours to unlock</p>
+                                </div>
+                            </div>
+                        }
+
+                        @if (ViewBag.ApprovedApplications >= 3)
+                        {
+                            <div class="achievement-item achieved">
+                                <div class="achievement-icon">
+                                    <i class="fas fa-hands-helping"></i>
+                                </div>
+                                <div class="achievement-info">
+                                    <h4>Dedicated Helper</h4>
+                                    <p>Completed 3+ projects</p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <div class="achievement-info">
+                                    <h4>Dedicated Helper</h4>
+                                    <p>Complete 3 projects to unlock</p>
+                                </div>
+                            </div>
+                        }
+
+                        @if (ViewBag.TotalHours >= 50)
+                        {
+                            <div class="achievement-item achieved">
+                                <div class="achievement-icon">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="achievement-info">
+                                    <h4>Super Volunteer</h4>
+                                    <p>Volunteered 50+ hours</p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <div class="achievement-info">
+                                    <h4>Super Volunteer</h4>
+                                    <p>Volunteer 50 hours to unlock</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleEditMode() {
+        const editForm = document.getElementById('editFormSection');
+        const aboutSection = document.getElementById('aboutSection');
+        const skillsSection = document.getElementById('skillsSection');
+        const interestsSection = document.getElementById('interestsSection');
+        const editButtonText = document.getElementById('editButtonText');
+        const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+
+        if (editForm.style.display === 'none') {
+            // Show edit mode
+            editForm.style.display = 'block';
+            aboutSection.style.display = 'none';
+            skillsSection.style.display = 'none';
+            interestsSection.style.display = 'none';
+            editButtonText.textContent = 'Cancel Edit';
+            changeAvatarBtn.style.display = 'flex'; // Show camera button
+        } else {
+            // Show view mode
+            editForm.style.display = 'none';
+            aboutSection.style.display = 'block';
+            skillsSection.style.display = 'block';
+            interestsSection.style.display = 'block';
+            editButtonText.textContent = 'Edit Profile';
+            changeAvatarBtn.style.display = 'none'; // Hide camera button
+        }
+    }
+
+    function previewProfilePicture(event) {
+        const file = event.target.files[0];
+        if (file) {
+            // Validate file size (max 2MB)
+            if (file.size > 2 * 1024 * 1024) {
+                alert('File size must be less than 2MB');
+                return;
+            }
+
+            // Validate file type
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const avatarSection = document.querySelector('.profile-avatar-section');
+                const existingImg = document.getElementById('profileImage');
+                const initialsDiv = document.getElementById('profileAvatarInitials');
+
+                if (existingImg) {
+                    // Update existing image
+                    existingImg.src = e.target.result;
+                } else if (initialsDiv) {
+                    // Replace initials with image
+                    initialsDiv.outerHTML = `<img src="${e.target.result}" alt="Profile" class="profile-avatar-large-img" id="profileImage">`;
+                }
+
+                // Store in localStorage temporarily
+                localStorage.setItem('tempProfilePicture', e.target.result);
+
+                // Show professional notification
+                showNotification('Profile picture preview loaded! Click "Edit Profile" and "Save Changes" to update permanently.', 'info');
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Save profile picture data before form submission
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+        const tempPicture = localStorage.getItem('tempProfilePicture');
+        if (tempPicture) {
+            document.getElementById('profilePictureData').value = tempPicture;
+            localStorage.removeItem('tempProfilePicture');
+            showNotification('Saving your profile changes...', 'info');
+        }
+    });
+
+    // Dismiss page load notifications automatically after 5 seconds
+    window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            const notifications = document.querySelectorAll('.custom-notification[style*="position: relative"]');
+            notifications.forEach(function(notification) {
+                notification.classList.add('notification-fade-out');
+                setTimeout(function() {
+                    notification.remove();
+                }, 300);
+            });
+        }, 5000);
+    });
+
+    // Show professional notification function
+    function showNotification(message, type = 'info') {
+        // Remove any existing notifications
+        const existingNotifications = document.querySelectorAll('.custom-notification');
+        existingNotifications.forEach(n => n.remove());
+
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `custom-notification custom-notification-${type}`;
+        notification.innerHTML = `
+            <div class="notification-content">
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+                <span>${message}</span>
+            </div>
+            <button class="notification-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+
+        // Add to page
+        document.body.appendChild(notification);
+
+        // Auto-dismiss after 5 seconds
+        setTimeout(() => {
+            notification.classList.add('notification-fade-out');
+            setTimeout(() => notification.remove(), 300);
+        }, 5000);
+    }
+</script>

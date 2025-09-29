@@ -1,0 +1,349 @@
+﻿@{
+    ViewData["Title"] = "System Settings";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-cog text-secondary"></i>
+                        System Settings
+                    </h1>
+                    <p class="text-muted">Configure system preferences and settings</p>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- General Settings -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-sliders-h"></i>
+                        General Settings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="generalSettingsForm">
+                        <div class="mb-3">
+                            <label class="form-label">System Name</label>
+                            <input type="text" class="form-control" value="NGO Volunteer Management System">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Admin Email</label>
+                            <input type="email" class="form-control" value="admin@charity.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Support Email</label>
+                            <input type="email" class="form-control" value="support@charity.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Time Zone</label>
+                            <select class="form-select">
+                                <option selected>UTC+05:00 - Pakistan Standard Time</option>
+                                <option>UTC+00:00 - GMT</option>
+                                <option>UTC-05:00 - Eastern Time</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Settings -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-envelope"></i>
+                        Email Settings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="emailSettingsForm">
+                        <div class="mb-3">
+                            <label class="form-label">SMTP Server</label>
+                            <input type="text" class="form-control" placeholder="smtp.gmail.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">SMTP Port</label>
+                            <input type="number" class="form-control" value="587">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">SMTP Username</label>
+                            <input type="text" class="form-control" placeholder="your-email@gmail.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">SMTP Password</label>
+                            <input type="password" class="form-control" placeholder="••••••••">
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="enableSSL" checked>
+                            <label class="form-check-label" for="enableSSL">
+                                Enable SSL
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell"></i>
+                        Notification Settings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="notificationSettingsForm">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                            <label class="form-check-label" for="emailNotifications">
+                                Enable Email Notifications
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="ngoApprovalNotif" checked>
+                            <label class="form-check-label" for="ngoApprovalNotif">
+                                NGO Approval Notifications
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="newUserNotif" checked>
+                            <label class="form-check-label" for="newUserNotif">
+                                New User Registration Notifications
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="opportunityNotif">
+                            <label class="form-check-label" for="opportunityNotif">
+                                New Opportunity Notifications
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="systemAlerts" checked>
+                            <label class="form-check-label" for="systemAlerts">
+                                System Alerts
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-info">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Settings -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shield-alt"></i>
+                        Security Settings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="securitySettingsForm">
+                        <div class="mb-3">
+                            <label class="form-label">Minimum Password Length</label>
+                            <input type="number" class="form-control" value="6" min="6" max="20">
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="requireDigit" checked>
+                            <label class="form-check-label" for="requireDigit">
+                                Require Digit in Password
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="requireUppercase">
+                            <label class="form-check-label" for="requireUppercase">
+                                Require Uppercase Letter
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="requireSpecialChar">
+                            <label class="form-check-label" for="requireSpecialChar">
+                                Require Special Character
+                            </label>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Session Timeout (minutes)</label>
+                            <input type="number" class="form-control" value="30" min="5" max="120">
+                        </div>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Maintenance -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools"></i>
+                        System Maintenance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="maintenance-item mb-3">
+                        <h6>Database Backup</h6>
+                        <p class="text-muted small">Last backup: @DateTime.Now.AddHours(-12).ToString("MMM dd, yyyy hh:mm tt")</p>
+                        <button class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-database"></i> Backup Now
+                        </button>
+                    </div>
+                    <hr>
+                    <div class="maintenance-item mb-3">
+                        <h6>Clear Cache</h6>
+                        <p class="text-muted small">Clear system cache to improve performance</p>
+                        <button class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-broom"></i> Clear Cache
+                        </button>
+                    </div>
+                    <hr>
+                    <div class="maintenance-item mb-3">
+                        <h6>System Logs</h6>
+                        <p class="text-muted small">View and download system logs</p>
+                        <button class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-file-alt"></i> View Logs
+                        </button>
+                    </div>
+                    <hr>
+                    <div class="maintenance-item">
+                        <h6>Maintenance Mode</h6>
+                        <p class="text-muted small">Enable maintenance mode for system updates</p>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="maintenanceMode">
+                            <label class="form-check-label" for="maintenanceMode">
+                                Enable Maintenance Mode
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i>
+                        System Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless mb-0">
+                        <tbody>
+                            <tr>
+                                <td><strong>System Version:</strong></td>
+                                <td>1.0.0</td>
+                            </tr>
+                            <tr>
+                                <td><strong>.NET Version:</strong></td>
+                                <td>.NET 8.0</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Database:</strong></td>
+                                <td>SQL Server</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Server:</strong></td>
+                                <td>localhost</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Environment:</strong></td>
+                                <td><span class="badge bg-success">Development</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Last Update:</strong></td>
+                                <td>@DateTime.Now.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Form submission handlers
+        document.getElementById('generalSettingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('General settings saved successfully!');
+        });
+
+        document.getElementById('emailSettingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Email settings saved successfully!');
+        });
+
+        document.getElementById('notificationSettingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Notification settings saved successfully!');
+        });
+
+        document.getElementById('securitySettingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Security settings saved successfully!');
+        });
+    </script>
+}
+
+<style>
+    .card {
+        border: none;
+    }
+
+    .shadow-sm {
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08) !important;
+    }
+
+    .card-header {
+        border-radius: 8px 8px 0 0 !important;
+    }
+
+    .maintenance-item h6 {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #2c3e50;
+    }
+
+    .table td {
+        padding: 10px 15px;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+    }
+</style>
