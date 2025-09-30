@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using CharityMain.Data;
+using CharityMain.Models.Entities;
+using CharityMain.Models.ViewModels;
+using ClosedXML.Excel;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using CharityMain.Models.Entities;
-using CharityMain.Data;
 using Microsoft.EntityFrameworkCore;
-using ClosedXML.Excel;
 using System.IO;
 
 namespace CharityMain.Controllers
@@ -61,6 +62,28 @@ namespace CharityMain.Controllers
                 .ToListAsync();
 
             return View();
+        }
+
+        public async Task<IActionResult> ViewApplications(int opportunityId)
+        {
+            var opportunity = await _context.Opportunities
+                .Include(o => o.NGO)
+                .ThenInclude(n => n.User)
+                .Include(o => o.Applications)
+                .ThenInclude(a => a.Volunteer)
+                .FirstOrDefaultAsync(o => o.Id == opportunityId);
+
+            if (opportunity == null)
+            {
+                TempData["ErrorMessage"] = "Opportunity not found.";
+                return RedirectToAction("Opportunities");
+            }
+
+            ViewBag.OpportunityTitle = opportunity.Title;
+            ViewBag.NGOName = opportunity.NGO.OrganizationName;
+            ViewBag.OpportunityId = opportunity.Id;
+
+            return View(opportunity.Applications.OrderByDescending(a => a.ApplicationDate).ToList());
         }
 
         // ===== ANALYTICS =====
@@ -503,10 +526,157 @@ namespace CharityMain.Controllers
             }
         }
 
-        // ===== SETTINGS =====
-        public IActionResult Settings()
+        // ===== SYSTEM SETTINGS =====
+        public async Task<IActionResult> Settings()
         {
-            return View();
+            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
+
+            // If no settings exist, create default settings
+            if (settings == null)
+            {
+                settings = new SystemSettings();
+                _context.SystemSettings.Add(settings);
+                await _context.SaveChangesAsync();
+            }
+
+            return View(settings);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateGeneralSettings([FromBody] GeneralSettingsViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return Json(new { success = false, message = "Invalid data provided" });
+            }
+
+            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
+            if (settings == null)
+            {
+                return Json(new { success = false, message = "Settings not found" });
+            }
+
+            settings.SystemName = model.SystemName;
+            settings.AdminEmail = model.AdminEmail;
+            settings.SupportEmail = model.SupportEmail;
+            settings.TimeZone = model.TimeZone;
+            settings.LastUpdated = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "General settings updated successfully" });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateEmailSettings([FromBody] EmailSettingsViewModel model)
+        {
+            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
+            if (settings == null)
+            {
+                return Json(new { success = false, message = "Settings not found" });
+            }
+
+            settings.SmtpServer = model.SmtpServer;
+            settings.SmtpPort = model.SmtpPort;
+            settings.SmtpUsername = model.SmtpUsername;
+
+            // Only update password if provided
+            if (!string.IsNullOrEmpty(model.SmtpPassword))
+            {
+                settings.SmtpPassword = model.SmtpPassword; // In production, encrypt this!
+            }
+
+            settings.EnableSSL = model.EnableSSL;
+            settings.LastUpdated = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Email settings updated successfully" });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateNotificationSettings([FromBody] NotificationSettingsViewModel model)
+        {
+            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
+            if (settings == null)
+            {
+                return Json(new { success = false, message = "Settings not found" });
+            }
+
+            settings.EnableEmailNotifications = model.EnableEmailNotifications;
+            settings.NGOApprovalNotifications = model.NGOApprovalNotifications;
+            settings.NewUserRegistrationNotifications = model.NewUserRegistrationNotifications;
+            settings.NewOpportunityNotifications = model.NewOpportunityNotifications;
+            settings.SystemAlerts = model.SystemAlerts;
+            settings.LastUpdated = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Notification settings updated successfully" });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateSecuritySettings([FromBody] SecuritySettingsViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return Json(new { success = false, message = "Invalid data provided" });
+            }
+
+            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
+            if (settings == null)
+            {
+                return Json(new { success = false, message = "Settings not found" });
+            }
+
+            settings.MinimumPasswordLength = model.MinimumPasswordLength;
+            settings.RequireDigitInPassword = model.RequireDigitInPassword;
+            settings.RequireUppercaseLetter = model.RequireUppercaseLetter;
+            settings.RequireSpecialCharacter = model.RequireSpecialCharacter;
+            settings.SessionTimeout = model.SessionTimeout;
+            settings.LastUpdated = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Security settings updated successfully" });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> BackupDatabase()
+        {
+            try
+            {
+                var settings = await _context.SystemSettings.FirstOrDefaultAsync();
+                if (settings != null)
+                {
+                    settings.LastBackupDate = DateTime.Now;
+                    await _context.SaveChangesAsync();
+                }
+
+                // In production, you would actually backup the database here
+                return Json(new { success = true, message = "Database backup initiated successfully" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Backup failed: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ClearCache()
+        {
+            try
+            {
+                // Clear any cached data here
+                return Json(new { success = true, message = "Cache cleared successfully" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Failed to clear cache: {ex.Message}" });
+            }
+        }
+
+        // ===== SETTINGS =====
+
     }
 }

@@ -15,6 +15,7 @@ namespace CharityMain.Data
         public DbSet<Application> Applications { get; set; } = null!;
         public DbSet<VolunteerHour> VolunteerHours { get; set; } = null!;
         public DbSet<UserRolesSummary> UserRolesSummary { get; set; } = null!;
+        public DbSet<SystemSettings> SystemSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

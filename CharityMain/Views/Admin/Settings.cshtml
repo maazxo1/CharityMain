@@ -1,349 +1,1151 @@
-﻿@{
+﻿@model CharityMain.Models.Entities.SystemSettings
+@{
     ViewData["Title"] = "System Settings";
     Layout = "_Layout";
 }
 
-<div class="container-fluid mt-4">
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h1 class="mb-2">
-                        <i class="fas fa-cog text-secondary"></i>
-                        System Settings
-                    </h1>
-                    <p class="text-muted">Configure system preferences and settings</p>
-                </div>
-                <div>
-                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
-                        <i class="fas fa-arrow-left"></i> Back to Dashboard
-                    </a>
-                </div>
-            </div>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .settings-container {
+        display: flex;
+        min-height: 100vh;
+        background: #f8f9fa;
+    }
+
+    /* Sidebar Styles */
+    .settings-sidebar {
+        width: 280px;
+        background: #ffffff;
+        border-right: 1px solid #e0e0e0;
+        position: fixed;
+        height: 100vh;
+        overflow-y: auto;
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+
+    .sidebar-header {
+        padding: 20px;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+        .sidebar-header h5 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+    .sidebar-close {
+        display: none;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .settings-nav {
+        padding: 10px 0;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        padding: 14px 20px;
+        color: #4a5568;
+        text-decoration: none;
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+    }
+
+        .nav-item i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .nav-item:hover {
+            background: #f7fafc;
+            color: #667eea;
+        }
+
+        .nav-item.active {
+            background: #eef2ff;
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: 600;
+        }
+
+    /* Main Content */
+    .settings-content {
+        flex: 1;
+        margin-left: 280px;
+        transition: margin 0.3s ease;
+    }
+
+    .settings-topbar {
+        background: white;
+        padding: 20px 30px;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 999;
+    }
+
+    .hamburger-menu {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #4a5568;
+        cursor: pointer;
+        margin-right: 15px;
+    }
+
+    .topbar-title h4 {
+        margin: 0;
+        font-size: 24px;
+        color: #1a202c;
+        font-weight: 700;
+    }
+
+    .topbar-title p {
+        font-size: 14px;
+        margin-top: 4px;
+    }
+
+    .settings-body {
+        padding: 30px;
+    }
+
+    /* Section Styles */
+    .settings-section {
+        display: none;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+
+        .settings-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .section-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .section-header h5 {
+            margin: 0 0 5px 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+            .section-header h5 i {
+                margin-right: 10px;
+            }
+
+    .section-body {
+        padding: 30px;
+    }
+
+    .section-footer {
+        padding: 20px 30px;
+        border-top: 1px solid #e0e0e0;
+        background: #f8f9fa;
+        display: flex;
+        gap: 10px;
+    }
+
+    /* Form Styles */
+    .form-label {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #cbd5e0;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+    /* Notification Grid */
+    .notification-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .notification-card {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        transition: all 0.3s;
+        background: #fff;
+    }
+
+        .notification-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+    .notification-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 22px;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+
+    .notification-content {
+        flex: 1;
+    }
+
+        .notification-content h6 {
+            margin: 0 0 4px 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a202c;
+        }
+
+        .notification-content p {
+            margin: 0;
+            font-size: 13px;
+            color: #718096;
+        }
+
+    .form-check-input {
+        width: 48px;
+        height: 24px;
+        cursor: pointer;
+    }
+
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+
+    /* Security Category */
+    .security-category {
+        margin-bottom: 25px;
+    }
+
+    .category-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    /* Maintenance Grid */
+    .maintenance-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .maintenance-card {
+        padding: 25px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        transition: all 0.3s;
+        background: white;
+    }
+
+        .maintenance-card:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+        }
+
+    .maintenance-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 26px;
+        margin-bottom: 15px;
+    }
+
+    .maintenance-content h6 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 10px;
+    }
+
+    .maintenance-content p {
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .info-card {
+        padding: 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .info-label {
+        font-size: 13px;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        font-size: 18px;
+        color: #1a202c;
+        font-weight: 700;
+    }
+
+    /* Button Styles */
+    .btn {
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s;
+        border: none;
+    }
+
+        .btn i {
+            margin-right: 6px;
+        }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+    .btn-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+    }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+        }
+
+    .btn-info {
+        background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+        color: white;
+    }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(58, 123, 213, 0.4);
+        }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+        color: #1a202c;
+    }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(242, 153, 74, 0.4);
+        }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        color: white;
+    }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(235, 51, 73, 0.4);
+        }
+
+    .btn-outline-secondary {
+        background: white;
+        border: 2px solid #e2e8f0;
+        color: #4a5568;
+    }
+
+        .btn-outline-secondary:hover {
+            background: #f7fafc;
+            border-color: #cbd5e0;
+        }
+
+    .btn-outline-primary {
+        background: white;
+        border: 2px solid #667eea;
+        color: #667eea;
+    }
+
+        .btn-outline-primary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 992px) {
+        .settings-sidebar {
+            transform: translateX(-100%);
+        }
+
+            .settings-sidebar.active {
+                transform: translateX(0);
+            }
+
+        .sidebar-close {
+            display: block;
+        }
+
+        .settings-content {
+            margin-left: 0;
+        }
+
+        .hamburger-menu {
+            display: block;
+        }
+
+        .topbar-title h4 {
+            font-size: 20px;
+        }
+
+        .settings-body {
+            padding: 15px;
+        }
+
+        .section-header {
+            padding: 20px 15px;
+        }
+
+        .section-body {
+            padding: 20px 15px;
+        }
+
+        .section-footer {
+            padding: 15px;
+            flex-direction: column;
+        }
+
+            .section-footer .btn {
+                width: 100%;
+            }
+
+        .notification-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .maintenance-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .topbar-title p {
+            display: none;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .notification-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .notification-icon {
+            margin-right: 0;
+            margin-bottom: 15px;
+        }
+    }
+
+    /* Scrollbar Styling */
+    .settings-sidebar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .settings-sidebar::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .settings-sidebar::-webkit-scrollbar-thumb {
+        background: #cbd5e0;
+        border-radius: 3px;
+    }
+
+        .settings-sidebar::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+
+    /* Badge Styles */
+    .badge {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 12px;
+    }
+
+    /* Text Utilities */
+    .text-danger {
+        color: #e53e3e !important;
+    }
+
+    .text-muted {
+        color: #718096 !important;
+    }
+
+    /* Loading Animation */
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .loading {
+        display: inline-block;
+        animation: spin 1s linear infinite;
+    }
+</style>
+
+<div class="settings-container">
+    <!-- Sidebar Navigation -->
+    <div class="settings-sidebar" id="settingsSidebar">
+        <div class="sidebar-header">
+            <h5><i class="fas fa-cog"></i> Settings</h5>
+            <button class="sidebar-close" id="sidebarClose">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
+        <nav class="settings-nav">
+            <a href="#general" class="nav-item active" data-section="general">
+                <i class="fas fa-sliders-h"></i>
+                <span>General</span>
+            </a>
+            <a href="#email" class="nav-item" data-section="email">
+                <i class="fas fa-envelope"></i>
+                <span>Email Configuration</span>
+            </a>
+            <a href="#notifications" class="nav-item" data-section="notifications">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+            </a>
+            <a href="#security" class="nav-item" data-section="security">
+                <i class="fas fa-shield-alt"></i>
+                <span>Security</span>
+            </a>
+            <a href="#maintenance" class="nav-item" data-section="maintenance">
+                <i class="fas fa-wrench"></i>
+                <span>Maintenance</span>
+            </a>
+            <a href="#system-info" class="nav-item" data-section="system-info">
+                <i class="fas fa-info-circle"></i>
+                <span>System Info</span>
+            </a>
+        </nav>
     </div>
 
-    <div class="row">
-        <!-- General Settings -->
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">
-                        <i class="fas fa-sliders-h"></i>
-                        General Settings
-                    </h5>
+    <!-- Main Content Area -->
+    <div class="settings-content">
+        <!-- Top Bar -->
+        <div class="settings-topbar">
+            <div style="display: flex; align-items: center;">
+                <button class="hamburger-menu" id="hamburgerMenu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="topbar-title">
+                    <h4>System Settings</h4>
+                    <p class="text-muted mb-0">Configure and manage system preferences</p>
                 </div>
-                <div class="card-body">
+            </div>
+            <a href="@Url.Action("Index")" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+
+        <!-- Settings Sections -->
+        <div class="settings-body">
+
+            <!-- General Settings Section -->
+            <div class="settings-section active" id="general-section">
+                <div class="section-header">
+                    <div>
+                        <h5><i class="fas fa-sliders-h text-primary"></i> General Settings</h5>
+                        <p class="text-muted mb-0">Basic system configuration and preferences</p>
+                    </div>
+                </div>
+                <div class="section-body">
                     <form id="generalSettingsForm">
-                        <div class="mb-3">
-                            <label class="form-label">System Name</label>
-                            <input type="text" class="form-control" value="NGO Volunteer Management System">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">System Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="systemName" value="@Model.SystemName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Time Zone</label>
+                                <select class="form-select" id="timeZone">
+                                    <option value="UTC+05:00 - Pakistan Standard Time" selected="@(Model.TimeZone == "UTC+05:00 - Pakistan Standard Time")">UTC+05:00 - Pakistan Standard Time</option>
+                                    <option value="UTC+00:00 - GMT" selected="@(Model.TimeZone == "UTC+00:00 - GMT")">UTC+00:00 - GMT</option>
+                                    <option value="UTC-05:00 - Eastern Time" selected="@(Model.TimeZone == "UTC-05:00 - Eastern Time")">UTC-05:00 - Eastern Time</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Admin Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="adminEmail" value="@Model.AdminEmail" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Support Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="supportEmail" value="@Model.SupportEmail" required>
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Admin Email</label>
-                            <input type="email" class="form-control" value="admin@charity.com">
+                        <div class="section-footer">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                            <button type="reset" class="btn btn-outline-secondary">
+                                <i class="fas fa-undo"></i> Reset
+                            </button>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Support Email</label>
-                            <input type="email" class="form-control" value="support@charity.com">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Time Zone</label>
-                            <select class="form-select">
-                                <option selected>UTC+05:00 - Pakistan Standard Time</option>
-                                <option>UTC+00:00 - GMT</option>
-                                <option>UTC-05:00 - Eastern Time</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> Save Changes
-                        </button>
                     </form>
                 </div>
             </div>
-        </div>
 
-        <!-- Email Settings -->
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0">
-                        <i class="fas fa-envelope"></i>
-                        Email Settings
-                    </h5>
+            <!-- Email Settings Section -->
+            <div class="settings-section" id="email-section">
+                <div class="section-header">
+                    <div>
+                        <h5><i class="fas fa-envelope text-success"></i> Email Configuration</h5>
+                        <p class="text-muted mb-0">Configure SMTP settings for email notifications</p>
+                    </div>
                 </div>
-                <div class="card-body">
+                <div class="section-body">
                     <form id="emailSettingsForm">
-                        <div class="mb-3">
-                            <label class="form-label">SMTP Server</label>
-                            <input type="text" class="form-control" placeholder="smtp.gmail.com">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">SMTP Server</label>
+                                <input type="text" class="form-control" id="smtpServer" value="@Model.SmtpServer" placeholder="smtp.gmail.com">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">SMTP Port</label>
+                                <input type="number" class="form-control" id="smtpPort" value="@Model.SmtpPort">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">SMTP Username</label>
+                                <input type="text" class="form-control" id="smtpUsername" value="@Model.SmtpUsername" placeholder="your-email@gmail.com">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">SMTP Password</label>
+                                <input type="password" class="form-control" id="smtpPassword" placeholder="••••••••">
+                                <small class="text-muted">Leave blank to keep current password</small>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="enableSSL" @(Model.EnableSSL ? "checked" : "")>
+                                    <label class="form-check-label" for="enableSSL">
+                                        Enable SSL/TLS Encryption
+                                    </label>
+                                </div>
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">SMTP Port</label>
-                            <input type="number" class="form-control" value="587">
+                        <div class="section-footer">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Save Configuration
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary">
+                                <i class="fas fa-paper-plane"></i> Test Connection
+                            </button>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">SMTP Username</label>
-                            <input type="text" class="form-control" placeholder="your-email@gmail.com">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">SMTP Password</label>
-                            <input type="password" class="form-control" placeholder="••••••••">
-                        </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="enableSSL" checked>
-                            <label class="form-check-label" for="enableSSL">
-                                Enable SSL
-                            </label>
-                        </div>
-                        <button type="submit" class="btn btn-success">
-                            <i class="fas fa-save"></i> Save Changes
-                        </button>
                     </form>
                 </div>
             </div>
-        </div>
 
-        <!-- Notification Settings -->
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm">
-                <div class="card-header bg-info text-white">
-                    <h5 class="mb-0">
-                        <i class="fas fa-bell"></i>
-                        Notification Settings
-                    </h5>
+            <!-- Notification Settings Section -->
+            <div class="settings-section" id="notifications-section">
+                <div class="section-header">
+                    <div>
+                        <h5><i class="fas fa-bell text-info"></i> Notification Settings</h5>
+                        <p class="text-muted mb-0">Manage email notifications and alerts</p>
+                    </div>
                 </div>
-                <div class="card-body">
+                <div class="section-body">
                     <form id="notificationSettingsForm">
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
-                            <label class="form-check-label" for="emailNotifications">
-                                Enable Email Notifications
-                            </label>
+                        <div class="notification-grid">
+                            <div class="notification-card">
+                                <div class="notification-icon">
+                                    <i class="fas fa-envelope-open-text"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h6>Email Notifications</h6>
+                                    <p>Enable or disable all email notifications</p>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="emailNotifications" @(Model.EnableEmailNotifications ? "checked" : "")>
+                                </div>
+                            </div>
+
+                            <div class="notification-card">
+                                <div class="notification-icon">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h6>NGO Approvals</h6>
+                                    <p>Notifications for NGO registration approvals</p>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="ngoApprovalNotif" @(Model.NGOApprovalNotifications ? "checked" : "")>
+                                </div>
+                            </div>
+
+                            <div class="notification-card">
+                                <div class="notification-icon">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h6>New User Registrations</h6>
+                                    <p>Notifications for new user sign-ups</p>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="newUserNotif" @(Model.NewUserRegistrationNotifications ? "checked" : "")>
+                                </div>
+                            </div>
+
+                            <div class="notification-card">
+                                <div class="notification-icon">
+                                    <i class="fas fa-hands-helping"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h6>New Opportunities</h6>
+                                    <p>Notifications for new volunteer opportunities</p>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="opportunityNotif" @(Model.NewOpportunityNotifications ? "checked" : "")>
+                                </div>
+                            </div>
+
+                            <div class="notification-card">
+                                <div class="notification-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="notification-content">
+                                    <h6>System Alerts</h6>
+                                    <p>Critical system notifications and warnings</p>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="systemAlerts" @(Model.SystemAlerts ? "checked" : "")>
+                                </div>
+                            </div>
                         </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="ngoApprovalNotif" checked>
-                            <label class="form-check-label" for="ngoApprovalNotif">
-                                NGO Approval Notifications
-                            </label>
+                        <div class="section-footer">
+                            <button type="submit" class="btn btn-info text-white">
+                                <i class="fas fa-save"></i> Save Preferences
+                            </button>
                         </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="newUserNotif" checked>
-                            <label class="form-check-label" for="newUserNotif">
-                                New User Registration Notifications
-                            </label>
-                        </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="opportunityNotif">
-                            <label class="form-check-label" for="opportunityNotif">
-                                New Opportunity Notifications
-                            </label>
-                        </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="systemAlerts" checked>
-                            <label class="form-check-label" for="systemAlerts">
-                                System Alerts
-                            </label>
-                        </div>
-                        <button type="submit" class="btn btn-info">
-                            <i class="fas fa-save"></i> Save Changes
-                        </button>
                     </form>
                 </div>
             </div>
-        </div>
 
-        <!-- Security Settings -->
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm">
-                <div class="card-header bg-warning text-dark">
-                    <h5 class="mb-0">
-                        <i class="fas fa-shield-alt"></i>
-                        Security Settings
-                    </h5>
+            <!-- Security Settings Section -->
+            <div class="settings-section" id="security-section">
+                <div class="section-header">
+                    <div>
+                        <h5><i class="fas fa-shield-alt text-warning"></i> Security Settings</h5>
+                        <p class="text-muted mb-0">Configure password policies and session management</p>
+                    </div>
                 </div>
-                <div class="card-body">
+                <div class="section-body">
                     <form id="securitySettingsForm">
-                        <div class="mb-3">
-                            <label class="form-label">Minimum Password Length</label>
-                            <input type="number" class="form-control" value="6" min="6" max="20">
+                        <div class="security-category">
+                            <h6 class="category-title">Password Requirements</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Minimum Password Length</label>
+                                    <input type="number" class="form-control" id="minPasswordLength" value="@Model.MinimumPasswordLength" min="6" max="20">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Session Timeout (minutes)</label>
+                                    <input type="number" class="form-control" id="sessionTimeout" value="@Model.SessionTimeout" min="5" max="120">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="requireDigit" @(Model.RequireDigitInPassword ? "checked" : "")>
+                                        <label class="form-check-label" for="requireDigit">
+                                            Require Digit (0-9)
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="requireUppercase" @(Model.RequireUppercaseLetter ? "checked" : "")>
+                                        <label class="form-check-label" for="requireUppercase">
+                                            Require Uppercase (A-Z)
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="requireSpecialChar" @(Model.RequireSpecialCharacter ? "checked" : "")>
+                                        <label class="form-check-label" for="requireSpecialChar">
+                                            Require Special Character
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="requireDigit" checked>
-                            <label class="form-check-label" for="requireDigit">
-                                Require Digit in Password
-                            </label>
+                        <div class="section-footer">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Update Security Settings
+                            </button>
                         </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="requireUppercase">
-                            <label class="form-check-label" for="requireUppercase">
-                                Require Uppercase Letter
-                            </label>
-                        </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="requireSpecialChar">
-                            <label class="form-check-label" for="requireSpecialChar">
-                                Require Special Character
-                            </label>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Session Timeout (minutes)</label>
-                            <input type="number" class="form-control" value="30" min="5" max="120">
-                        </div>
-                        <button type="submit" class="btn btn-warning">
-                            <i class="fas fa-save"></i> Save Changes
-                        </button>
                     </form>
                 </div>
             </div>
-        </div>
 
-        <!-- System Maintenance -->
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm">
-                <div class="card-header bg-danger text-white">
-                    <h5 class="mb-0">
-                        <i class="fas fa-tools"></i>
-                        System Maintenance
-                    </h5>
+            <!-- Maintenance Section -->
+            <div class="settings-section" id="maintenance-section">
+                <div class="section-header">
+                    <div>
+                        <h5><i class="fas fa-wrench text-danger"></i> System Maintenance</h5>
+                        <p class="text-muted mb-0">Database backup and system maintenance tools</p>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <div class="maintenance-item mb-3">
-                        <h6>Database Backup</h6>
-                        <p class="text-muted small">Last backup: @DateTime.Now.AddHours(-12).ToString("MMM dd, yyyy hh:mm tt")</p>
-                        <button class="btn btn-outline-danger btn-sm">
-                            <i class="fas fa-database"></i> Backup Now
-                        </button>
-                    </div>
-                    <hr>
-                    <div class="maintenance-item mb-3">
-                        <h6>Clear Cache</h6>
-                        <p class="text-muted small">Clear system cache to improve performance</p>
-                        <button class="btn btn-outline-danger btn-sm">
-                            <i class="fas fa-broom"></i> Clear Cache
-                        </button>
-                    </div>
-                    <hr>
-                    <div class="maintenance-item mb-3">
-                        <h6>System Logs</h6>
-                        <p class="text-muted small">View and download system logs</p>
-                        <button class="btn btn-outline-danger btn-sm">
-                            <i class="fas fa-file-alt"></i> View Logs
-                        </button>
-                    </div>
-                    <hr>
-                    <div class="maintenance-item">
-                        <h6>Maintenance Mode</h6>
-                        <p class="text-muted small">Enable maintenance mode for system updates</p>
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" id="maintenanceMode">
-                            <label class="form-check-label" for="maintenanceMode">
-                                Enable Maintenance Mode
-                            </label>
+                <div class="section-body">
+                    <div class="maintenance-grid">
+                        <div class="maintenance-card">
+                            <div class="maintenance-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="maintenance-content">
+                                <h6>Database Backup</h6>
+                                <p class="text-muted">Last backup: <strong>@(Model.LastBackupDate?.ToString("MMM dd, yyyy hh:mm tt") ?? "Never")</strong></p>
+                                <button type="button" id="backupBtn" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-download"></i> Backup Now
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="maintenance-card">
+                            <div class="maintenance-icon">
+                                <i class="fas fa-trash-alt"></i>
+                            </div>
+                            <div class="maintenance-content">
+                                <h6>Clear System Cache</h6>
+                                <p class="text-muted">Clear cached data to improve performance</p>
+                                <button type="button" id="clearCacheBtn" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-broom"></i> Clear Cache
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="maintenance-card">
+                            <div class="maintenance-icon">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <div class="maintenance-content">
+                                <h6>Maintenance Mode</h6>
+                                <p class="text-muted">Enable to perform system updates</p>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="maintenanceMode" @(Model.MaintenanceMode ? "checked" : "")>
+                                    <label class="form-check-label" for="maintenanceMode">
+                                        Maintenance Mode
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- System Information -->
-        <div class="col-lg-6 mb-4">
-            <div class="card shadow-sm">
-                <div class="card-header bg-secondary text-white">
-                    <h5 class="mb-0">
-                        <i class="fas fa-info-circle"></i>
-                        System Information
-                    </h5>
+            <!-- System Information Section -->
+            <div class="settings-section" id="system-info-section">
+                <div class="section-header">
+                    <div>
+                        <h5><i class="fas fa-info-circle text-secondary"></i> System Information</h5>
+                        <p class="text-muted mb-0">Current system status and version details</p>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <table class="table table-borderless mb-0">
-                        <tbody>
-                            <tr>
-                                <td><strong>System Version:</strong></td>
-                                <td>1.0.0</td>
-                            </tr>
-                            <tr>
-                                <td><strong>.NET Version:</strong></td>
-                                <td>.NET 8.0</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Database:</strong></td>
-                                <td>SQL Server</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Server:</strong></td>
-                                <td>localhost</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Environment:</strong></td>
-                                <td><span class="badge bg-success">Development</span></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Last Update:</strong></td>
-                                <td>@DateTime.Now.ToString("MMM dd, yyyy")</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="section-body">
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="info-label">System Version</div>
+                            <div class="info-value">1.0.0</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">.NET Version</div>
+                            <div class="info-value">.NET 8.0</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Database</div>
+                            <div class="info-value">SQL Server</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Server</div>
+                            <div class="info-value">localhost</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Environment</div>
+                            <div class="info-value">
+                                <span class="badge bg-success">Development</span>
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label">Last Updated</div>
+                            <div class="info-value">@Model.LastUpdated.ToString("MMM dd, yyyy hh:mm tt")</div>
+                        </div>
+                    </div>
                 </div>
             </div>
+
         </div>
     </div>
 </div>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        // Form submission handlers
-        document.getElementById('generalSettingsForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            alert('General settings saved successfully!');
+        // Hamburger Menu Toggle
+        const hamburger = document.getElementById('hamburgerMenu');
+        const sidebar = document.getElementById('settingsSidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.settings-section');
+
+        hamburger.addEventListener('click', () => {
+            sidebar.classList.add('active');
         });
 
-        document.getElementById('emailSettingsForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            alert('Email settings saved successfully!');
+        sidebarClose.addEventListener('click', () => {
+            sidebar.classList.remove('active');
         });
 
-        document.getElementById('notificationSettingsForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            alert('Notification settings saved successfully!');
+        // Navigation
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const sectionId = item.getAttribute('data-section');
+
+                // Update active nav item
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                // Show selected section
+                sections.forEach(section => section.classList.remove('active'));
+                document.getElementById(sectionId + '-section').classList.add('active');
+
+                // Close sidebar on mobile
+                if (window.innerWidth <= 992) {
+                    sidebar.classList.remove('active');
+                }
+            });
         });
 
-        document.getElementById('securitySettingsForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            alert('Security settings saved successfully!');
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 992) {
+                if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
         });
+
+        // Form Submissions
+        document.getElementById('generalSettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const data = {
+                systemName: document.getElementById('systemName').value,
+                adminEmail: document.getElementById('adminEmail').value,
+                supportEmail: document.getElementById('supportEmail').value,
+                timeZone: document.getElementById('timeZone').value
+            };
+            await saveSettings('/Admin/UpdateGeneralSettings', data);
+        });
+
+        document.getElementById('emailSettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const data = {
+                smtpServer: document.getElementById('smtpServer').value,
+                smtpPort: parseInt(document.getElementById('smtpPort').value),
+                smtpUsername: document.getElementById('smtpUsername').value,
+                smtpPassword: document.getElementById('smtpPassword').value,
+                enableSSL: document.getElementById('enableSSL').checked
+            };
+            await saveSettings('/Admin/UpdateEmailSettings', data);
+        });
+
+        document.getElementById('notificationSettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const data = {
+                enableEmailNotifications: document.getElementById('emailNotifications').checked,
+                ngoApprovalNotifications: document.getElementById('ngoApprovalNotif').checked,
+                newUserRegistrationNotifications: document.getElementById('newUserNotif').checked,
+                newOpportunityNotifications: document.getElementById('opportunityNotif').checked,
+                systemAlerts: document.getElementById('systemAlerts').checked
+            };
+            await saveSettings('/Admin/UpdateNotificationSettings', data);
+        });
+
+        document.getElementById('securitySettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const data = {
+                minimumPasswordLength: parseInt(document.getElementById('minPasswordLength').value),
+                requireDigitInPassword: document.getElementById('requireDigit').checked,
+                requireUppercaseLetter: document.getElementById('requireUppercase').checked,
+                requireSpecialCharacter: document.getElementById('requireSpecialChar').checked,
+                sessionTimeout: parseInt(document.getElementById('sessionTimeout').value)
+            };
+            await saveSettings('/Admin/UpdateSecuritySettings', data);
+        });
+
+        document.getElementById('backupBtn').addEventListener('click', async function() {
+            const result = await Swal.fire({
+                title: 'Backup Database?',
+                text: 'This will create a backup of the current database.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, backup now!'
+            });
+
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch('/Admin/BackupDatabase', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        Swal.fire('Success!', data.message, 'success');
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        Swal.fire('Error!', data.message, 'error');
+                    }
+                } catch (error) {
+                    Swal.fire('Error!', 'Failed to backup database', 'error');
+                }
+            }
+        });
+
+        document.getElementById('clearCacheBtn').addEventListener('click', async function() {
+            try {
+                const response = await fetch('/Admin/ClearCache', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    Swal.fire('Success!', data.message, 'success');
+                } else {
+                    Swal.fire('Error!', data.message, 'error');
+                }
+            } catch (error) {
+                Swal.fire('Error!', 'Failed to clear cache', 'error');
+            }
+        });
+
+        async function saveSettings(url, data) {
+            Swal.fire({
+                title: 'Saving...',
+                text: 'Please wait',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+            });
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Saved!',
+                        text: result.message,
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Error!', text: result.message });
+                }
+            } catch (error) {
+                Swal.fire({ icon: 'error', title: 'Error!', text: 'Failed to save settings' });
+            }
+        }
     </script>
 }
-
-<style>
-    .card {
-        border: none;
-    }
-
-    .shadow-sm {
-        box-shadow: 0 2px 10px rgba(0,0,0,0.08) !important;
-    }
-
-    .card-header {
-        border-radius: 8px 8px 0 0 !important;
-    }
-
-    .maintenance-item h6 {
-        color: #2c3e50;
-        font-weight: 600;
-        margin-bottom: 5px;
-    }
-
-    .form-label {
-        font-weight: 500;
-        color: #2c3e50;
-    }
-
-    .table td {
-        padding: 10px 15px;
-    }
-
-    .form-check-label {
-        cursor: pointer;
-    }
-</style>
