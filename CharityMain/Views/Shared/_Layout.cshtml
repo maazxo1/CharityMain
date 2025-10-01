@@ -11,106 +11,449 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- ADD THIS LINE - This fixes the section error -->
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <!-- Professional Header -->
-    <header class="main-header">
-        <nav class="navbar navbar-expand-lg">
-            <div class="container-fluid">
-                <!-- Brand -->
-                <a class="navbar-brand" href="/">
-                    <div class="brand-logo">
-                        <i class="fas fa-heart"></i>
-                        <span>CharityMain</span>
-                    </div>
-                </a>
-
-                <!-- Mobile Toggle -->
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <!-- Navigation Links -->
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav me-auto">
-                        <!-- Empty navigation for now -->
-                    </ul>
-
-                    <!-- User Menu -->
-                    <ul class="navbar-nav">
-                        @if (User.Identity.IsAuthenticated)
-                        {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle user-menu" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
-                                    <div class="user-avatar">
-                                        <i class="fas fa-user"></i>
-                                    </div>
-                                    <span class="user-name">@User.Identity.Name</span>
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <form method="post" asp-action="Logout" asp-controller="Account" class="d-inline">
-                                            <button type="submit" class="dropdown-item">
-                                                <i class="fas fa-sign-out-alt me-2"></i>Logout
-                                            </button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" href="/Account/Login">
-                                    <i class="fas fa-sign-in-alt me-2"></i>Login
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn btn-primary nav-cta" href="/Account/Register">
-                                    <i class="fas fa-user-plus me-2"></i>Join Us
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </div>
+    <!-- Clean Header -->
+    <header class="app-header">
+        <div class="header-wrapper">
+            <div class="header-left-section">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a href="@Url.Action("Index", "Admin")" class="logo-link">
+                            <div class="logo-box">
+                                <i class="fas fa-hands-helping"></i>
+                            </div>
+                            <span class="logo-text">CharityMain</span>
+                        </a>
+                    }
+                    else if (User.IsInRole("NGO"))
+                    {
+                        <a href="@Url.Action("Index", "NGO")" class="logo-link">
+                            <div class="logo-box">
+                                <i class="fas fa-hands-helping"></i>
+                            </div>
+                            <span class="logo-text">CharityMain</span>
+                        </a>
+                    }
+                    else if (User.IsInRole("Volunteer"))
+                    {
+                        <a href="@Url.Action("Index", "Volunteer")" class="logo-link">
+                            <div class="logo-box">
+                                <i class="fas fa-hands-helping"></i>
+                            </div>
+                            <span class="logo-text">CharityMain</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/" class="logo-link">
+                            <div class="logo-box">
+                                <i class="fas fa-hands-helping"></i>
+                            </div>
+                            <span class="logo-text">CharityMain</span>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <a href="@Url.Action("Login", "Account")" class="logo-link">
+                        <div class="logo-box">
+                            <i class="fas fa-hands-helping"></i>
+                        </div>
+                        <span class="logo-text">CharityMain</span>
+                    </a>
+                }
             </div>
-        </nav>
+
+            <div class="header-right-section">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    var fullName = User.Identity.Name;
+                    var firstName = fullName.Contains("@") ? fullName.Split('@')[0] : fullName;
+                    var initial = firstName.Substring(0, 1).ToUpper();
+
+                    <div class="user-dropdown-wrapper">
+                        <button class="user-btn" id="userBtn">
+                            <div class="user-avatar">@initial</div>
+                            <span class="user-display-name">@firstName</span>
+                            <i class="fas fa-chevron-down dropdown-arrow"></i>
+                        </button>
+
+                        <div class="user-menu" id="userMenu">
+                            <div class="menu-header">
+                                <div class="menu-avatar">@initial</div>
+                                <div class="menu-user-info">
+                                    <div class="menu-name">@firstName</div>
+                                    <div class="menu-role">Administrator</div>
+                                </div>
+                            </div>
+
+                            <div class="menu-divider"></div>
+
+                            <a href="@Url.Action("Index", "Admin")" class="menu-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+
+                            <a href="@Url.Action("Settings", "Admin")" class="menu-item">
+                                <i class="fas fa-cog"></i>
+                                <span>Settings</span>
+                            </a>
+
+                            <div class="menu-divider"></div>
+
+                            <form method="post" asp-action="Logout" asp-controller="Account" style="margin: 0;">
+                                <button type="submit" class="menu-item menu-logout">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="auth-buttons-wrapper">
+                        <a href="@Url.Action("Login", "Account")" class="btn-auth btn-login">Login</a>
+                        <a href="@Url.Action("Register", "Account")" class="btn-auth btn-signup">Sign Up</a>
+                    </div>
+                }
+            </div>
+        </div>
     </header>
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main class="app-main">
         @RenderBody()
     </main>
-
-    <!-- Simple Footer -->
-    <footer class="main-footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <div class="brand-logo">
-                        <i class="fas fa-heart"></i>
-                        <span>CharityMain</span>
-                    </div>
-                    <p class="footer-description">
-                        Connecting passionate volunteers with meaningful causes.
-                    </p>
-                </div>
-            </div>
-
-            <div class="footer-bottom">
-                <div class="footer-copyright">
-                    <p>&copy; 2025 CharityMain. All rights reserved.</p>
-                </div>
-            </div>
-        </div>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userBtn = document.getElementById('userBtn');
+            const userMenu = document.getElementById('userMenu');
+
+            if (userBtn && userMenu) {
+                userBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userMenu.classList.toggle('active');
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!userBtn.contains(e.target) && !userMenu.contains(e.target)) {
+                        userMenu.classList.remove('active');
+                    }
+                });
+            }
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    .header-wrapper {
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 0 2rem;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .header-left-section {
+        display: flex;
+        align-items: center;
+    }
+
+    .logo-link {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        gap: 10px;
+        transition: opacity 0.2s;
+    }
+
+        .logo-link:hover {
+            opacity: 0.8;
+        }
+
+    .logo-box {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .logo-text {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .header-right-section {
+        display: flex;
+        align-items: center;
+    }
+
+    /* User Dropdown */
+    .user-dropdown-wrapper {
+        position: relative;
+    }
+
+    .user-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 6px 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .user-btn:hover {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+        }
+
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .user-display-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .dropdown-arrow {
+        font-size: 10px;
+        color: #6b7280;
+        transition: transform 0.2s;
+    }
+
+    .user-menu.active ~ .user-btn .dropdown-arrow {
+        transform: rotate(180deg);
+    }
+
+    .user-menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        min-width: 240px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: all 0.2s;
+    }
+
+        .user-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+    .menu-header {
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .menu-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .menu-user-info {
+        flex: 1;
+    }
+
+    .menu-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 2px;
+    }
+
+    .menu-role {
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    .menu-divider {
+        height: 1px;
+        background: #e5e7eb;
+        margin: 0;
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        color: #374151;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background 0.15s;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .menu-item i {
+            width: 18px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .menu-item:hover {
+            background: #f9fafb;
+        }
+
+    .menu-logout {
+        color: #dc2626;
+    }
+
+        .menu-logout:hover {
+            background: #fef2f2;
+        }
+
+        .menu-logout i {
+            color: #dc2626;
+        }
+
+    /* Auth Buttons */
+    .auth-buttons-wrapper {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-auth {
+        padding: 8px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-login {
+        background: white;
+        border: 1px solid #e5e7eb;
+        color: #374151;
+    }
+
+        .btn-login:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+            color: #111827;
+        }
+
+    .btn-signup {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+    }
+
+        .btn-signup:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            transform: translateY(-1px);
+            color: white;
+        }
+
+    /* Main Content */
+    .app-main {
+        min-height: calc(100vh - 64px);
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .header-wrapper
+
+    {
+        padding: 0 1rem;
+    }
+
+    .user-display-name {
+        display: none;
+    }
+
+    .user-btn {
+        padding: 6px;
+    }
+
+    .logo-text {
+        font-size: 18px;
+    }
+
+    .logo-box {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    }
+</style>
