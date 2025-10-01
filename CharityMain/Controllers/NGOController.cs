@@ -1,9 +1,13 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using CharityMain.Data;
+using CharityMain.Models.Entities;   
+using CharityMain.Models.ViewModels;
+using CharityMain.Services;
+using ClosedXML.Excel;  // For Excel export
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using CharityMain.Models.Entities;
-using CharityMain.Data;
 using Microsoft.EntityFrameworkCore;
+using System.IO;
 
 namespace CharityMain.Controllers
 {
@@ -12,11 +16,16 @@ namespace CharityMain.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly PdfReportService _pdfService;
 
-        public NGOController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public NGOController(
+    ApplicationDbContext context,
+    UserManager<ApplicationUser> userManager,
+    PdfReportService pdfService)
         {
             _context = context;
             _userManager = userManager;
+            _pdfService = pdfService;
         }
 
         // ===== DASHBOARD =====
@@ -844,6 +853,262 @@ namespace CharityMain.Controllers
             ViewBag.PendingHours = volunteerHours.Where(vh => !vh.IsVerified).Count();
 
             return View(volunteerHours);
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetNGOChartData()
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null) return Json(new { success = false, message = "User not found" });
+
+                var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+                if (ngo == null) return Json(new { success = false, message = "NGO not found" });
+
+                // Get last 6 months of data
+                var sixMonthsAgo = DateTime.UtcNow.AddMonths(-6);
+
+                var opportunities = await _context.Opportunities
+                    .Where(o => o.NGOId == ngo.Id && o.CreatedAt >= sixMonthsAgo)
+                    .ToListAsync();
+
+                var applications = await _context.Applications
+                    .Include(a => a.Opportunity)
+                    .Where(a => a.Opportunity.NGOId == ngo.Id && a.ApplicationDate >= sixMonthsAgo)
+                    .ToListAsync();
+
+                var volunteerHours = await _context.VolunteerHours
+                    .Include(vh => vh.Application)
+                    .ThenInclude(a => a.Opportunity)
+                    .Where(vh => vh.Application.Opportunity.NGOId == ngo.Id && vh.ActivityDate >= sixMonthsAgo)
+                    .ToListAsync();
+
+                // Prepare monthly data
+                var monthlyData = new List<object>();
+                for (int i = 5; i >= 0; i--)
+                {
+                    var date = DateTime.UtcNow.AddMonths(-i);
+                    var monthStr = date.ToString("MMM yyyy");
+
+                    var monthOpps = opportunities.Count(o => o.CreatedAt.Month == date.Month && o.CreatedAt.Year == date.Year);
+                    var monthApps = applications.Count(a => a.ApplicationDate.Month == date.Month && a.ApplicationDate.Year == date.Year);
+                    var monthHours = volunteerHours
+                        .Where(vh => vh.ActivityDate.Month == date.Month && vh.ActivityDate.Year == date.Year && vh.IsVerified)
+                        .Sum(vh => vh.HoursLogged);
+
+                    monthlyData.Add(new
+                    {
+                        month = monthStr,
+                        opportunities = monthOpps,
+                        applications = monthApps,
+                        hours = monthHours
+                    });
+                }
+
+                // Application status data
+                var allApplications = await _context.Applications
+                    .Include(a => a.Opportunity)
+                    .Where(a => a.Opportunity.NGOId == ngo.Id)
+                    .ToListAsync();
+
+                var applicationStatus = new
+                {
+                    pending = allApplications.Count(a => a.Status == ApplicationStatus.Pending),
+                    approved = allApplications.Count(a => a.Status == ApplicationStatus.Approved),
+                    rejected = allApplications.Count(a => a.Status == ApplicationStatus.Rejected)
+                };
+
+                return Json(new
+                {
+                    success = true,
+                    monthlyData = monthlyData,
+                    applicationStatus = applicationStatus
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportNGOReportToExcel()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null) return RedirectToAction("Index");
+
+            using (var workbook = new XLWorkbook())
+            {
+                // Summary Sheet
+                var summarySheet = workbook.Worksheets.Add("Summary");
+                summarySheet.Cell(1, 1).Value = "NGO Performance Report";
+                summarySheet.Cell(1, 1).Style.Font.Bold = true;
+                summarySheet.Cell(1, 1).Style.Font.FontSize = 16;
+
+                summarySheet.Cell(3, 1).Value = "Organization Name:";
+                summarySheet.Cell(3, 2).Value = ngo.OrganizationName;
+
+                summarySheet.Cell(4, 1).Value = "Report Generated:";
+                summarySheet.Cell(4, 2).Value = DateTime.Now.ToString("MMM dd, yyyy");
+
+                summarySheet.Cell(6, 1).Value = "Metric";
+                summarySheet.Cell(6, 2).Value = "Value";
+                summarySheet.Range(6, 1, 6, 2).Style.Font.Bold = true;
+                summarySheet.Range(6, 1, 6, 2).Style.Fill.BackgroundColor = XLColor.LightBlue;
+
+                var totalOpps = await _context.Opportunities.CountAsync(o => o.NGOId == ngo.Id);
+                var activeOpps = await _context.Opportunities.CountAsync(o => o.NGOId == ngo.Id && o.Status == OpportunityStatus.Active);
+                var totalApps = await _context.Applications.CountAsync(a => a.Opportunity.NGOId == ngo.Id);
+                var approvedApps = await _context.Applications.CountAsync(a => a.Opportunity.NGOId == ngo.Id && a.Status == ApplicationStatus.Approved);
+                var totalHours = await _context.VolunteerHours
+                    .Where(vh => vh.Application.Opportunity.NGOId == ngo.Id && vh.IsVerified)
+                    .SumAsync(vh => (decimal?)vh.HoursLogged) ?? 0;
+                var uniqueVols = await _context.Applications
+                    .Where(a => a.Opportunity.NGOId == ngo.Id && a.Status == ApplicationStatus.Approved)
+                    .Select(a => a.VolunteerId)
+                    .Distinct()
+                    .CountAsync();
+
+                int row = 7;
+                summarySheet.Cell(row++, 1).Value = "Total Opportunities"; summarySheet.Cell(row - 1, 2).Value = totalOpps;
+                summarySheet.Cell(row++, 1).Value = "Active Opportunities"; summarySheet.Cell(row - 1, 2).Value = activeOpps;
+                summarySheet.Cell(row++, 1).Value = "Total Applications"; summarySheet.Cell(row - 1, 2).Value = totalApps;
+                summarySheet.Cell(row++, 1).Value = "Approved Applications"; summarySheet.Cell(row - 1, 2).Value = approvedApps;
+                summarySheet.Cell(row++, 1).Value = "Total Volunteer Hours"; summarySheet.Cell(row - 1, 2).Value = totalHours;
+                summarySheet.Cell(row++, 1).Value = "Unique Volunteers"; summarySheet.Cell(row - 1, 2).Value = uniqueVols;
+
+                summarySheet.Columns().AdjustToContents();
+
+                // Opportunities Sheet
+                var opportunitiesSheet = workbook.Worksheets.Add("Opportunities");
+                var opportunities = await _context.Opportunities
+                    .Where(o => o.NGOId == ngo.Id)
+                    .OrderByDescending(o => o.CreatedAt)
+                    .ToListAsync();
+
+                opportunitiesSheet.Cell(1, 1).Value = "Title";
+                opportunitiesSheet.Cell(1, 2).Value = "Location";
+                opportunitiesSheet.Cell(1, 3).Value = "Start Date";
+                opportunitiesSheet.Cell(1, 4).Value = "End Date";
+                opportunitiesSheet.Cell(1, 5).Value = "Status";
+                opportunitiesSheet.Cell(1, 6).Value = "Created At";
+
+                var oppHeaderRange = opportunitiesSheet.Range(1, 1, 1, 6);
+                oppHeaderRange.Style.Font.Bold = true;
+                oppHeaderRange.Style.Fill.BackgroundColor = XLColor.LightGreen;
+
+                row = 2;
+                foreach (var opp in opportunities)
+                {
+                    opportunitiesSheet.Cell(row, 1).Value = opp.Title;
+                    opportunitiesSheet.Cell(row, 2).Value = opp.Location ?? "N/A";
+                    opportunitiesSheet.Cell(row, 3).Value = opp.StartDate.ToString("yyyy-MM-dd");
+                    opportunitiesSheet.Cell(row, 4).Value = opp.EndDate.ToString("yyyy-MM-dd");
+                    opportunitiesSheet.Cell(row, 5).Value = opp.Status.ToString();
+                    opportunitiesSheet.Cell(row, 6).Value = opp.CreatedAt.ToString("yyyy-MM-dd");
+                    row++;
+                }
+
+                opportunitiesSheet.Columns().AdjustToContents();
+
+                // Applications Sheet
+                var applicationsSheet = workbook.Worksheets.Add("Applications");
+                var applications = await _context.Applications
+                    .Include(a => a.Volunteer)
+                    .Include(a => a.Opportunity)
+                    .Where(a => a.Opportunity.NGOId == ngo.Id)
+                    .OrderByDescending(a => a.ApplicationDate)
+                    .ToListAsync();
+
+                applicationsSheet.Cell(1, 1).Value = "Volunteer Name";
+                applicationsSheet.Cell(1, 2).Value = "Email";
+                applicationsSheet.Cell(1, 3).Value = "Opportunity";
+                applicationsSheet.Cell(1, 4).Value = "Application Date";
+                applicationsSheet.Cell(1, 5).Value = "Status";
+
+                var appHeaderRange = applicationsSheet.Range(1, 1, 1, 5);
+                appHeaderRange.Style.Font.Bold = true;
+                appHeaderRange.Style.Fill.BackgroundColor = XLColor.LightYellow;
+
+                row = 2;
+                foreach (var app in applications)
+                {
+                    applicationsSheet.Cell(row, 1).Value = $"{app.Volunteer.FirstName} {app.Volunteer.LastName}";
+                    applicationsSheet.Cell(row, 2).Value = app.Volunteer.Email;
+                    applicationsSheet.Cell(row, 3).Value = app.Opportunity.Title;
+                    applicationsSheet.Cell(row, 4).Value = app.ApplicationDate.ToString("yyyy-MM-dd");
+                    applicationsSheet.Cell(row, 5).Value = app.Status.ToString();
+                    row++;
+                }
+
+                applicationsSheet.Columns().AdjustToContents();
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    var content = stream.ToArray();
+                    return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        $"{ngo.OrganizationName}_Report_{DateTime.Now:yyyyMMdd}.xlsx");
+                }
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportNGOReportToPDF()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null) return RedirectToAction("Index");
+
+            // Get all required data
+            var totalOpportunities = await _context.Opportunities.CountAsync(o => o.NGOId == ngo.Id);
+            var activeOpportunities = await _context.Opportunities.CountAsync(o => o.NGOId == ngo.Id && o.Status == OpportunityStatus.Active);
+            var totalApplications = await _context.Applications.CountAsync(a => a.Opportunity.NGOId == ngo.Id);
+            var approvedApplications = await _context.Applications.CountAsync(a => a.Opportunity.NGOId == ngo.Id && a.Status == ApplicationStatus.Approved);
+            var totalHours = await _context.VolunteerHours
+                .Where(vh => vh.Application.Opportunity.NGOId == ngo.Id && vh.IsVerified)
+                .SumAsync(vh => (decimal?)vh.HoursLogged) ?? 0;
+            var uniqueVolunteers = await _context.Applications
+                .Where(a => a.Opportunity.NGOId == ngo.Id && a.Status == ApplicationStatus.Approved)
+                .Select(a => a.VolunteerId)
+                .Distinct()
+                .CountAsync();
+
+            var opportunities = await _context.Opportunities
+                .Where(o => o.NGOId == ngo.Id)
+                .OrderByDescending(o => o.CreatedAt)
+                .Take(10)
+                .ToListAsync();
+
+            var applications = await _context.Applications
+                .Include(a => a.Volunteer)
+                .Include(a => a.Opportunity)
+                .Where(a => a.Opportunity.NGOId == ngo.Id)
+                .OrderByDescending(a => a.ApplicationDate)
+                .Take(15)
+                .ToListAsync();
+
+            // Generate PDF
+            var pdfBytes = _pdfService.GenerateNGOReport(
+                ngo.OrganizationName,
+                totalOpportunities,
+                activeOpportunities,
+                totalApplications,
+                approvedApplications,
+                totalHours,
+                uniqueVolunteers,
+                opportunities,
+                applications
+            );
+
+            return File(pdfBytes, "application/pdf", $"{ngo.OrganizationName}_Report_{DateTime.Now:yyyyMMdd}.pdf");
         }
 
         [HttpPost]

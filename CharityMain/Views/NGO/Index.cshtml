@@ -4,18 +4,14 @@
     Layout = "_Layout";
 }
 
-<link rel="stylesheet" href="~/css/ngo-dashboard.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
 <div class="dashboard-container">
+    <!-- Success/Error Messages -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success" role="alert">
-            <i class="fas fa-check-circle alert-icon"></i>
-            <div class="alert-content">
-                <p>@TempData["SuccessMessage"]</p>
-            </div>
-            <button type="button" class="alert-dismiss" aria-label="Close alert" onclick="this.parentElement.remove()">
+        <div class="alert alert-success-custom">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
                 <i class="fas fa-times"></i>
             </button>
         </div>
@@ -23,35 +19,42 @@
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger" role="alert">
-            <i class="fas fa-exclamation-triangle alert-icon"></i>
-            <div class="alert-content">
-                <p>@TempData["ErrorMessage"]</p>
-            </div>
-            <button type="button" class="alert-dismiss" aria-label="Close alert" onclick="this.parentElement.remove()">
+        <div class="alert alert-danger-custom">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>@TempData["ErrorMessage"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
                 <i class="fas fa-times"></i>
             </button>
         </div>
     }
 
-    <!-- Dashboard Header with View Profile Button -->
-    <div class="dashboard-header-wrapper">
-        <div class="dashboard-header">
-            <h1 class="dashboard-title">@Model.OrganizationName</h1>
-            <p class="dashboard-subtitle">Manage your volunteer opportunities and organization profile</p>
-        </div>
-        <div class="header-actions">
-            <a href="@Url.Action("PublicProfile", "NGO", new { id = Model.Id })" class="btn btn-view-profile">
-                <i class="fas fa-eye"></i>
-                <span>View My Profile</span>
-            </a>
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="icon-badge">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div>
+                    <h1>@Model.OrganizationName</h1>
+                    <p>Manage your volunteer opportunities and organization profile</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="@Url.Action("PublicProfile", "NGO", new { id = Model.Id })" class="btn btn-purple-custom">
+                    <i class="fas fa-eye"></i> View My Profile
+                </a>
+            </div>
         </div>
     </div>
 
-    <div class="alert @(Model.IsApproved ? "alert-success" : "alert-warning")" role="alert">
-        <i class="fas @(Model.IsApproved ? "fa-check-circle" : "fa-clock") alert-icon"></i>
+    <!-- Verification Status Alert -->
+    <div class="verification-alert @(Model.IsApproved ? "alert-verified" : "alert-pending")">
+        <div class="alert-icon-badge">
+            <i class="fas @(Model.IsApproved ? "fa-check-circle" : "fa-clock")"></i>
+        </div>
         <div class="alert-content">
-            <h5>@(Model.IsApproved ? "Organization Verified" : "Profile Under Review")</h5>
+            <h3>@(Model.IsApproved ? "Organization Verified" : "Profile Under Review")</h3>
             <p>
                 @if (Model.IsApproved)
                 {
@@ -65,115 +68,143 @@
         </div>
     </div>
 
-    <div class="status-grid">
-        <div class="status-card">
-            <div class="status-card-header">
-                <div class="status-card-icon primary">
-                    <i class="fas fa-briefcase"></i>
-                </div>
-                <div class="status-card-title">Active Opportunities</div>
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card card-blue">
+            <div class="stat-icon">
+                <i class="fas fa-briefcase"></i>
             </div>
-            <div class="status-card-value">@ViewBag.ActiveOpportunities</div>
-            <div class="status-card-trend trend-neutral">
-                <i class="fas @(ViewBag.ActiveOpportunities > 0 ? "fa-arrow-up" : "fa-minus")"></i>
-                <span>@(ViewBag.ActiveOpportunities > 0 ? "Opportunities available" : "No opportunities yet")</span>
+            <div class="stat-content">
+                <div class="stat-value">@ViewBag.ActiveOpportunities</div>
+                <div class="stat-label">Active Opportunities</div>
+                <div class="stat-trend">
+                    <i class="fas @(ViewBag.ActiveOpportunities > 0 ? "fa-arrow-up" : "fa-minus")"></i>
+                    <span>@(ViewBag.ActiveOpportunities > 0 ? "Opportunities available" : "No opportunities yet")</span>
+                </div>
             </div>
         </div>
 
-        <div class="status-card">
-            <div class="status-card-header">
-                <div class="status-card-icon success">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div class="status-card-title">Total Applications</div>
+        <div class="stat-card card-green">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
             </div>
-            <div class="status-card-value">@ViewBag.TotalApplications</div>
-            <div class="status-card-trend trend-neutral">
-                <i class="fas @(ViewBag.TotalApplications > 0 ? "fa-arrow-up" : "fa-minus")"></i>
-                <span>@(ViewBag.TotalApplications > 0 ? "Applications received" : "Awaiting applications")</span>
+            <div class="stat-content">
+                <div class="stat-value">@ViewBag.TotalApplications</div>
+                <div class="stat-label">Total Applications</div>
+                <div class="stat-trend">
+                    <i class="fas @(ViewBag.TotalApplications > 0 ? "fa-arrow-up" : "fa-minus")"></i>
+                    <span>@(ViewBag.TotalApplications > 0 ? "Applications received" : "Awaiting applications")</span>
+                </div>
             </div>
         </div>
 
-        <div class="status-card">
-            <div class="status-card-header">
-                <div class="status-card-icon warning">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div class="status-card-title">Pending Applications</div>
+        <div class="stat-card card-orange">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
             </div>
-            <div class="status-card-value">@ViewBag.PendingApplications</div>
-            <div class="status-card-trend trend-neutral">
-                <i class="fas @(ViewBag.PendingApplications > 0 ? "fa-clock" : "fa-minus")"></i>
-                <span>@(ViewBag.PendingApplications > 0 ? "Need review" : "All reviewed")</span>
+            <div class="stat-content">
+                <div class="stat-value">@ViewBag.PendingApplications</div>
+                <div class="stat-label">Pending Applications</div>
+                <div class="stat-trend">
+                    <i class="fas @(ViewBag.PendingApplications > 0 ? "fa-clock" : "fa-minus")"></i>
+                    <span>@(ViewBag.PendingApplications > 0 ? "Need review" : "All reviewed")</span>
+                </div>
             </div>
         </div>
 
-        <div class="status-card">
-            <div class="status-card-header">
-                <div class="status-card-icon info">
-                    <i class="fas fa-calendar-check"></i>
-                </div>
-                <div class="status-card-title">Days Active</div>
+        <div class="stat-card card-cyan">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-check"></i>
             </div>
-            <div class="status-card-value">@((DateTime.UtcNow - Model.CreatedAt).Days)</div>
-            <div class="status-card-trend trend-neutral">
-                <i class="fas fa-calendar"></i>
-                <span>Since @Model.CreatedAt.ToString("MMM dd")</span>
+            <div class="stat-content">
+                <div class="stat-value">@((DateTime.UtcNow - Model.CreatedAt).Days)</div>
+                <div class="stat-label">Days Active</div>
+                <div class="stat-trend">
+                    <i class="fas fa-calendar"></i>
+                    <span>Since @Model.CreatedAt.ToString("MMM dd")</span>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- Quick Actions Section -->
     @if (Model.IsApproved)
     {
         <div class="actions-section">
+            <div class="section-header">
+                <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+            </div>
+
             <div class="actions-grid">
                 <div class="action-card">
-                    <div class="action-card-header">
-                        <div class="action-card-icon">
-                            <i class="fas fa-plus"></i>
-                        </div>
-                        <div class="action-card-title">Create Opportunity</div>
-                    </div>
-                    <div class="action-card-description">
-                        Post new volunteer opportunities to connect with passionate volunteers in your community.
-                    </div>
-                    <a href="@Url.Action("CreateOpportunity")" class="btn btn-primary">
+                    <div class="action-icon-badge bg-blue">
                         <i class="fas fa-plus"></i>
-                        Create New Opportunity
+                    </div>
+                    <div class="action-content">
+                        <h3>Create Opportunity</h3>
+                        <p>Post new volunteer opportunities to connect with passionate volunteers in your community.</p>
+                    </div>
+                    <a href="@Url.Action("CreateOpportunity")" class="btn-action btn-primary-custom">
+                        <i class="fas fa-plus"></i>
+                        <span>Create New Opportunity</span>
                     </a>
                 </div>
 
                 <div class="action-card">
-                    <div class="action-card-header">
-                        <div class="action-card-icon">
-                            <i class="fas fa-list"></i>
-                        </div>
-                        <div class="action-card-title">My Opportunities</div>
-                    </div>
-                    <div class="action-card-description">
-                        View, edit, and manage all your posted volunteer opportunities.
-                    </div>
-                    <a href="@Url.Action("MyOpportunities")" class="btn btn-success">
+                    <div class="action-icon-badge bg-green">
                         <i class="fas fa-list"></i>
-                        View My Opportunities
+                    </div>
+                    <div class="action-content">
+                        <h3>My Opportunities</h3>
+                        <p>View, edit, and manage all your posted volunteer opportunities.</p>
+                    </div>
+                    <a href="@Url.Action("MyOpportunities")" class="btn-action btn-success-custom">
+                        <i class="fas fa-list"></i>
+                        <span>View My Opportunities</span>
+                    </a>
+                </div>
+
+                <div class="action-card">
+                    <div class="action-icon-badge bg-cyan">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>Volunteer Hours</h3>
+                        <p>Track and verify volunteer hours for your organization's opportunities.</p>
+                    </div>
+                    <a href="@Url.Action("VolunteerHours")" class="btn-action btn-info-custom">
+                        <i class="fas fa-clock"></i>
+                        <span>Manage Hours</span>
+                    </a>
+                </div>
+
+                <div class="action-card">
+                    <div class="action-icon-badge bg-purple">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>Reports & Analytics</h3>
+                        <p>View detailed analytics and export reports about your organization's impact.</p>
+                    </div>
+                    <a href="@Url.Action("Reports")" class="btn-action btn-purple-custom">
+                        <i class="fas fa-chart-line"></i>
+                        <span>View Reports</span>
                     </a>
                 </div>
 
                 @if (ViewBag.PendingApplications > 0)
                 {
-                    <div class="action-card">
-                        <div class="action-card-header">
-                            <div class="action-card-icon">
-                                <i class="fas fa-user-check"></i>
-                            </div>
-                            <div class="action-card-title">Review Applications</div>
-                        </div>
-                        <div class="action-card-description">
-                            You have @ViewBag.PendingApplications pending volunteer application(s) to review.
-                        </div>
-                        <button class="btn btn-warning" onclick="alert('Application management coming soon!')">
+                    <div class="action-card highlight">
+                        <div class="action-icon-badge bg-orange">
                             <i class="fas fa-user-check"></i>
-                            Review Applications
+                        </div>
+                        <div class="action-content">
+                            <h3>Review Applications</h3>
+                            <p>You have <strong>@ViewBag.PendingApplications</strong> pending volunteer application(s) to review.</p>
+                        </div>
+                        <button class="btn-action btn-warning-custom" onclick="alert('Application management coming soon!')">
+                            <i class="fas fa-user-check"></i>
+                            <span>Review Applications</span>
                         </button>
                     </div>
                 }
@@ -183,63 +214,753 @@
     else
     {
         <div class="actions-section">
-            <div class="actions-grid">
-                <div class="action-card disabled">
-                    <div class="action-card-header">
-                        <div class="action-card-icon">
-                            <i class="fas fa-lock"></i>
-                        </div>
-                        <div class="action-card-title">Awaiting Verification</div>
+            <div class="section-header">
+                <h2><i class="fas fa-hourglass-half"></i> Awaiting Verification</h2>
+            </div>
+
+            <div class="locked-state">
+                <div class="locked-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3>Organization Verification in Progress</h3>
+                <p>Once your organization is verified, you'll be able to create volunteer opportunities and manage applications. Our team typically completes verifications within 1-2 business days.</p>
+                <div class="locked-features">
+                    <div class="locked-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Create volunteer opportunities</span>
                     </div>
-                    <div class="action-card-description">
-                        Once your organization is verified, you'll be able to create volunteer opportunities and manage applications.
+                    <div class="locked-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Manage volunteer applications</span>
                     </div>
-                    <button class="btn btn-primary" disabled>
-                        <i class="fas fa-lock"></i>
-                        Awaiting Approval
-                    </button>
+                    <div class="locked-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Track volunteer hours</span>
+                    </div>
+                    <div class="locked-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Access analytics and reports</span>
+                    </div>
                 </div>
             </div>
         </div>
     }
 
-    <div class="quick-stats">
-        <div class="quick-stats-header">
-            <h3 class="quick-stats-title">Organization Profile</h3>
-            <small class="text-muted">Last updated: @Model.CreatedAt.ToString("MMM dd, yyyy")</small>
+    <!-- Organization Profile Summary -->
+    <div class="profile-section">
+        <div class="section-header">
+            <h2><i class="fas fa-building"></i> Organization Profile</h2>
+            <div class="section-meta">Last updated: @Model.CreatedAt.ToString("MMM dd, yyyy")</div>
         </div>
-        <div class="stats-row">
-            <div class="stat-item">
-                <div class="stat-value">@Model.OrganizationName</div>
-                <div class="stat-label">Organization Name</div>
+
+        <div class="profile-grid">
+            <div class="profile-item">
+                <div class="profile-label">
+                    <i class="fas fa-tag"></i>
+                    <span>Organization Name</span>
+                </div>
+                <div class="profile-value">@Model.OrganizationName</div>
             </div>
-            <div class="stat-item">
-                <div class="stat-value">@Model.City, @Model.Country</div>
-                <div class="stat-label">Location</div>
+
+            <div class="profile-item">
+                <div class="profile-label">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Location</span>
+                </div>
+                <div class="profile-value">@Model.City, @Model.Country</div>
             </div>
-            <div class="stat-item">
-                <div class="stat-value">@(Model.IsApproved ? "Verified" : "Pending")</div>
-                <div class="stat-label">Verification Status</div>
+
+            <div class="profile-item">
+                <div class="profile-label">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Verification Status</span>
+                </div>
+                <div class="profile-value">
+                    <span class="status-badge @(Model.IsApproved ? "badge-verified" : "badge-pending")">
+                        <i class="fas @(Model.IsApproved ? "fa-check-circle" : "fa-clock")"></i>
+                        @(Model.IsApproved ? "Verified" : "Pending")
+                    </span>
+                </div>
             </div>
-            <div class="stat-item">
-                <div class="stat-value">@((DateTime.UtcNow - Model.CreatedAt).Days) days</div>
-                <div class="stat-label">Member Since</div>
+
+            <div class="profile-item">
+                <div class="profile-label">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Member Since</span>
+                </div>
+                <div class="profile-value">@((DateTime.UtcNow - Model.CreatedAt).Days) days ago</div>
             </div>
         </div>
     </div>
 </div>
 
 <script>
+    // Auto-hide alerts after 5 seconds
     document.addEventListener('DOMContentLoaded', function() {
-        const alerts = document.querySelectorAll('.alert-success');
+        const alerts = document.querySelectorAll('.alert-success-custom, .alert-danger-custom');
         alerts.forEach(alert => {
             setTimeout(() => {
-                if (alert.parentElement) {
-                    alert.style.opacity = '0';
-                    alert.style.transform = 'translateY(-20px)';
-                    setTimeout(() => alert.remove(), 300);
-                }
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => alert.remove(), 300);
             }, 5000);
         });
     });
 </script>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        background: #f8fafc;
+        min-height: 100vh;
+    }
+
+    /* Header Section */
+    .page-header {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .icon-badge {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.75rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .header-left p {
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .btn-purple-custom {
+        background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+        color: white;
+    }
+
+        .btn-purple-custom:hover {
+            background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(139, 92, 246, 0.3);
+        }
+
+    .btn-primary-custom {
+        background: #3b82f6;
+        color: white;
+    }
+
+        .btn-primary-custom:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        }
+
+    .btn-success-custom {
+        background: #10b981;
+        color: white;
+    }
+
+        .btn-success-custom:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+
+    .btn-info-custom {
+        background: #06b6d4;
+        color: white;
+    }
+
+        .btn-info-custom:hover {
+            background: #0891b2;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(6, 182, 212, 0.3);
+        }
+
+    .btn-warning-custom {
+        background: #f59e0b;
+        color: white;
+    }
+
+        .btn-warning-custom:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(245, 158, 11, 0.3);
+        }
+
+    /* Alerts */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+        .alert i {
+            font-size: 1.25rem;
+        }
+
+    .alert-success-custom {
+        background: #d1fae5;
+        color: #065f46;
+        border-left: 4px solid #10b981;
+    }
+
+    .alert-danger-custom {
+        background: #fee2e2;
+        color: #991b1b;
+        border-left: 4px solid #ef4444;
+    }
+
+    .alert-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: inherit;
+        opacity: 0.6;
+        transition: opacity 0.3s;
+    }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+    /* Verification Alert */
+    .verification-alert {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: start;
+        gap: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .alert-verified {
+        border-left: 4px solid #10b981;
+    }
+
+    .alert-pending {
+        border-left: 4px solid #f59e0b;
+    }
+
+    .alert-icon-badge {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        flex-shrink: 0;
+    }
+
+    .alert-verified .alert-icon-badge {
+        background: #d1fae5;
+        color: #10b981;
+    }
+
+    .alert-pending .alert-icon-badge {
+        background: #fed7aa;
+        color: #f59e0b;
+    }
+
+    .alert-content h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+
+    .alert-content p {
+        color: #64748b;
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+
+    /* Statistics Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: start;
+        gap: 1.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .card-blue .stat-icon {
+        background: #dbeafe;
+        color: #3b82f6;
+    }
+
+    .card-green .stat-icon {
+        background: #d1fae5;
+        color: #10b981;
+    }
+
+    .card-orange .stat-icon {
+        background: #fed7aa;
+        color: #f59e0b;
+    }
+
+    .card-cyan .stat-icon {
+        background: #cffafe;
+        color: #06b6d4;
+    }
+
+    .stat-content {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: #94a3b8;
+    }
+
+        .stat-trend i {
+            font-size: 0.75rem;
+        }
+
+    /* Actions Section */
+    .actions-section {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+    .section-meta {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .action-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s;
+    }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-color: #cbd5e1;
+        }
+
+        .action-card.highlight {
+            background: #fffbeb;
+            border-color: #fde047;
+        }
+
+    .action-icon-badge {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        margin-bottom: 1.25rem;
+    }
+
+    .bg-blue {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+
+    .bg-green {
+        background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    }
+
+    .bg-cyan {
+        background: linear-gradient(135deg, #06b6d4 0%, #0e7490 100%);
+    }
+
+    .bg-purple {
+        background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+    }
+
+    .bg-orange {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .action-content h3 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+
+    .action-content p {
+        color: #64748b;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 1.25rem;
+    }
+
+    .btn-action {
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    /* Locked State */
+    .locked-state {
+        text-align: center;
+        padding: 3rem 2rem;
+    }
+
+    .locked-icon {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 2rem;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2.5rem;
+    }
+
+    .locked-state h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1rem;
+    }
+
+    .locked-state > p {
+        color: #64748b;
+        font-size: 1.05rem;
+        line-height: 1.6;
+        max-width: 600px;
+        margin: 0 auto 2rem;
+    }
+
+    .locked-features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .locked-feature {
+        background: #f8fafc;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border: 1px solid #e2e8f0;
+    }
+
+        .locked-feature i {
+            color: #10b981;
+            font-size: 1.125rem;
+        }
+
+        .locked-feature span {
+            color: #475569;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+    /* Profile Section */
+    .profile-section {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .profile-item {
+        padding: 1.25rem;
+        background: #f8fafc;
+        border-radius: 12px;
+        border-left: 4px solid #3b82f6;
+    }
+
+    .profile-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #64748b;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 0.75rem;
+    }
+
+        .profile-label i {
+            color: #94a3b8;
+        }
+
+    .profile-value {
+        color: #1e293b;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .badge-verified {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-pending {
+        background: #fed7aa;
+        color: #92400e;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .dashboard-container
+
+    {
+        padding: 1rem;
+    }
+
+    .page-header {
+        padding: 1.5rem;
+    }
+
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .icon-badge {
+        width: 56px;
+        height: 56px;
+        font-size: 1.5rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .verification-alert {
+        flex-direction: column;
+        padding: 1.5rem;
+    }
+
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .locked-features {
+        grid-template-columns: 1fr;
+    }
+
+    .actions-section,
+    .profile-section {
+        padding: 1.5rem;
+    }
+
+    }
+
+    @@media (max-width: 480px) {
+        .stat-card
+
+    {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+    }
+
+    .action-icon-badge {
+        width: 48px;
+        height: 48px;
+        font-size: 1.25rem;
+    }
+
+    }
+</style>

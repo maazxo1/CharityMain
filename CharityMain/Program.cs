@@ -36,6 +36,9 @@ builder.Services.AddScoped<CharityMain.Services.CertificateService>();
 //Roll Manager
 builder.Services.AddScoped<RoleManager<IdentityRole>>();
 
+// Add this line after your other service registrations (around line 33-35)
+builder.Services.AddScoped<CharityMain.Services.PdfReportService>();
+
 // Configure cookie settings
 builder.Services.ConfigureApplicationCookie(options =>
 {

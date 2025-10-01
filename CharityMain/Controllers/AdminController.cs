@@ -1,12 +1,19 @@
 ﻿using CharityMain.Data;
 using CharityMain.Models.Entities;
-using CharityMain.Models.ViewModels;
+using CharityMain.Services;
 using ClosedXML.Excel;
+using iText.IO.Font.Constants;
+using iText.Kernel.Colors;
+using iText.Kernel.Font;
+using iText.Kernel.Pdf;
+using iText.Layout;
+using iText.Layout.Element;
+using iText.Layout.Properties;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.IO;
+using System.Globalization;
 
 namespace CharityMain.Controllers
 {
@@ -15,11 +22,16 @@ namespace CharityMain.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly PdfReportService _pdfService;
 
-        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public AdminController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            PdfReportService pdfService)
         {
             _context = context;
             _userManager = userManager;
+            _pdfService = pdfService;
         }
 
         // ===== DASHBOARD =====
@@ -35,11 +47,11 @@ namespace CharityMain.Controllers
             ViewBag.ApprovedNGOs = await _context.NGOs.CountAsync(n => n.IsApproved);
             ViewBag.PendingNGOs = await _context.NGOs.CountAsync(n => !n.IsApproved);
 
-            // Opportunity Statistics - Fixed enum comparison
+            // Opportunity Statistics
             ViewBag.TotalOpportunities = await _context.Opportunities.CountAsync();
             ViewBag.ActiveOpportunities = await _context.Opportunities.CountAsync(o => o.Status == OpportunityStatus.Active);
 
-            // Application Statistics - Fixed enum comparison
+            // Application Statistics
             ViewBag.TotalApplications = await _context.Applications.CountAsync();
             ViewBag.PendingApplications = await _context.Applications.CountAsync(a => a.Status == ApplicationStatus.Pending);
 
@@ -64,28 +76,6 @@ namespace CharityMain.Controllers
             return View();
         }
 
-        public async Task<IActionResult> ViewApplications(int opportunityId)
-        {
-            var opportunity = await _context.Opportunities
-                .Include(o => o.NGO)
-                .ThenInclude(n => n.User)
-                .Include(o => o.Applications)
-                .ThenInclude(a => a.Volunteer)
-                .FirstOrDefaultAsync(o => o.Id == opportunityId);
-
-            if (opportunity == null)
-            {
-                TempData["ErrorMessage"] = "Opportunity not found.";
-                return RedirectToAction("Opportunities");
-            }
-
-            ViewBag.OpportunityTitle = opportunity.Title;
-            ViewBag.NGOName = opportunity.NGO.OrganizationName;
-            ViewBag.OpportunityId = opportunity.Id;
-
-            return View(opportunity.Applications.OrderByDescending(a => a.ApplicationDate).ToList());
-        }
-
         // ===== ANALYTICS =====
         public async Task<IActionResult> Analytics()
         {
@@ -95,18 +85,25 @@ namespace CharityMain.Controllers
         [HttpGet]
         public async Task<IActionResult> GetChartData(string chartType)
         {
-            switch (chartType)
+            try
             {
-                case "userRegistrations":
-                    return await GetUserRegistrationData();
-                case "ngoApprovals":
-                    return await GetNGOApprovalData();
-                case "opportunities":
-                    return await GetOpportunityData();
-                case "roleDistribution":
-                    return await GetRoleDistributionData();
-                default:
-                    return Json(new { success = false });
+                switch (chartType?.ToLower())
+                {
+                    case "userregistrations":
+                        return await GetUserRegistrationData();
+                    case "ngoapprovals":
+                        return await GetNGOApprovalData();
+                    case "opportunities":
+                        return await GetOpportunityData();
+                    case "roledistribution":
+                        return await GetRoleDistributionData();
+                    default:
+                        return Json(new { success = false, message = "Invalid chart type" });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
             }
         }
 
@@ -117,17 +114,32 @@ namespace CharityMain.Controllers
                 .Where(u => u.CreatedAt >= sixMonthsAgo)
                 .ToListAsync();
 
+            // Group by year and month
             var monthlyData = users
                 .GroupBy(u => new { u.CreatedAt.Year, u.CreatedAt.Month })
                 .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
                 .Select(g => new
                 {
-                    month = $"{g.Key.Year}-{g.Key.Month:D2}",
+                    month = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMM yyyy"),
                     count = g.Count()
                 })
                 .ToList();
 
-            return Json(new { success = true, data = monthlyData });
+            // Ensure we have data for all 6 months (even if zero)
+            var allMonths = new List<object>();
+            for (int i = 5; i >= 0; i--)
+            {
+                var date = DateTime.UtcNow.AddMonths(-i);
+                var monthStr = date.ToString("MMM yyyy");
+                var existing = monthlyData.FirstOrDefault(m => m.month == monthStr);
+                allMonths.Add(new
+                {
+                    month = monthStr,
+                    count = existing?.count ?? 0
+                });
+            }
+
+            return Json(new { success = true, data = allMonths });
         }
 
         private async Task<IActionResult> GetNGOApprovalData()
@@ -153,17 +165,32 @@ namespace CharityMain.Controllers
                 .Where(o => o.CreatedAt >= threeMonthsAgo)
                 .ToListAsync();
 
+            // Group by year and month
             var monthlyData = opportunities
                 .GroupBy(o => new { o.CreatedAt.Year, o.CreatedAt.Month })
                 .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
                 .Select(g => new
                 {
-                    month = $"{g.Key.Year}-{g.Key.Month:D2}",
+                    month = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMM yyyy"),
                     count = g.Count()
                 })
                 .ToList();
 
-            return Json(new { success = true, data = monthlyData });
+            // Ensure we have data for all 3 months (even if zero)
+            var allMonths = new List<object>();
+            for (int i = 2; i >= 0; i--)
+            {
+                var date = DateTime.UtcNow.AddMonths(-i);
+                var monthStr = date.ToString("MMM yyyy");
+                var existing = monthlyData.FirstOrDefault(m => m.month == monthStr);
+                allMonths.Add(new
+                {
+                    month = monthStr,
+                    count = existing?.count ?? 0
+                });
+            }
+
+            return Json(new { success = true, data = allMonths });
         }
 
         private async Task<IActionResult> GetRoleDistributionData()
@@ -232,9 +259,9 @@ namespace CharityMain.Controllers
                     LastName = user.LastName,
                     Email = user.Email,
                     PhoneNumber = user.PhoneNumber ?? "Not provided",
-                    CreatedAt = user.CreatedAt.ToString("MMM dd, yyyy hh:mm tt"),
                     IsActive = user.IsActive,
-                    Roles = roles,
+                    CreatedAt = user.CreatedAt.ToString("MMM dd, yyyy hh:mm tt"),
+                    Role = roles.FirstOrDefault() ?? "No Role",
                     AdditionalInfo = additionalInfo
                 }
             };
@@ -248,23 +275,10 @@ namespace CharityMain.Controllers
             var user = await _userManager.FindByIdAsync(userId);
             if (user != null)
             {
-                var currentUser = await _userManager.GetUserAsync(User);
-                if (user.Id == currentUser.Id)
-                {
-                    return Json(new { success = false, message = "You cannot modify your own account status." });
-                }
-
                 user.IsActive = !user.IsActive;
                 await _userManager.UpdateAsync(user);
-
-                return Json(new
-                {
-                    success = true,
-                    message = $"User has been {(user.IsActive ? "activated" : "deactivated")} successfully.",
-                    isActive = user.IsActive
-                });
+                return Json(new { success = true, isActive = user.IsActive, message = $"User {(user.IsActive ? "activated" : "deactivated")} successfully." });
             }
-
             return Json(new { success = false, message = "User not found." });
         }
 
@@ -274,10 +288,20 @@ namespace CharityMain.Controllers
             var user = await _userManager.FindByIdAsync(userId);
             if (user != null)
             {
-                var currentUser = await _userManager.GetUserAsync(User);
-                if (user.Id == currentUser.Id)
+                // Delete related NGO data if user is an NGO
+                var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == userId);
+                if (ngo != null)
                 {
-                    return Json(new { success = false, message = "You cannot delete your own account." });
+                    _context.NGOs.Remove(ngo);
+                    await _context.SaveChangesAsync();
+                }
+
+                // Delete from summary table
+                var summary = await _context.UserRolesSummary.FirstOrDefaultAsync(s => s.UserId == userId);
+                if (summary != null)
+                {
+                    _context.UserRolesSummary.Remove(summary);
+                    await _context.SaveChangesAsync();
                 }
 
                 await _userManager.DeleteAsync(user);
@@ -366,12 +390,25 @@ namespace CharityMain.Controllers
             {
                 ngo.IsApproved = false;
                 await _context.SaveChangesAsync();
-                return Json(new { success = true, message = "NGO approval revoked." });
+                return Json(new { success = true, message = "NGO rejected." });
             }
             return Json(new { success = false, message = "NGO not found." });
         }
 
-        // ===== OPPORTUNITY MANAGEMENT =====
+        [HttpPost]
+        public async Task<IActionResult> DeleteNGO(int ngoId)
+        {
+            var ngo = await _context.NGOs.Include(n => n.User).FirstOrDefaultAsync(n => n.Id == ngoId);
+            if (ngo != null)
+            {
+                _context.NGOs.Remove(ngo);
+                await _context.SaveChangesAsync();
+                return Json(new { success = true, message = "NGO deleted successfully." });
+            }
+            return Json(new { success = false, message = "NGO not found." });
+        }
+
+        // ===== OPPORTUNITIES MANAGEMENT =====
         public async Task<IActionResult> Opportunities()
         {
             var opportunities = await _context.Opportunities
@@ -381,38 +418,6 @@ namespace CharityMain.Controllers
                 .ToListAsync();
 
             return View(opportunities);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetOpportunityDetails(int opportunityId)
-        {
-            var opportunity = await _context.Opportunities
-                .Include(o => o.NGO)
-                .FirstOrDefaultAsync(o => o.Id == opportunityId);
-
-            if (opportunity == null)
-            {
-                return Json(new { success = false, message = "Opportunity not found" });
-            }
-
-            return Json(new
-            {
-                success = true,
-                opportunity = new
-                {
-                    title = opportunity.Title,
-                    description = opportunity.Description,
-                    ngoName = opportunity.NGO.OrganizationName,
-                    location = opportunity.Location,
-                    requiredSkills = opportunity.RequiredSkills,
-                    status = opportunity.Status.ToString(),
-                    startDate = opportunity.StartDate.ToString("MMM dd, yyyy"),
-                    endDate = opportunity.EndDate.ToString("MMM dd, yyyy"),
-                    currentVolunteers = opportunity.CurrentVolunteers,
-                    maxVolunteers = opportunity.MaxVolunteers,
-                    createdAt = opportunity.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")
-                }
-            });
         }
 
         [HttpPost]
@@ -428,12 +433,26 @@ namespace CharityMain.Controllers
             return Json(new { success = false, message = "Opportunity not found." });
         }
 
-        // ===== REPORTS =====
+        // ===== APPLICATIONS MANAGEMENT =====
+        public async Task<IActionResult> Applications()
+        {
+            var applications = await _context.Applications
+                .Include(a => a.Opportunity)
+                .ThenInclude(o => o.NGO)
+                .Include(a => a.Volunteer)
+                .OrderByDescending(a => a.ApplicationDate)
+                .ToListAsync();
+
+            return View(applications);
+        }
+
+        // ===== REPORTS & EXPORT =====
         public IActionResult Reports()
         {
             return View();
         }
 
+        // EXCEL EXPORTS
         [HttpGet]
         public async Task<IActionResult> ExportUsersToExcel()
         {
@@ -475,7 +494,8 @@ namespace CharityMain.Controllers
                 {
                     workbook.SaveAs(stream);
                     var content = stream.ToArray();
-                    return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Users_Report_{DateTime.Now:yyyyMMdd}.xlsx");
+                    return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        $"Users_Report_{DateTime.Now:yyyyMMdd}.xlsx");
                 }
             }
         }
@@ -521,162 +541,266 @@ namespace CharityMain.Controllers
                 {
                     workbook.SaveAs(stream);
                     var content = stream.ToArray();
-                    return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"NGOs_Report_{DateTime.Now:yyyyMMdd}.xlsx");
+                    return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        $"NGOs_Report_{DateTime.Now:yyyyMMdd}.xlsx");
                 }
             }
         }
 
-        // ===== SYSTEM SETTINGS =====
-        public async Task<IActionResult> Settings()
+        [HttpGet]
+        public async Task<IActionResult> ExportOpportunitiesToExcel()
         {
-            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
+            var opportunities = await _context.Opportunities
+                .Include(o => o.NGO)
+                .ToListAsync();
 
-            // If no settings exist, create default settings
-            if (settings == null)
+            using (var workbook = new XLWorkbook())
             {
-                settings = new SystemSettings();
-                _context.SystemSettings.Add(settings);
-                await _context.SaveChangesAsync();
-            }
+                var worksheet = workbook.Worksheets.Add("Opportunities");
 
-            return View(settings);
-        }
+                // Headers
+                worksheet.Cell(1, 1).Value = "Title";
+                worksheet.Cell(1, 2).Value = "NGO Name";
+                worksheet.Cell(1, 3).Value = "Location";
+                worksheet.Cell(1, 4).Value = "Start Date";
+                worksheet.Cell(1, 5).Value = "End Date";
+                worksheet.Cell(1, 6).Value = "Status";
+                worksheet.Cell(1, 7).Value = "Created At";
 
-        [HttpPost]
-        public async Task<IActionResult> UpdateGeneralSettings([FromBody] GeneralSettingsViewModel model)
-        {
-            if (!ModelState.IsValid)
-            {
-                return Json(new { success = false, message = "Invalid data provided" });
-            }
+                var headerRange = worksheet.Range(1, 1, 1, 7);
+                headerRange.Style.Font.Bold = true;
+                headerRange.Style.Fill.BackgroundColor = XLColor.LightYellow;
 
-            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
-            if (settings == null)
-            {
-                return Json(new { success = false, message = "Settings not found" });
-            }
-
-            settings.SystemName = model.SystemName;
-            settings.AdminEmail = model.AdminEmail;
-            settings.SupportEmail = model.SupportEmail;
-            settings.TimeZone = model.TimeZone;
-            settings.LastUpdated = DateTime.Now;
-
-            await _context.SaveChangesAsync();
-
-            return Json(new { success = true, message = "General settings updated successfully" });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> UpdateEmailSettings([FromBody] EmailSettingsViewModel model)
-        {
-            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
-            if (settings == null)
-            {
-                return Json(new { success = false, message = "Settings not found" });
-            }
-
-            settings.SmtpServer = model.SmtpServer;
-            settings.SmtpPort = model.SmtpPort;
-            settings.SmtpUsername = model.SmtpUsername;
-
-            // Only update password if provided
-            if (!string.IsNullOrEmpty(model.SmtpPassword))
-            {
-                settings.SmtpPassword = model.SmtpPassword; // In production, encrypt this!
-            }
-
-            settings.EnableSSL = model.EnableSSL;
-            settings.LastUpdated = DateTime.Now;
-
-            await _context.SaveChangesAsync();
-
-            return Json(new { success = true, message = "Email settings updated successfully" });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> UpdateNotificationSettings([FromBody] NotificationSettingsViewModel model)
-        {
-            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
-            if (settings == null)
-            {
-                return Json(new { success = false, message = "Settings not found" });
-            }
-
-            settings.EnableEmailNotifications = model.EnableEmailNotifications;
-            settings.NGOApprovalNotifications = model.NGOApprovalNotifications;
-            settings.NewUserRegistrationNotifications = model.NewUserRegistrationNotifications;
-            settings.NewOpportunityNotifications = model.NewOpportunityNotifications;
-            settings.SystemAlerts = model.SystemAlerts;
-            settings.LastUpdated = DateTime.Now;
-
-            await _context.SaveChangesAsync();
-
-            return Json(new { success = true, message = "Notification settings updated successfully" });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> UpdateSecuritySettings([FromBody] SecuritySettingsViewModel model)
-        {
-            if (!ModelState.IsValid)
-            {
-                return Json(new { success = false, message = "Invalid data provided" });
-            }
-
-            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
-            if (settings == null)
-            {
-                return Json(new { success = false, message = "Settings not found" });
-            }
-
-            settings.MinimumPasswordLength = model.MinimumPasswordLength;
-            settings.RequireDigitInPassword = model.RequireDigitInPassword;
-            settings.RequireUppercaseLetter = model.RequireUppercaseLetter;
-            settings.RequireSpecialCharacter = model.RequireSpecialCharacter;
-            settings.SessionTimeout = model.SessionTimeout;
-            settings.LastUpdated = DateTime.Now;
-
-            await _context.SaveChangesAsync();
-
-            return Json(new { success = true, message = "Security settings updated successfully" });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> BackupDatabase()
-        {
-            try
-            {
-                var settings = await _context.SystemSettings.FirstOrDefaultAsync();
-                if (settings != null)
+                int row = 2;
+                foreach (var opp in opportunities)
                 {
-                    settings.LastBackupDate = DateTime.Now;
-                    await _context.SaveChangesAsync();
+                    worksheet.Cell(row, 1).Value = opp.Title;
+                    worksheet.Cell(row, 2).Value = opp.NGO.OrganizationName;
+                    worksheet.Cell(row, 3).Value = opp.Location ?? "N/A";
+                    worksheet.Cell(row, 4).Value = opp.StartDate.ToString("yyyy-MM-dd");
+                    worksheet.Cell(row, 5).Value = opp.EndDate.ToString("yyyy-MM-dd");
+                    worksheet.Cell(row, 6).Value = opp.Status.ToString();
+                    worksheet.Cell(row, 7).Value = opp.CreatedAt.ToString("yyyy-MM-dd");
+                    row++;
                 }
 
-                // In production, you would actually backup the database here
-                return Json(new { success = true, message = "Database backup initiated successfully" });
-            }
-            catch (Exception ex)
-            {
-                return Json(new { success = false, message = $"Backup failed: {ex.Message}" });
+                worksheet.Columns().AdjustToContents();
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    var content = stream.ToArray();
+                    return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        $"Opportunities_Report_{DateTime.Now:yyyyMMdd}.xlsx");
+                }
             }
         }
 
-        [HttpPost]
-        public async Task<IActionResult> ClearCache()
+        [HttpGet]
+        public async Task<IActionResult> ExportApplicationsToExcel()
         {
-            try
+            var applications = await _context.Applications
+                .Include(a => a.Volunteer)
+                .Include(a => a.Opportunity)
+                .ThenInclude(o => o.NGO)
+                .ToListAsync();
+
+            using (var workbook = new XLWorkbook())
             {
-                // Clear any cached data here
-                return Json(new { success = true, message = "Cache cleared successfully" });
+                var worksheet = workbook.Worksheets.Add("Applications");
+
+                // Headers
+                worksheet.Cell(1, 1).Value = "Volunteer Name";
+                worksheet.Cell(1, 2).Value = "Opportunity";
+                worksheet.Cell(1, 3).Value = "NGO";
+                worksheet.Cell(1, 4).Value = "Application Date";
+                worksheet.Cell(1, 5).Value = "Status";
+
+                var headerRange = worksheet.Range(1, 1, 1, 5);
+                headerRange.Style.Font.Bold = true;
+                headerRange.Style.Fill.BackgroundColor = XLColor.LightCyan;
+
+                int row = 2;
+                foreach (var app in applications)
+                {
+                    worksheet.Cell(row, 1).Value = $"{app.Volunteer.FirstName} {app.Volunteer.LastName}";
+                    worksheet.Cell(row, 2).Value = app.Opportunity.Title;
+                    worksheet.Cell(row, 3).Value = app.Opportunity.NGO.OrganizationName;
+                    worksheet.Cell(row, 4).Value = app.ApplicationDate.ToString("yyyy-MM-dd");
+                    worksheet.Cell(row, 5).Value = app.Status.ToString();
+                    row++;
+                }
+
+                worksheet.Columns().AdjustToContents();
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    var content = stream.ToArray();
+                    return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        $"Applications_Report_{DateTime.Now:yyyyMMdd}.xlsx");
+                }
             }
-            catch (Exception ex)
+        }
+
+        // PDF EXPORTS
+        [HttpGet]
+        public async Task<IActionResult> ExportSystemReportToPDF()
+        {
+            var totalUsers = await _userManager.Users.CountAsync();
+            var totalNGOs = await _context.NGOs.CountAsync();
+            var totalOpportunities = await _context.Opportunities.CountAsync();
+            var totalApplications = await _context.Applications.CountAsync();
+            var totalVolunteerHours = await _context.VolunteerHours
+                .Where(vh => vh.IsVerified)
+                .SumAsync(vh => (decimal?)vh.HoursLogged) ?? 0;
+
+            var recentUsers = await _userManager.Users
+                .OrderByDescending(u => u.CreatedAt)
+                .Take(10)
+                .ToListAsync();
+
+            var recentNGOs = await _context.NGOs
+                .OrderByDescending(n => n.CreatedAt)
+                .Take(10)
+                .ToListAsync();
+
+            var pdfBytes = _pdfService.GenerateAdminSystemReport(
+                totalUsers,
+                totalNGOs,
+                totalOpportunities,
+                totalApplications,
+                totalVolunteerHours,
+                recentUsers,
+                recentNGOs
+            );
+
+            return File(pdfBytes, "application/pdf", $"System_Report_{DateTime.Now:yyyyMMdd}.pdf");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportUsersToPDF()
+        {
+            var users = await _userManager.Users
+                .OrderByDescending(u => u.CreatedAt)
+                .ToListAsync();
+
+            using (var memoryStream = new MemoryStream())
             {
-                return Json(new { success = false, message = $"Failed to clear cache: {ex.Message}" });
+                var writer = new PdfWriter(memoryStream);
+                var pdf = new PdfDocument(writer);
+                var document = new Document(pdf);
+
+                // Create bold font
+                var boldFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD);
+                var normalFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA);
+
+                // Title
+                document.Add(new Paragraph("Users Report")
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetFont(boldFont)
+                    .SetFontSize(20)
+                    .SetMarginBottom(20));
+
+                document.Add(new Paragraph($"Generated: {DateTime.Now:MMMM dd, yyyy}")
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetFont(normalFont)
+                    .SetFontSize(12)
+                    .SetMarginBottom(30));
+
+                // Create table
+                var table = new Table(6);
+                table.SetWidth(UnitValue.CreatePercentValue(100));
+
+                // Headers
+                table.AddHeaderCell(new Cell().Add(new Paragraph("First Name").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                table.AddHeaderCell(new Cell().Add(new Paragraph("Last Name").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                table.AddHeaderCell(new Cell().Add(new Paragraph("Email").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                table.AddHeaderCell(new Cell().Add(new Paragraph("Phone").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                table.AddHeaderCell(new Cell().Add(new Paragraph("Created").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                table.AddHeaderCell(new Cell().Add(new Paragraph("Status").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+
+                // Data
+                foreach (var user in users)
+                {
+                    table.AddCell(user.FirstName ?? "N/A");
+                    table.AddCell(user.LastName ?? "N/A");
+                    table.AddCell(user.Email ?? "N/A");
+                    table.AddCell(user.PhoneNumber ?? "N/A");
+                    table.AddCell(user.CreatedAt.ToString("MMM dd, yyyy"));
+                    table.AddCell(user.IsActive ? "Active" : "Inactive");
+                }
+
+                document.Add(table);
+                document.Close();
+
+                return File(memoryStream.ToArray(), "application/pdf", $"Users_Report_{DateTime.Now:yyyyMMdd}.pdf");
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportNGOsToPDF()
+        {
+            var ngos = await _context.NGOs
+                .Include(n => n.User)
+                .OrderByDescending(n => n.CreatedAt)
+                .ToListAsync();
+
+            using (var memoryStream = new MemoryStream())
+            {
+                var writer = new PdfWriter(memoryStream);
+                var pdf = new PdfDocument(writer);
+                var document = new Document(pdf);
+
+                // Create bold font
+                var boldFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD);
+                var normalFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA);
+
+                // Title
+                document.Add(new Paragraph("NGOs Report")
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetFont(boldFont)
+                    .SetFontSize(20)
+                    .SetMarginBottom(20));
+
+                document.Add(new Paragraph($"Generated: {DateTime.Now:MMMM dd, yyyy}")
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetFont(normalFont)
+                    .SetFontSize(12)
+                    .SetMarginBottom(30));
+
+                // Create table
+                var table = new Table(5);
+                table.SetWidth(UnitValue.CreatePercentValue(100));
+
+                // Headers
+                table.AddHeaderCell(new Cell().Add(new Paragraph("Organization").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                table.AddHeaderCell(new Cell().Add(new Paragraph("Contact").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                table.AddHeaderCell(new Cell().Add(new Paragraph("City").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                table.AddHeaderCell(new Cell().Add(new Paragraph("Status").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                table.AddHeaderCell(new Cell().Add(new Paragraph("Created").SetFont(boldFont)).SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+
+                // Data
+                foreach (var ngo in ngos)
+                {
+                    table.AddCell(ngo.OrganizationName ?? "N/A");
+                    table.AddCell($"{ngo.User.FirstName} {ngo.User.LastName}");
+                    table.AddCell(ngo.City ?? "N/A");
+                    table.AddCell(ngo.IsApproved ? "Approved" : "Pending");
+                    table.AddCell(ngo.CreatedAt.ToString("MMM dd, yyyy"));
+                }
+
+                document.Add(table);
+                document.Close();
+
+                return File(memoryStream.ToArray(), "application/pdf", $"NGOs_Report_{DateTime.Now:yyyyMMdd}.pdf");
             }
         }
 
         // ===== SETTINGS =====
-
+        public IActionResult Settings()
+        {
+            return View();
+        }
     }
 }
