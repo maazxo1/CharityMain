@@ -4,470 +4,1526 @@
     Layout = "_Layout";
 }
 
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h1><i class="fas fa-users text-primary"></i> User Management</h1>
-                    <p class="text-muted">Manage all system users and their roles</p>
-                </div>
-                <div>
-                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
-                        <i class="fas fa-arrow-left"></i> Back to Dashboard
-                    </a>
-                </div>
+<!-- Professional User Management Dashboard -->
+<div class="users-wrapper">
+    <!-- Top Navigation Bar -->
+    <nav class="users-navbar">
+        <div class="nav-container">
+            <button class="hamburger-menu" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-title">
+                <i class="fas fa-users-cog"></i>
+                <h1>User Management Center</h1>
+            </div>
+            <div class="nav-actions">
+                <button class="btn-icon" onclick="location.reload()" title="Refresh">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <a href="@Url.Action("Index")" class="btn-primary-outline">
+                    <i class="fas fa-arrow-left"></i> <span>Dashboard</span>
+                </a>
             </div>
         </div>
-    </div>
+    </nav>
 
-    <!-- Success/Error Messages -->
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
+    <div class="users-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Quick Filters</h3>
+            </div>
 
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
+            <nav class="sidebar-nav">
+                <a href="#all-users" class="nav-item active" data-filter="all">
+                    <i class="fas fa-users"></i>
+                    <span>All Users</span>
+                    <span class="nav-badge">@Model.Count</span>
+                </a>
+                <a href="#admin-users" class="nav-item" data-filter="Admin">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Administrators</span>
+                    <span class="nav-badge">@Model.Count(u => u.RoleName == "Admin")</span>
+                </a>
+                <a href="#ngo-users" class="nav-item" data-filter="NGO">
+                    <i class="fas fa-building"></i>
+                    <span>NGO Users</span>
+                    <span class="nav-badge">@Model.Count(u => u.RoleName == "NGO")</span>
+                </a>
+                <a href="#volunteer-users" class="nav-item" data-filter="Volunteer">
+                    <i class="fas fa-hands-helping"></i>
+                    <span>Volunteers</span>
+                    <span class="nav-badge">@Model.Count(u => u.RoleName == "Volunteer")</span>
+                </a>
+                <a href="#donor-users" class="nav-item" data-filter="Donor">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <span>Donors</span>
+                    <span class="nav-badge">@Model.Count(u => u.RoleName == "Donor")</span>
+                </a>
+            </nav>
 
-    <!-- User Stats -->
-    <div class="row mb-4">
-        <div class="col-md-3 mb-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body text-center">
-                    <h4>@Model.Count</h4>
-                    <p>Total Users</p>
+            <div class="sidebar-footer">
+                <div class="quick-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-user-check"></i>
+                        <div>
+                            <strong>@Model.Count</strong>
+                            <span>Active Users</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-user-plus"></i>
+                        <div>
+                            <strong>@Model.Count(u => u.CreatedAt > DateTime.Now.AddDays(-7))</strong>
+                            <span>New This Week</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-3 mb-3">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <h4>@Model.Count(u => u.RoleName == "NGO")</h4>
-                    <p>NGO Users</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3">
-            <div class="card bg-info text-white">
-                <div class="card-body text-center">
-                    <h4>@Model.Count(u => u.RoleName == "Volunteer")</h4>
-                    <p>Volunteers</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <h4>@Model.Count(u => u.RoleName == "Donor")</h4>
-                    <p>Donors</p>
-                </div>
-            </div>
-        </div>
-    </div>
+        </aside>
 
-    <!-- Users Table -->
-    <div class="card">
-        <div class="card-header">
-            <h5><i class="fas fa-table"></i> All Users</h5>
-        </div>
-        <div class="card-body">
-            @if (Model.Any())
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Success/Error Messages -->
+            @if (TempData["SuccessMessage"] != null)
             {
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Registered</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var user in Model.OrderByDescending(u => u.CreatedAt))
-                            {
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <span>@TempData["SuccessMessage"]</span>
+                    <button class="alert-close" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>@TempData["ErrorMessage"]</span>
+                    <button class="alert-close" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            }
+
+            <!-- Statistics Cards -->
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card stat-card-blue">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">@Model.Count</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card-green">
+                        <div class="stat-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">@Model.Count(u => u.RoleName == "NGO")</div>
+                            <div class="stat-label">NGO Users</div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card-purple">
+                        <div class="stat-icon">
+                            <i class="fas fa-hands-helping"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">@Model.Count(u => u.RoleName == "Volunteer")</div>
+                            <div class="stat-label">Volunteers</div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card-orange">
+                        <div class="stat-icon">
+                            <i class="fas fa-hand-holding-heart"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">@Model.Count(u => u.RoleName == "Donor")</div>
+                            <div class="stat-label">Donors</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Users Table Section -->
+            <section class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>User Directory</h2>
+                        <p>Manage and monitor all system users</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchInput" placeholder="Search users...">
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Any())
+                {
+                    <div class="table-container">
+                        <table class="users-table" id="usersTable">
+                            <thead>
                                 <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="user-avatar me-3">
-                                                <i class="fas fa-user"></i>
-                                            </div>
-                                            <div>
-                                                <strong>@user.UserName</strong>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>@user.UserEmail</td>
-                                    <td>
-                                        <span class="badge bg-@(user.RoleName == "Admin" ? "danger" :
-                                                                                                            user.RoleName == "NGO" ? "success" :
-                                                                                                            user.RoleName == "Volunteer" ? "info" : "warning")">
-                                    @user.RoleName
-                                </span>
-                            </td>
-                            <td>@user.CreatedAt.ToString("MMM dd, yyyy")</td>
-                            <td>
-                                <span class="badge bg-success">Active</span>
-                            </td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    @if (user.RoleName != "Admin")
-                                            {
-                                                <button class="btn btn-sm btn-outline-warning btn-deactivate"
-                                                        data-user-id="@user.UserId"
-                                                        data-user-name="@user.UserName">
-                                                    <i class="fas fa-ban"></i> Deactivate
-                                                </button>
-                                            }
-                                            <button class="btn btn-sm btn-outline-info btn-details"
-                                                    data-user-id="@user.UserId">
-                                                <i class="fas fa-eye"></i> Details
-                                            </button>
-                                        </div>
-                                    </td>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Registered</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            }
-            else
-            {
-                <div class="text-center py-5">
-                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
-                    <h5>No users found</h5>
-                    <p class="text-muted">Users will appear here when they register.</p>
-                </div>
-            }
-        </div>
+                            </thead>
+                            <tbody>
+                                @foreach (var user in Model.OrderByDescending(u => u.CreatedAt))
+                                {
+                                    <tr data-role="@user.RoleName">
+                                        <td>
+                                            <div class="user-info">
+                                                <div class="user-avatar user-avatar-@(user.RoleName.ToLower())">
+                                                    <i class="fas fa-user"></i>
+                                                </div>
+                                                <div class="user-details">
+                                                    <div class="user-name">@user.UserName</div>
+                                                    <div class="user-id">ID: @user.UserId.Substring(0, 8)...</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="user-email">@user.UserEmail</span>
+                                        </td>
+                                        <td>
+                                            <span class="role-badge role-@(user.RoleName.ToLower())">
+                                                <i class="fas fa-@(user.RoleName == "Admin" ? "user-shield" :
+                                                                                                                     user.RoleName == "NGO" ? "building" :
+                                                                                                                     user.RoleName == "Volunteer" ? "hands-helping" : "hand-holding-heart")"></i>
+                                        @user.RoleName
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="date-text">@user.CreatedAt.ToString("MMM dd, yyyy")</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-active">
+                                        <i class="fas fa-circle"></i> Active
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-action btn-action-info btn-details"
+                                                data-user-id="@user.UserId"
+                                                title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        @if (user.RoleName != "Admin")
+                                                {
+                                                    <button class="btn-action btn-action-warning btn-deactivate"
+                                                            data-user-id="@user.UserId"
+                                                            data-user-name="@user.UserName"
+                                                            title="Deactivate User">
+                                                        <i class="fas fa-ban"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-users fa-3x"></i>
+                        <h3>No Users Found</h3>
+                        <p>Users will appear here when they register on the platform.</p>
+                    </div>
+                }
+            </section>
+        </main>
     </div>
 </div>
 
 <!-- User Details Modal -->
-<div class="modal fade" id="userDetailsModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-info text-white">
-                <h5 class="modal-title">User Details</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div id="userDetailsContent">
-                    <div class="text-center">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                        <p class="mt-2">Loading user details...</p>
-                    </div>
+<div class="modal" id="userDetailsModal">
+    <div class="modal-overlay" onclick="closeModal('userDetailsModal')"></div>
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-circle"></i> User Details</h3>
+            <button class="modal-close" onclick="closeModal('userDetailsModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="userDetailsContent">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p>Loading user details...</p>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal('userDetailsModal')">Close</button>
         </div>
     </div>
 </div>
 
 <!-- Deactivate User Modal -->
-<div class="modal fade" id="deactivateModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-warning text-dark">
-                <h5 class="modal-title">Deactivate User</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="deactivateForm" method="post">
-                <div class="modal-body">
-                    <p>Are you sure you want to deactivate <strong id="userNameToDeactivate"></strong>?</p>
-                    <p class="text-muted">Deactivated users will not be able to log in to the system.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-warning">
-                        <i class="fas fa-ban"></i> Deactivate User
-                    </button>
-                </div>
-            </form>
+<div class="modal" id="deactivateModal">
+    <div class="modal-overlay" onclick="closeModal('deactivateModal')"></div>
+    <div class="modal-container modal-sm">
+        <div class="modal-header modal-header-warning">
+            <h3><i class="fas fa-exclamation-triangle"></i> Deactivate User</h3>
+            <button class="modal-close" onclick="closeModal('deactivateModal')">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
+        <form id="deactivateForm" method="post">
+            <div class="modal-body">
+                <p>Are you sure you want to deactivate <strong id="userNameToDeactivate"></strong>?</p>
+                <div class="warning-box">
+                    <i class="fas fa-info-circle"></i>
+                    Deactivated users will not be able to log in to the system.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('deactivateModal')">Cancel</button>
+                <button type="submit" class="btn-warning">
+                    <i class="fas fa-ban"></i> Deactivate User
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
+@section Scripts {
+    <script>
+        // Hamburger Menu Toggle
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Sidebar Navigation & Filtering
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                // Update active state
+                document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+
+                // Filter table
+                const filter = this.dataset.filter;
+                filterTable(filter);
+            });
+        });
+
+        function filterTable(role) {
+            const rows = document.querySelectorAll('#usersTable tbody tr');
+            rows.forEach(row => {
+                if (role === 'all' || row.dataset.role === role) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Search Functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#usersTable tbody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        // Modal Functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        // Handle Details button clicks
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.btn-details')) {
+                const button = e.target.closest('.btn-details');
+                const userId = button.dataset.userId;
+                viewUserDetails(userId);
+            }
+
+            if (e.target.closest('.btn-deactivate')) {
+                const button = e.target.closest('.btn-deactivate');
+                const userId = button.dataset.userId;
+                const userName = button.dataset.userName;
+                deactivateUser(userId, userName);
+            }
+        });
+
+        function viewUserDetails(userId) {
+            if (!userId) return;
+
+            showModal('userDetailsModal');
+
+            document.getElementById('userDetailsContent').innerHTML = `
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p>Loading user details...</p>
+                </div>
+            `;
+
+            const url = `/Admin/GetUserDetails?userId=${encodeURIComponent(userId)}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayUserDetails(data.user);
+                    } else {
+                        document.getElementById('userDetailsContent').innerHTML = `
+                            <div class="error-state">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>${data.message}</p>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('userDetailsContent').innerHTML = `
+                        <div class="error-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Error loading user details</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function displayUserDetails(user) {
+            const roles = user.role || 'N/A';
+            const roleClass = roles.toLowerCase();
+
+            let additionalInfoHtml = '';
+            if (user.additionalInfo) {
+                const info = user.additionalInfo;
+                additionalInfoHtml = `
+                    <div class="detail-section">
+                        <h4><i class="fas fa-building"></i> NGO Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Organization</span>
+                                <span class="detail-value">${info.organizationName || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Location</span>
+                                <span class="detail-value">${info.city || 'N/A'}, ${info.country || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Website</span>
+                                <span class="detail-value">${info.website || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Status</span>
+                                <span class="detail-value">
+                                    <span class="status-badge status-${info.isApproved ? 'active' : 'pending'}">
+                                        ${info.isApproved ? 'Approved' : 'Pending'}
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('userDetailsContent').innerHTML = `
+                <div class="user-details-content">
+                    <div class="user-header">
+                        <div class="user-avatar-large user-avatar-${roleClass}">
+                            <i class="fas fa-user fa-2x"></i>
+                        </div>
+                        <div class="user-header-info">
+                            <h3>${user.firstName || ''} ${user.lastName || ''}</h3>
+                            <p>${user.email || 'N/A'}</p>
+                            <span class="role-badge role-${roleClass}">
+                                <i class="fas fa-${roleClass === 'admin' ? 'user-shield' : roleClass === 'ngo' ? 'building' : roleClass === 'volunteer' ? 'hands-helping' : 'hand-holding-heart'}"></i>
+                                ${roles}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4><i class="fas fa-info-circle"></i> Basic Information</h4>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">User ID</span>
+                                <span class="detail-value">${user.id?.substring(0, 16) || 'N/A'}...</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Phone</span>
+                                <span class="detail-value">${user.phoneNumber || 'Not provided'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Registered</span>
+                                <span class="detail-value">${user.createdAt || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Account Status</span>
+                                <span class="detail-value">
+                                    <span class="status-badge status-${user.isActive ? 'active' : 'inactive'}">
+                                        <i class="fas fa-circle"></i> ${user.isActive ? 'Active' : 'Inactive'}
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${additionalInfoHtml}
+                </div>
+            `;
+        }
+
+        function deactivateUser(userId, userName) {
+            document.getElementById('userNameToDeactivate').textContent = userName;
+            document.getElementById('deactivateForm').action = `/Admin/ToggleUserStatus?userId=${userId}`;
+            showModal('deactivateModal');
+        }
+
+        // Auto-hide alerts
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+    </script>
+}
+
 <style>
-    .user-avatar {
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --primary-color: #2563eb;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --warning-color: #f59e0b;
+        --info-color: #06b6d4;
+        --purple-color: #8b5cf6;
+        --dark-color: #1e293b;
+        --light-bg: #f8fafc;
+        --border-color: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+        --sidebar-width: 280px;
+    }
+
+    .users-wrapper {
+        min-height: 100vh;
+        background: var(--light-bg);
+    }
+
+    /* Top Navbar */
+    .users-navbar {
+        background: white;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .nav-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+    }
+
+    .hamburger-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 8px;
+        margin-right: 1rem;
+    }
+
+        .hamburger-menu span {
+            width: 24px;
+            height: 3px;
+            background: var(--dark-color);
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+    .nav-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 1;
+    }
+
+        .nav-title i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .nav-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+    .nav-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .btn-icon {
         width: 40px;
         height: 40px;
-        border-radius: 50%;
-        background: #007bff;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .btn-icon:hover {
+            background: var(--light-bg);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+    .btn-primary-outline {
+        padding: 0.5rem 1.25rem;
+        border-radius: 8px;
+        border: 1px solid var(--primary-color);
+        background: white;
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-primary-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+    /* Container */
+    .users-container {
+        display: flex;
+        min-height: calc(100vh - 73px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: var(--sidebar-width);
+        background: white;
+        border-right: 1px solid var(--border-color);
+        position: fixed;
+        height: calc(100vh - 73px);
+        overflow-y: auto;
+        transition: transform 0.3s ease;
+        z-index: 999;
+    }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+    .sidebar-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+        .sidebar-header h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+    .sidebar-nav {
+        padding: 1rem 0;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1.5rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: all 0.3s;
+        border-left: 3px solid transparent;
+        cursor: pointer;
+    }
+
+        .nav-item:hover {
+            background: var(--light-bg);
+            color: var(--primary-color);
+        }
+
+        .nav-item.active {
+            background: #eff6ff;
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            font-size: 1.125rem;
+            width: 20px;
+        }
+
+    .nav-badge {
+        margin-left: auto;
+        background: var(--primary-color);
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .nav-item.active .nav-badge {
+        background: var(--primary-color);
+    }
+
+    .sidebar-footer {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        padding: 1.5rem;
+        border-top: 1px solid var(--border-color);
+        background: white;
+    }
+
+    .quick-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+        .stat-item i {
+            width: 40px;
+            height: 40px;
+            background: var(--light-bg);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+        }
+
+        .stat-item strong {
+            display: block;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+
+        .stat-item span {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+    /* Main Content */
+    .main-content {
+        flex: 1;
+        margin-left: var(--sidebar-width);
+        padding: 2rem;
+        transition: margin-left 0.3s ease;
+    }
+
+    /* Alerts */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s;
+    }
+
+    .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+
+    .alert-danger {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .alert i {
+        font-size: 1.25rem;
+    }
+
+    .alert span {
+        flex: 1;
+        font-weight: 500;
+    }
+
+    .alert-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.25rem;
+        opacity: 0.7;
+        transition: opacity 0.3s;
+    }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+    /* Stats Section */
+    .stats-section {
+        margin-bottom: 2rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+
+    .stat-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        color: white;
+    }
+
+    .stat-card-blue .stat-icon {
+        background: var(--primary-color);
+    }
+
+    .stat-card-green .stat-icon {
+        background: var(--success-color);
+    }
+
+    .stat-card-purple .stat-icon {
+        background: var(--purple-color);
+    }
+
+    .stat-card-orange .stat-icon {
+        background: var(--warning-color);
+    }
+
+    .stat-content {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Content Section */
+    .content-section {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+    }
+
+    .section-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .search-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .search-box input {
+            padding: 0.625rem 1rem 0.625rem 2.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            width: 280px;
+            transition: all 0.3s;
+        }
+
+            .search-box input:focus {
+                outline: none;
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            }
+
+    /* Table */
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .users-table thead {
+            background: var(--light-bg);
+        }
+
+        .users-table th {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        .users-table td {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .users-table tbody tr {
+            transition: all 0.3s;
+        }
+
+            .users-table tbody tr:hover {
+                background: var(--light-bg);
+            }
+
+    /* User Info */
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+    }
+
+    .user-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: white;
+        font-size: 1.125rem;
+        flex-shrink: 0;
+    }
+
+    .user-avatar-admin {
+        background: var(--danger-color);
+    }
+
+    .user-avatar-ngo {
+        background: var(--success-color);
+    }
+
+    .user-avatar-volunteer {
+        background: var(--info-color);
+    }
+
+    .user-avatar-donor {
+        background: var(--warning-color);
+    }
+
+    .user-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .user-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.9375rem;
+    }
+
+    .user-id {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-family: monospace;
+    }
+
+    .user-email {
+        color: var(--text-secondary);
+    }
+
+    /* Role Badges */
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.375rem 0.875rem;
+        border-radius: 8px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    .role-admin {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .role-ngo {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .role-volunteer {
+        background: #cffafe;
+        color: #0e7490;
+    }
+
+    .role-donor {
+        background: #fed7aa;
+        color: #92400e;
+    }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.375rem 0.875rem;
+        border-radius: 8px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-inactive {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-pending {
+        background: #fed7aa;
+        color: #92400e;
+    }
+
+    .status-badge i {
+        font-size: 0.5rem;
+    }
+
+    .date-text {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-action {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.875rem;
+    }
+
+    .btn-action-info {
+        background: #dbeafe;
+        color: var(--primary-color);
+    }
+
+        .btn-action-info:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+        }
+
+    .btn-action-warning {
+        background: #fed7aa;
+        color: var(--warning-color);
+    }
+
+        .btn-action-warning:hover {
+            background: var(--warning-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(245, 158, 11, 0.3);
+        }
+
+    /* Empty State */
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+    }
+
+        .empty-state i {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+        }
+
+    /* Modal Styles */
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+        .modal.active {
+            display: flex;
+        }
+
+    .modal-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-container {
+        position: relative;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    .modal-sm {
+        max-width: 450px;
+    }
+
+    @@keyframes modalSlideIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .modal-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .modal-header-warning {
+        background: #fef3c7;
+        border-bottom-color: #fde68a;
+    }
+
+    .modal-header h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .modal-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: none;
+        background: var(--light-bg);
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .modal-close:hover {
+            background: var(--border-color);
+        }
+
+    .modal-body {
+        padding: 2rem;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .modal-footer {
+        padding: 1.5rem 2rem;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+    }
+
+    .btn-secondary,
+    .btn-warning {
+        padding: 0.625rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-secondary {
+        background: var(--light-bg);
+        color: var(--text-primary);
+    }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+    .btn-warning {
+        background: var(--warning-color);
+        color: white;
+    }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+    /* Loading Spinner */
+    .loading-spinner {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+        .loading-spinner i {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .loading-spinner p {
+            color: var(--text-secondary);
+        }
+
+    /* Error State */
+    .error-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+        .error-state i {
+            color: var(--danger-color);
+            margin-bottom: 1rem;
+        }
+
+        .error-state p {
+            color: var(--text-secondary);
+        }
+
+    /* User Details Content */
+    .user-details-content {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .user-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border-color);
     }
 
     .user-avatar-large {
         width: 80px;
         height: 80px;
-        border-radius: 50%;
-        background: #007bff;
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: white;
+        flex-shrink: 0;
     }
 
-    .card {
-        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
-        border: 1px solid #e3e6f0;
+    .user-header-info h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
     }
 
-    .card-header {
-        background-color: #f8f9fc;
-        border-bottom: 1px solid #e3e6f0;
+    .user-header-info p {
+        color: var(--text-secondary);
+        margin-bottom: 0.75rem;
     }
 
-    .table th {
-        border-top: none;
-        font-weight: 600;
-    }
-
-    .btn-group .btn {
-        margin-right: 5px;
-    }
-
-        .btn-group .btn:last-child {
-            margin-right: 0;
-        }
-
-    .user-detail-row {
+    .detail-section {
         display: flex;
-        justify-content: space-between;
-        padding: 8px 0;
-        border-bottom: 1px solid #f1f1f1;
+        flex-direction: column;
+        gap: 1rem;
     }
 
-        .user-detail-row:last-child {
-            border-bottom: none;
+        .detail-section h4 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
         }
 
-    .user-detail-label {
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .detail-label {
+        font-size: 0.75rem;
         font-weight: 600;
-        color: #495057;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
     }
 
-    .user-detail-value {
-        color: #6c757d;
-        text-align: right;
+    .detail-value {
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+        font-weight: 500;
     }
 
-    .additional-info {
-        background: #f8f9fa;
-        padding: 15px;
-        border-radius: 5px;
-        margin-top: 15px;
+    .warning-box {
+        background: #fef3c7;
+        border: 1px solid #fde68a;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #92400e;
+    }
+
+        .warning-box i {
+            font-size: 1.25rem;
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 1024px) {
+        .sidebar
+
+    {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .nav-container
+
+    {
+        padding: 1rem;
+    }
+
+    .nav-title h1 {
+        font-size: 1.25rem;
+    }
+
+    .btn-primary-outline span {
+        display: none;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .search-box input {
+        width: 100%;
+    }
+
+    .users-table th,
+    .users-table td {
+        padding: 0.875rem;
+        font-size: 0.8125rem;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.875rem;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-container {
+        max-width: 100%;
+        margin: 1rem;
+    }
+
+    .user-header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    }
+
+    @@media (max-width: 480px) {
+        .stats-grid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
     }
 </style>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('DOM loaded, setting up event listeners...');
-
-        // Handle Details button clicks
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('.btn-details')) {
-                e.preventDefault();
-                const button = e.target.closest('.btn-details');
-                const userId = button.dataset.userId;
-                console.log('Details clicked for user:', userId);
-                viewUserDetails(userId);
-            }
-
-            // Handle Deactivate button clicks
-            if (e.target.closest('.btn-deactivate')) {
-                e.preventDefault();
-                const button = e.target.closest('.btn-deactivate');
-                const userId = button.dataset.userId;
-                const userName = button.dataset.userName;
-                console.log('Deactivate clicked for user:', userId, userName);
-                deactivateUser(userId, userName);
-            }
-        });
-
-        // Auto-hide alerts after 5 seconds
-        const alerts = document.querySelectorAll('.alert');
-        alerts.forEach(alert => {
-            setTimeout(() => {
-                if (alert.parentElement) {
-                    alert.style.opacity = '0';
-                    alert.style.transform = 'translateY(-20px)';
-                    setTimeout(() => alert.remove(), 300);
-                }
-            }, 5000);
-        });
-    });
-
-    function viewUserDetails(userId) {
-        console.log('viewUserDetails called with:', userId);
-
-        if (!userId) {
-            console.error('No user ID provided');
-            return;
-        }
-
-        // Show modal
-        const modal = new bootstrap.Modal(document.getElementById('userDetailsModal'));
-        modal.show();
-
-        // Reset content to loading state
-        document.getElementById('userDetailsContent').innerHTML = `
-            <div class="text-center">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                </div>
-                <p class="mt-2">Loading user details...</p>
-            </div>
-        `;
-
-        // Build URL
-        const url = `/Admin/GetUserDetails?userId=${encodeURIComponent(userId)}`;
-        console.log('Fetching from:', url);
-
-        // Fetch user details
-        fetch(url)
-            .then(response => {
-                console.log('Response status:', response.status);
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                return response.json();
-            })
-            .then(data => {
-                console.log('Response data:', data);
-                if (data.success) {
-                    displayUserDetails(data.user);
-                } else {
-                    document.getElementById('userDetailsContent').innerHTML = `
-                        <div class="text-center text-danger">
-                            <i class="fas fa-exclamation-triangle fa-2x"></i>
-                            <p class="mt-2">Error: ${data.message}</p>
-                        </div>
-                    `;
-                }
-            })
-            .catch(error => {
-                console.error('Fetch error:', error);
-                document.getElementById('userDetailsContent').innerHTML = `
-                    <div class="text-center text-danger">
-                        <i class="fas fa-exclamation-triangle fa-2x"></i>
-                        <p class="mt-2">Error: ${error.message}</p>
-                        <small>Check console for details</small>
-                    </div>
-                `;
-            });
-    }
-
-    function displayUserDetails(user) {
-        console.log('Displaying user details:', user);
-
-        // Handle roles safely
-        const roles = user.roles || [];
-        const rolesHtml = roles.map(role =>
-            `<span class="badge bg-${role === 'Admin' ? 'danger' : role === 'NGO' ? 'success' : role === 'Volunteer' ? 'info' : 'warning'}">${role}</span>`
-        ).join(' ');
-
-        // Handle additional info
-        let additionalInfoHtml = '';
-        if (user.additionalInfo) {
-            const info = user.additionalInfo;
-            additionalInfoHtml = `
-                <div class="additional-info">
-                    <h6><i class="fas fa-building"></i> NGO Information</h6>
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">Organization:</span>
-                        <span class="user-detail-value">${info.organizationName || 'N/A'}</span>
-                    </div>
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">Location:</span>
-                        <span class="user-detail-value">${info.city || 'N/A'}, ${info.country || 'N/A'}</span>
-                    </div>
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">Website:</span>
-                        <span class="user-detail-value">${info.website || 'N/A'}</span>
-                    </div>
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">Mission:</span>
-                        <span class="user-detail-value">${info.mission || 'N/A'}</span>
-                    </div>
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">NGO Created:</span>
-                        <span class="user-detail-value">${info.createdAt || 'N/A'}</span>
-                    </div>
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">Approval Status:</span>
-                        <span class="user-detail-value">
-                            <span class="badge bg-${info.isApproved ? 'success' : 'warning'}">
-                                ${info.isApproved ? 'Approved' : 'Pending'}
-                            </span>
-                        </span>
-                    </div>
-                </div>
-            `;
-        }
-
-        // Display the content
-        document.getElementById('userDetailsContent').innerHTML = `
-            <div class="user-details">
-                <div class="text-center mb-4">
-                    <div class="user-avatar-large mx-auto mb-3">
-                        <i class="fas fa-user fa-2x"></i>
-                    </div>
-                    <h4>${user.firstName || 'N/A'} ${user.lastName || 'N/A'}</h4>
-                    <p class="text-muted">${user.email || 'N/A'}</p>
-                    ${rolesHtml}
-                </div>
-
-                <div class="user-info">
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">User ID:</span>
-                        <span class="user-detail-value">${user.id || 'N/A'}</span>
-                    </div>
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">Phone:</span>
-                        <span class="user-detail-value">${user.phoneNumber || 'Not provided'}</span>
-                    </div>
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">Registered:</span>
-                        <span class="user-detail-value">${user.createdAt || 'N/A'}</span>
-                    </div>
-                    <div class="user-detail-row">
-                        <span class="user-detail-label">Status:</span>
-                        <span class="user-detail-value">
-                            <span class="badge bg-${user.isActive ? 'success' : 'danger'}">
-                                ${user.isActive ? 'Active' : 'Inactive'}
-                            </span>
-                        </span>
-                    </div>
-                </div>
-
-                ${additionalInfoHtml}
-            </div>
-        `;
-    }
-
-
-    function deactivateUser(userId, userName) {
-        document.getElementById('userNameToDeactivate').textContent = userName;
-        document.getElementById('deactivateForm').action = `/Admin/DeactivateUser?userId=${userId}`;
-        new bootstrap.Modal(document.getElementById('deactivateModal')).show();
-    }
-</script>

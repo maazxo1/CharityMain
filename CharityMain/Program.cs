@@ -72,8 +72,9 @@ app.MapControllerRoute(
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
 // Default route - Login page first
+// Change this line at the bottom of Program.cs:
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Account}/{action=Login}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");  // Changed from Account/Login
 
 app.Run();

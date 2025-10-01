@@ -1,8 +1,397 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
+    Layout = "_PublicLayout";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <span class="hero-badge">
+                        <i class="fas fa-star"></i> Connect. Volunteer. Impact.
+                    </span>
+                    <h1 class="hero-title">
+                        Empowering Communities Through
+                        <span class="gradient-text">Volunteerism</span>
+                    </h1>
+                    <p class="hero-description">
+                        Join thousands of volunteers making a real difference. Connect with verified NGOs,
+                        discover meaningful opportunities, and create lasting impact in your community.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="@Url.Action("Register", "Account")" class="btn btn-hero-primary">
+                            <i class="fas fa-rocket"></i> Get Started Free
+                        </a>
+                        <a href="@Url.Action("HowItWorks")" class="btn btn-hero-secondary">
+                            <i class="fas fa-info-circle"></i> Learn More
+                        </a>
+                    </div>
+
+                    <!-- Trust Indicators with Better Spacing -->
+                    <div class="trust-indicators">
+                        <div class="trust-item">
+                            <div class="trust-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <span>100% Free</span>
+                        </div>
+                        <div class="trust-item">
+                            <div class="trust-icon">
+                                <i class="fas fa-shield-check"></i>
+                            </div>
+                            <span>Verified NGOs</span>
+                        </div>
+                        <div class="trust-item">
+                            <div class="trust-icon">
+                                <i class="fas fa-award"></i>
+                            </div>
+                            <span>Get Certified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="visual-card card-1">
+                        <i class="fas fa-users"></i>
+                        <h4>@ViewBag.TotalVolunteers+</h4>
+                        <p>Active Volunteers</p>
+                    </div>
+                    <div class="visual-card card-2">
+                        <i class="fas fa-building"></i>
+                        <h4>@ViewBag.TotalNGOs+</h4>
+                        <p>Verified NGOs</p>
+                    </div>
+                    <div class="visual-card card-3">
+                        <i class="fas fa-clock"></i>
+                        <h4>@((int)ViewBag.TotalHours)+</h4>
+                        <p>Hours Served</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="stat-number">@ViewBag.TotalVolunteers+</h3>
+                    <p class="stat-label">Volunteers</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h3 class="stat-number">@ViewBag.TotalNGOs+</h3>
+                    <p class="stat-label">Partner NGOs</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h3 class="stat-number">@ViewBag.TotalOpportunities+</h3>
+                    <p class="stat-label">Active Opportunities</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="stat-number">@((int)ViewBag.TotalHours)+</h3>
+                    <p class="stat-label">Hours Volunteered</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">Features</span>
+            <h2 class="section-title">Why Choose Our Platform?</h2>
+            <p class="section-subtitle">
+                Everything you need to make a difference, all in one place
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Feature 1 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3 class="feature-title">Discover Opportunities</h3>
+                    <p class="feature-description">
+                        Browse hundreds of verified volunteer opportunities matching your interests,
+                        skills, and availability.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-check"></i>
+                    </div>
+                    <h3 class="feature-title">Verified Organizations</h3>
+                    <p class="feature-description">
+                        Connect with authentic, verified NGOs and make sure your time creates
+                        real impact.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="feature-title">Track Your Impact</h3>
+                    <p class="feature-description">
+                        Monitor your volunteer hours, achievements, and see the tangible difference
+                        you're making.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <h3 class="feature-title">Earn Certificates</h3>
+                    <p class="feature-description">
+                        Receive official certificates for your volunteer work to enhance your
+                        resume and showcase your commitment.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Easy Application</h3>
+                    <p class="feature-description">
+                        Apply for opportunities with just a few clicks. Track application status
+                        in real-time.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3 class="feature-title">Community Support</h3>
+                    <p class="feature-description">
+                        Join a community of like-minded individuals passionate about making
+                        positive change.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">Process</span>
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">
+                Get started in three simple steps
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Step 1 -->
+            <div class="col-lg-4">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h3 class="step-title">Create Your Profile</h3>
+                    <p class="step-description">
+                        Sign up for free and tell us about your interests, skills, and availability.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="col-lg-4">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">
+                        <i class="fas fa-search-location"></i>
+                    </div>
+                    <h3 class="step-title">Find Opportunities</h3>
+                    <p class="step-description">
+                        Browse and apply for volunteer opportunities that match your passion.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="col-lg-4">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <h3 class="step-title">Make an Impact</h3>
+                    <p class="step-description">
+                        Start volunteering, track your hours, and earn recognition for your contribution.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="@Url.Action("Register", "Account")" class="btn btn-primary btn-lg">
+                <i class="fas fa-rocket"></i> Start Your Journey Today
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">Testimonials</span>
+            <h2 class="section-title">What Our Community Says</h2>
+            <p class="section-subtitle">
+                Real stories from volunteers and organizations
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Testimonial 1 -->
+            <div class="col-lg-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">
+                        "This platform made it so easy to find volunteer opportunities that align
+                        with my passion for education. I've been able to make a real difference!"
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="author-info">
+                            <h4 class="author-name">Sarah Johnson</h4>
+                            <p class="author-role">Volunteer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 2 -->
+            <div class="col-lg-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">
+                        "As an NGO, this platform has streamlined our volunteer recruitment process.
+                        We've connected with amazing volunteers who truly care."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="author-info">
+                            <h4 class="author-name">Hope Foundation</h4>
+                            <p class="author-role">NGO Partner</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 3 -->
+            <div class="col-lg-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-text">
+                        "The certification feature is fantastic! I can now showcase my volunteer
+                        work on my resume. It's been a game-changer for my career."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="author-info">
+                            <h4 class="author-name">Michael Chen</h4>
+                            <p class="author-role">Student Volunteer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h2 class="cta-title">Ready to Make a Difference?</h2>
+                    <p class="cta-description">
+                        Join our community of volunteers and organizations creating positive change.
+                        Start your journey today – it's completely free!
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="@Url.Action("Register", "Account")" class="btn btn-cta-primary">
+                        <i class="fas fa-rocket"></i> Join Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

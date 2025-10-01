@@ -1,23 +1,54 @@
-using System.Diagnostics;
+using CharityMain.Data;
 using CharityMain.Models;
+using CharityMain.Models.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 
 namespace CharityMain.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly ApplicationDbContext _context;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, ApplicationDbContext context)
         {
             _logger = logger;
+            _context = context;
         }
 
-        public IActionResult Index()
+        // Landing Page
+        public async Task<IActionResult> Index()
+        {
+            // Get statistics for the landing page
+            ViewBag.TotalNGOs = await _context.NGOs.Where(n => n.IsApproved).CountAsync();
+            ViewBag.TotalVolunteers = await _context.Users.CountAsync(u => u.Applications.Any());
+            ViewBag.TotalOpportunities = await _context.Opportunities.CountAsync(o => o.Status == OpportunityStatus.Active);
+            ViewBag.TotalHours = await _context.VolunteerHours.Where(vh => vh.IsVerified).SumAsync(vh => (decimal?)vh.HoursLogged) ?? 0;
+
+            return View();
+        }
+
+        // About Page
+        public IActionResult About()
         {
             return View();
         }
 
+        // Contact Page
+        public IActionResult Contact()
+        {
+            return View();
+        }
+
+        // How It Works Page
+        public IActionResult HowItWorks()
+        {
+            return View();
+        }
+
+        // Privacy Page
         public IActionResult Privacy()
         {
             return View();

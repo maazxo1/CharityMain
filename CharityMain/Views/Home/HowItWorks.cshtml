@@ -1,0 +1,857 @@
+﻿@{
+    ViewData["Title"] = "How It Works";
+    Layout = "_PublicLayout";
+}
+
+<!-- Hero Section -->
+<section class="how-hero">
+    <div class="container">
+        <div class="text-center">
+            <span class="hero-badge">Simple & Effective</span>
+            <h1 class="page-title">How It Works</h1>
+            <p class="page-description">
+                Getting started is easy! Choose your path and start making a difference today.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- User Type Selection -->
+<section class="user-type-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="user-type-card active" id="volunteerCard">
+                    <div class="type-icon">
+                        <i class="fas fa-user-friends"></i>
+                    </div>
+                    <h3 class="type-title">I Want to Volunteer</h3>
+                    <p class="type-description">Find meaningful opportunities to give back</p>
+                    <button class="type-button" onclick="showVolunteerSteps()">
+                        Learn More →
+                    </button>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="user-type-card" id="ngoCard">
+                    <div class="type-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h3 class="type-title">I'm an NGO/Organization</h3>
+                    <p class="type-description">Connect with passionate volunteers</p>
+                    <button class="type-button" onclick="showNGOSteps()">
+                        Learn More →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Volunteer Journey -->
+<section class="journey-section" id="volunteerJourney">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">For Volunteers</span>
+            <h2 class="section-title">Your Volunteering Journey</h2>
+            <p class="section-subtitle">
+                From registration to making impact in 5 simple steps
+            </p>
+        </div>
+
+        <div class="timeline">
+            <!-- Step 1 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">1</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="step-info">
+                                <h3 class="step-title">Create Your Profile</h3>
+                                <p class="step-description">
+                                    Sign up in just 2 minutes. Tell us about your interests,
+                                    skills, and availability. The more details you provide,
+                                    the better we can match you with opportunities.
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Quick 2-minute registration</li>
+                                    <li><i class="fas fa-check"></i> Add your skills and interests</li>
+                                    <li><i class="fas fa-check"></i> Set your availability</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-user-plus"></i>
+                                    <span>Free Registration</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">2</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6 order-lg-2">
+                            <div class="step-info">
+                                <h3 class="step-title">Browse Opportunities</h3>
+                                <p class="step-description">
+                                    Explore hundreds of verified volunteer opportunities from
+                                    trusted NGOs. Filter by location, cause, time commitment,
+                                    and more to find the perfect match.
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Advanced search filters</li>
+                                    <li><i class="fas fa-check"></i> Verified organizations only</li>
+                                    <li><i class="fas fa-check"></i> Detailed opportunity descriptions</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 order-lg-1">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-search"></i>
+                                    <span>Find Opportunities</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">3</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="step-info">
+                                <h3 class="step-title">Apply with One Click</h3>
+                                <p class="step-description">
+                                    Found an opportunity you love? Apply instantly! NGOs review
+                                    applications quickly, and you'll be notified of your application
+                                    status in real-time.
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Simple application process</li>
+                                    <li><i class="fas fa-check"></i> Track application status</li>
+                                    <li><i class="fas fa-check"></i> Instant notifications</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-paper-plane"></i>
+                                    <span>Quick Apply</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">4</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6 order-lg-2">
+                            <div class="step-info">
+                                <h3 class="step-title">Start Volunteering</h3>
+                                <p class="step-description">
+                                    Once approved, connect with the NGO and begin your volunteer
+                                    work. Make a real difference in your community while building
+                                    valuable skills and connections.
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Direct NGO communication</li>
+                                    <li><i class="fas fa-check"></i> Flexible scheduling</li>
+                                    <li><i class="fas fa-check"></i> Meaningful impact</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 order-lg-1">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-hands-helping"></i>
+                                    <span>Make Impact</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">5</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="step-info">
+                                <h3 class="step-title">Track & Get Recognized</h3>
+                                <p class="step-description">
+                                    Log your volunteer hours, track your impact, and earn official
+                                    certificates. Showcase your commitment on your resume and
+                                    celebrate your achievements!
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Automatic hour tracking</li>
+                                    <li><i class="fas fa-check"></i> Official certificates</li>
+                                    <li><i class="fas fa-check"></i> Achievement badges</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-certificate"></i>
+                                    <span>Get Certified</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="@Url.Action("Register", "Account")" class="btn btn-primary btn-lg">
+                <i class="fas fa-rocket"></i> Start Volunteering Today
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- NGO Journey -->
+<section class="journey-section" id="ngoJourney" style="display: none;">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">For NGOs</span>
+            <h2 class="section-title">Your Organization's Journey</h2>
+            <p class="section-subtitle">
+                From registration to managing volunteers in 5 easy steps
+            </p>
+        </div>
+
+        <div class="timeline">
+            <!-- NGO Step 1 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">1</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="step-info">
+                                <h3 class="step-title">Register Your Organization</h3>
+                                <p class="step-description">
+                                    Create your NGO profile with organization details, mission,
+                                    and contact information. Our team will verify your organization
+                                    within 1-2 business days.
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Simple registration form</li>
+                                    <li><i class="fas fa-check"></i> Quick verification process</li>
+                                    <li><i class="fas fa-check"></i> Complete profile setup</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-building"></i>
+                                    <span>Register NGO</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NGO Step 2 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">2</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6 order-lg-2">
+                            <div class="step-info">
+                                <h3 class="step-title">Post Opportunities</h3>
+                                <p class="step-description">
+                                    Create detailed volunteer opportunity listings. Specify
+                                    requirements, time commitments, locations, and benefits.
+                                    Make your opportunities attractive to volunteers!
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Easy opportunity creation</li>
+                                    <li><i class="fas fa-check"></i> Rich descriptions</li>
+                                    <li><i class="fas fa-check"></i> Image uploads</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 order-lg-1">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <span>Create Opportunities</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NGO Step 3 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">3</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="step-info">
+                                <h3 class="step-title">Review Applications</h3>
+                                <p class="step-description">
+                                    Receive and review volunteer applications in your dashboard.
+                                    View applicant profiles, approve or decline applications,
+                                    and communicate directly with volunteers.
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Centralized application management</li>
+                                    <li><i class="fas fa-check"></i> Detailed applicant profiles</li>
+                                    <li><i class="fas fa-check"></i> Quick approve/reject actions</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-tasks"></i>
+                                    <span>Manage Applications</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NGO Step 4 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">4</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6 order-lg-2">
+                            <div class="step-info">
+                                <h3 class="step-title">Coordinate & Track</h3>
+                                <p class="step-description">
+                                    Manage your volunteers efficiently. Track attendance, verify
+                                    volunteer hours, and maintain communication throughout their
+                                    volunteer journey with your organization.
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Hour tracking system</li>
+                                    <li><i class="fas fa-check"></i> Volunteer management</li>
+                                    <li><i class="fas fa-check"></i> Performance monitoring</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 order-lg-1">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-clipboard-check"></i>
+                                    <span>Track Progress</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NGO Step 5 -->
+            <div class="timeline-item">
+                <div class="timeline-marker">
+                    <span class="marker-number">5</span>
+                </div>
+                <div class="timeline-content">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="step-info">
+                                <h3 class="step-title">Generate Reports & Insights</h3>
+                                <p class="step-description">
+                                    Access comprehensive analytics about your volunteer programs.
+                                    Generate reports, issue certificates, and measure your
+                                    organization's impact with data-driven insights.
+                                </p>
+                                <ul class="step-features">
+                                    <li><i class="fas fa-check"></i> Analytics dashboard</li>
+                                    <li><i class="fas fa-check"></i> Excel & PDF exports</li>
+                                    <li><i class="fas fa-check"></i> Certificate generation</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="step-visual">
+                                <div class="visual-box">
+                                    <i class="fas fa-chart-bar"></i>
+                                    <span>View Analytics</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="@Url.Action("Register", "Account")" class="btn btn-primary btn-lg">
+                <i class="fas fa-building"></i> Register Your NGO
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="benefits-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">Why Choose Us</span>
+            <h2 class="section-title">Platform Benefits</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h4 class="benefit-title">Secure & Private</h4>
+                    <p class="benefit-text">Your data is protected with industry-standard security</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h4 class="benefit-title">Mobile Friendly</h4>
+                    <p class="benefit-text">Access from anywhere on any device</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h4 class="benefit-title">24/7 Support</h4>
+                    <p class="benefit-text">Get help whenever you need it</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h4 class="benefit-title">100% Free</h4>
+                    <p class="benefit-text">No hidden fees, ever</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Final CTA -->
+<section class="final-cta-section">
+    <div class="container">
+        <div class="text-center">
+            <h2 class="cta-title">Ready to Get Started?</h2>
+            <p class="cta-description">
+                Join thousands of volunteers and organizations making a difference
+            </p>
+            <div class="cta-buttons">
+                <a href="@Url.Action("Register", "Account")" class="btn btn-light btn-lg">
+                    <i class="fas fa-rocket"></i> Join Now
+                </a>
+                <a href="@Url.Action("Contact")" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-envelope"></i> Contact Us
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .how-hero {
+        padding: 80px 0 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .user-type-section {
+        padding: 60px 0;
+        background: #f8f9fa;
+        margin-top: -40px;
+        position: relative;
+        z-index: 10;
+    }
+
+    .user-type-card {
+        background: white;
+        padding: 50px 40px;
+        border-radius: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 3px solid transparent;
+        height: 100%;
+    }
+
+        .user-type-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .user-type-card.active {
+            border-color: #667eea;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.2);
+        }
+
+    .type-icon {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 48px;
+        margin: 0 auto 24px;
+    }
+
+    .type-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: #1a202c;
+        margin-bottom: 12px;
+    }
+
+    .type-description {
+        font-size: 16px;
+        color: #718096;
+        margin-bottom: 24px;
+    }
+
+    .type-button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 32px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .type-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+    .journey-section {
+        padding: 100px 0;
+        background: white;
+    }
+
+    .timeline {
+        position: relative;
+        padding: 40px 0;
+    }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            transform: translateX(-50%);
+        }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 80px;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 80px;
+        background: white;
+        border: 4px solid #667eea;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+    }
+
+    .marker-number {
+        font-size: 32px;
+        font-weight: 800;
+        color: #667eea;
+    }
+
+    .timeline-content {
+        background: white;
+        padding: 60px 40px 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        border: 2px solid #e2e8f0;
+    }
+
+    .step-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1a202c;
+        margin-bottom: 16px;
+    }
+
+    .step-description {
+        font-size: 18px;
+        color: #4a5568;
+        line-height: 1.8;
+        margin-bottom: 24px;
+    }
+
+    .step-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .step-features li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            font-size: 16px;
+            color: #4a5568;
+        }
+
+        .step-features i {
+            color: #10b981;
+            font-size: 18px;
+        }
+
+    .step-visual {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 300px;
+    }
+
+    .visual-box {
+        width: 280px;
+        height: 280px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        animation: float 3s ease-in-out infinite;
+    }
+
+        .visual-box i {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .visual-box span {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+    .benefits-section {
+        padding: 80px 0;
+        background: #f8f9fa;
+    }
+
+    .benefit-card {
+        text-align: center;
+        padding: 32px;
+        background: white;
+        border-radius: 16px;
+        transition: all 0.3s ease;
+    }
+
+        .benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+    .benefit-icon {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 32px;
+        margin: 0 auto 20px;
+    }
+
+    .benefit-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 12px;
+    }
+
+    .benefit-text {
+        font-size: 15px;
+        color: #718096;
+        margin: 0;
+    }
+
+    .final-cta-section {
+        padding: 100px 0;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 32px;
+        flex-wrap: wrap;
+    }
+
+    @@media (max-width: 992px) {
+        .timeline::before
+
+    {
+        left: 30px;
+    }
+
+    .timeline-marker {
+        left: 30px;
+    }
+
+    .timeline-content {
+        margin-left: 100px;
+    }
+
+    .step-visual {
+        margin-top: 30px;
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .type-title
+
+    {
+        font-size: 22px;
+    }
+
+    .timeline-item {
+        margin-bottom: 60px;
+    }
+
+    .timeline-marker {
+        width: 60px;
+        height: 60px;
+    }
+
+    .marker-number {
+        font-size: 24px;
+    }
+
+    .timeline-content {
+        padding: 40px 24px 24px;
+        margin-left: 80px;
+    }
+
+    .step-title {
+        font-size: 22px;
+    }
+
+    .visual-box {
+        width: 200px;
+        height: 200px;
+    }
+
+        .visual-box i {
+            font-size: 60px;
+        }
+
+        .visual-box span {
+            font-size: 16px;
+        }
+
+    .cta-buttons {
+        flex-direction: column;
+    }
+
+        .cta-buttons .btn {
+            width: 100%;
+        }
+
+    }
+</style>
+
+<script>
+    function showVolunteerSteps() {
+        document.getElementById('volunteerCard').classList.add('active');
+        document.getElementById('ngoCard').classList.remove('active');
+        document.getElementById('volunteerJourney').style.display = 'block';
+        document.getElementById('ngoJourney').style.display = 'none';
+
+        // Smooth scroll
+        document.getElementById('volunteerJourney').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
+    function showNGOSteps() {
+        document.getElementById('ngoCard').classList.add('active');
+        document.getElementById('volunteerCard').classList.remove('active');
+        document.getElementById('ngoJourney').style.display = 'block';
+        document.getElementById('volunteerJourney').style.display = 'none';
+
+        // Smooth scroll
+        document.getElementById('ngoJourney').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+</script>

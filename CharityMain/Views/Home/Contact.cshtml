@@ -1,0 +1,508 @@
+﻿@{
+    ViewData["Title"] = "Contact Us";
+    Layout = "_PublicLayout";
+}
+
+<!-- Contact Hero -->
+<section class="contact-hero">
+    <div class="container">
+        <div class="text-center">
+            <span class="hero-badge">Get In Touch</span>
+            <h1 class="page-title">We'd Love to Hear From You</h1>
+            <p class="page-description">
+                Have questions? Need support? Want to partner with us? We're here to help!
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="contact-section">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Contact Info -->
+            <div class="col-lg-5">
+                <div class="contact-info-wrapper">
+                    <h2 class="info-title">Contact Information</h2>
+                    <p class="info-description">
+                        Reach out to us through any of these channels. We typically respond
+                        within 24 hours.
+                    </p>
+
+                    <div class="contact-items">
+                        <!-- Email -->
+                        <div class="contact-item">
+                            <div class="item-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="item-content">
+                                <h4 class="item-title">Email</h4>
+                                <p class="item-text">support@charitymain.com</p>
+                                <a href="mailto:support@charitymain.com" class="item-link">
+                                    Send us an email →
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="contact-item">
+                            <div class="item-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="item-content">
+                                <h4 class="item-title">Phone</h4>
+                                <p class="item-text">+92 (300) 123-4567</p>
+                                <a href="tel:+923001234567" class="item-link">
+                                    Give us a call →
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="contact-item">
+                            <div class="item-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="item-content">
+                                <h4 class="item-title">Office</h4>
+                                <p class="item-text">
+                                    123 Volunteer Street<br>
+                                    Islamabad, Pakistan
+                                </p>
+                                <a href="#" class="item-link">
+                                    Get directions →
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Social Media -->
+                        <div class="contact-item">
+                            <div class="item-icon">
+                                <i class="fas fa-share-alt"></i>
+                            </div>
+                            <div class="item-content">
+                                <h4 class="item-title">Social Media</h4>
+                                <p class="item-text">Follow us on social media</p>
+                                <div class="social-links">
+                                    <a href="#" class="social-link">
+                                        <i class="fab fa-facebook-f"></i>
+                                    </a>
+                                    <a href="#" class="social-link">
+                                        <i class="fab fa-twitter"></i>
+                                    </a>
+                                    <a href="#" class="social-link">
+                                        <i class="fab fa-instagram"></i>
+                                    </a>
+                                    <a href="#" class="social-link">
+                                        <i class="fab fa-linkedin-in"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="col-lg-7">
+                <div class="contact-form-wrapper">
+                    <h2 class="form-title">Send Us a Message</h2>
+                    <p class="form-description">
+                        Fill out the form below and we'll get back to you as soon as possible.
+                    </p>
+
+                    <form id="contactForm" class="contact-form">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">First Name *</label>
+                                    <input type="text" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Last Name *</label>
+                                    <input type="text" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Phone</label>
+                                    <input type="tel" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label class="form-label">Subject *</label>
+                                    <select class="form-select" required>
+                                        <option value="">Select a subject</option>
+                                        <option value="general">General Inquiry</option>
+                                        <option value="volunteer">Volunteer Question</option>
+                                        <option value="ngo">NGO Partnership</option>
+                                        <option value="technical">Technical Support</option>
+                                        <option value="feedback">Feedback</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label class="form-label">Message *</label>
+                                    <textarea class="form-control" rows="6" required></textarea>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-paper-plane"></i> Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="faq-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">FAQ</span>
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <p class="section-subtitle">
+                Quick answers to common questions
+            </p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="accordion" id="faqAccordion">
+                    <!-- FAQ 1 -->
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#faq1">
+                                How do I sign up as a volunteer?
+                            </button>
+                        </h3>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Simply click on the "Join Now" button, select "Volunteer" as your role,
+                                and fill out the registration form. Once registered, you can immediately
+                                start browsing and applying for volunteer opportunities.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 2 -->
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#faq2">
+                                How do I register my NGO?
+                            </button>
+                        </h3>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Click "Join Now", select "NGO" as your organization type, and complete
+                                the registration form with your organization details. Our team will review
+                                and verify your application within 1-2 business days.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 3 -->
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#faq3">
+                                Is the platform free to use?
+                            </button>
+                        </h3>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes! Our platform is completely free for both volunteers and NGOs.
+                                We believe in making volunteering accessible to everyone.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 4 -->
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#faq4">
+                                How are NGOs verified?
+                            </button>
+                        </h3>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Our team manually reviews each NGO application, verifying registration
+                                documents, contact information, and organizational legitimacy before
+                                approval. Only verified NGOs can post opportunities.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 5 -->
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#faq5">
+                                Can I get certificates for my volunteer work?
+                            </button>
+                        </h3>
+                        <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Absolutely! Once your volunteer hours are verified by the NGO, you can
+                                download official certificates that you can use for your resume,
+                                academic requirements, or professional development.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <p class="text-muted">Still have questions?</p>
+            <a href="@Url.Action("HowItWorks")" class="btn btn-outline-primary">
+                Learn How It Works
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .contact-hero {
+        padding: 80px 0 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .contact-section {
+        padding: 80px 0;
+        background: #f8f9fa;
+    }
+
+    .contact-info-wrapper {
+        background: white;
+        padding: 50px;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        height: 100%;
+    }
+
+    .info-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: #1a202c;
+        margin-bottom: 16px;
+    }
+
+    .info-description {
+        font-size: 16px;
+        color: #718096;
+        margin-bottom: 40px;
+    }
+
+    .contact-items {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+    }
+
+    .contact-item {
+        display: flex;
+        gap: 20px;
+    }
+
+    .item-icon {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .item-content {
+        flex: 1;
+    }
+
+    .item-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 8px;
+    }
+
+    .item-text {
+        font-size: 15px;
+        color: #4a5568;
+        margin-bottom: 8px;
+    }
+
+    .item-link {
+        font-size: 14px;
+        color: #667eea;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+        .item-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+    .social-links {
+        display: flex;
+        gap: 12px;
+        margin-top: 12px;
+    }
+
+    .social-link {
+        width: 40px;
+        height: 40px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #667eea;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+        .social-link:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+    .contact-form-wrapper {
+        background: white;
+        padding: 50px;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: #1a202c;
+        margin-bottom: 16px;
+    }
+
+    .form-description {
+        font-size: 16px;
+        color: #718096;
+        margin-bottom: 32px;
+    }
+
+    .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        padding: 14px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 15px;
+        transition: all 0.2s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+    .faq-section {
+        padding: 100px 0;
+        background: white;
+    }
+
+    .accordion-item {
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        margin-bottom: 16px;
+        overflow: hidden;
+    }
+
+    .accordion-button {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1a202c;
+        padding: 24px 28px;
+        background: white;
+    }
+
+        .accordion-button:not(.collapsed) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+            border-color: #667eea;
+        }
+
+    .accordion-body {
+        padding: 24px 28px;
+        font-size: 16px;
+        color: #4a5568;
+        line-height: 1.8;
+        background: #f8f9fa;
+    }
+
+    @@media (max-width: 768px) {
+        .contact-info-wrapper, .contact-form-wrapper
+
+    {
+        padding: 30px;
+    }
+
+    .info-title,
+    .form-title {
+        font-size: 24px;
+    }
+
+    .contact-item {
+        flex-direction: column;
+    }
+
+    }
+</style>
+
+<script>
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Show success message
+        Swal.fire({
+            icon: 'success',
+            title: 'Message Sent!',
+            text: 'Thank you for contacting us. We\'ll get back to you soon!',
+            confirmButtonColor: '#667eea'
+        });
+
+        // Reset form
+        this.reset();
+    });
+</script>
