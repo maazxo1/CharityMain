@@ -355,11 +355,13 @@ namespace CharityMain.Controllers
             }
         }
 
-        [AllowAnonymous]
         public async Task<IActionResult> PublicProfile(int id)
         {
             var ngo = await _context.NGOs
                 .Include(n => n.Opportunities.Where(o => o.Status == OpportunityStatus.Active))
+                    .ThenInclude(o => o.Applications)
+                .Include(n => n.Campaigns.Where(c => c.IsActive))
+                    .ThenInclude(c => c.Donations)
                 .FirstOrDefaultAsync(n => n.Id == id && n.IsApproved && n.IsActive);
 
             if (ngo == null)
@@ -1221,7 +1223,7 @@ namespace CharityMain.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateCampaign(Campaign model)
+        public async Task<IActionResult> CreateCampaign([FromBody] Campaign model)
         {
             try
             {
@@ -1232,9 +1234,16 @@ namespace CharityMain.Controllers
                 if (ngo == null || !ngo.IsApproved)
                     return Json(new { success = false, message = "NGO not approved" });
 
-                // Validation
+                // DEBUG: Log what we received
+                System.Diagnostics.Debug.WriteLine($"Title received: '{model.Title}'");
+                System.Diagnostics.Debug.WriteLine($"Description received: '{model.Description}'");
+
+                // Remove ModelState validation temporarily to see what's coming through
+                ModelState.Clear();
+
+                // Manual validation
                 if (string.IsNullOrWhiteSpace(model.Title))
-                    return Json(new { success = false, message = "Title is required" });
+                    return Json(new { success = false, message = "Title is required - value was: " + (model.Title ?? "NULL") });
 
                 if (string.IsNullOrWhiteSpace(model.Description))
                     return Json(new { success = false, message = "Description is required" });
@@ -1415,5 +1424,9 @@ namespace CharityMain.Controllers
 
             return View(campaign.Donations.OrderByDescending(d => d.DonatedAt).ToList());
         }
+
+
+      
+        
     }
 }

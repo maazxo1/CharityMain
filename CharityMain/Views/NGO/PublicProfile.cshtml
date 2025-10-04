@@ -6,7 +6,6 @@
     ViewData["Title"] = Model.OrganizationName;
     Layout = "_Layout";
 
-    // Check if current user is the owner
     var currentUser = await UserManager.GetUserAsync(User);
     bool isOwner = currentUser != null && currentUser.Id == Model.UserId;
 }
@@ -24,7 +23,6 @@
 
     <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 32px 24px; color: white;">
         <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: flex-end; gap: 24px;">
-            <!-- Logo -->
             @if (!string.IsNullOrEmpty(Model.LogoPath))
             {
                 <img src="@Model.LogoPath" alt="@Model.OrganizationName Logo"
@@ -49,7 +47,6 @@
                     }
                 </p>
 
-                <!-- Edit Profile Button - Only shows for owner -->
                 @if (isOwner)
                 {
                     <a href="@Url.Action("EditProfile", "NGO")" class="btn-edit-profile">
@@ -82,7 +79,94 @@
                 }
             </div>
 
-            <!-- Active Opportunities -->
+            <!-- Fundraising Campaigns Section -->
+            <div style="background: white; border-radius: 16px; padding: 32px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <h2 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 24px;">
+                    <i class="fas fa-donate" style="color: #ec4899; margin-right: 10px;"></i>Fundraising Campaigns
+                </h2>
+
+                @if (Model.Campaigns != null && Model.Campaigns.Any(c => c.IsActive && c.EndDate > DateTime.Now))
+                {
+                    <div style="display: grid; gap: 20px;">
+                        @foreach (var campaign in Model.Campaigns.Where(c => c.IsActive && c.EndDate > DateTime.Now))
+                        {
+                            var progress = campaign.GoalAmount > 0 ? (int)((campaign.CurrentAmount / campaign.GoalAmount) * 100) : 0;
+                            var daysLeft = (campaign.EndDate - DateTime.Now).Days;
+
+                            <div style="border: 2px solid #fce7f3; border-radius: 12px; overflow: hidden; transition: all 0.3s ease; cursor: pointer;"
+                                 onmouseover="this.style.borderColor='#ec4899'; this.style.boxShadow='0 4px 12px rgba(236,72,153,0.2)';"
+                                 onmouseout="this.style.borderColor='#fce7f3'; this.style.boxShadow='none';"
+                                 onclick="window.location.href='@Url.Action("CampaignDetails", "Donor", new { id = campaign.Id })'">
+
+                                @if (!string.IsNullOrEmpty(campaign.ImageUrl))
+                                {
+                                    <img src="@campaign.ImageUrl" alt="@campaign.Title"
+                                         style="width: 100%; height: 200px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div style="width: 100%; height: 200px; background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%); display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-hand-holding-usd" style="font-size: 64px; color: white; opacity: 0.8;"></i>
+                                    </div>
+                                }
+
+                                <div style="padding: 20px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                        <span style="background: #fce7f3; color: #be185d; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                                            @campaign.Category
+                                        </span>
+                                        @if (daysLeft <= 7 && daysLeft > 0)
+                                        {
+                                            <span style="background: #fee2e2; color: #991b1b; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                                                <i class="fas fa-clock me-1"></i>@daysLeft days left
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <h3 style="font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px;">@campaign.Title</h3>
+                                    <p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
+                                        @(campaign.Description.Length > 150 ? campaign.Description.Substring(0, 150) + "..." : campaign.Description)
+                                    </p>
+
+                                    <div style="margin-bottom: 12px;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                            <span style="font-weight: 600; color: #1a1a1a;">$@campaign.CurrentAmount.ToString("N0")</span>
+                                            <span style="color: #6b7280; font-size: 14px;">of $@campaign.GoalAmount.ToString("N0") goal</span>
+                                        </div>
+                                        <div style="background: #f3f4f6; height: 8px; border-radius: 999px; overflow: hidden;">
+                                            <div style="background: linear-gradient(90deg, #ec4899 0%, #f472b6 100%); height: 100%; width: @(progress > 100 ? 100 : progress)%; transition: width 0.5s ease;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: flex; gap: 20px; color: #6b7280; font-size: 14px;">
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <i class="fas fa-percentage" style="color: #ec4899;"></i>
+                                            @progress% funded
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <i class="fas fa-users" style="color: #ec4899;"></i>
+                                            @campaign.Donations.Count donors
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 6px;">
+                                            <i class="fas fa-calendar" style="color: #ec4899;"></i>
+                                            @Math.Max(0, daysLeft) days left
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div style="text-align: center; padding: 40px; color: #9ca3af;">
+                        <i class="fas fa-bullseye" style="font-size: 48px; margin-bottom: 16px;"></i>
+                        <p style="font-size: 16px; margin: 0;">No active fundraising campaigns at the moment</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Volunteer Opportunities Section -->
             <div style="background: white; border-radius: 16px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                 <h2 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 24px;">
                     <i class="fas fa-hands-helping" style="color: #6366f1; margin-right: 10px;"></i>Volunteer Opportunities
@@ -98,7 +182,6 @@
                                  onmouseout="this.style.borderColor='#e5e7eb'; this.style.boxShadow='none';"
                                  onclick="window.location.href='@Url.Action("OpportunityDetails", "NGO", new { id = opportunity.Id })'">
 
-                                <!-- Cover Image -->
                                 @if (!string.IsNullOrEmpty(opportunity.CoverImagePath))
                                 {
                                     <img src="@opportunity.CoverImagePath" alt="@opportunity.Title"
@@ -111,7 +194,6 @@
                                     </div>
                                 }
 
-                                <!-- Content -->
                                 <div style="padding: 20px;">
                                     <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
                                         <div>
@@ -218,13 +300,21 @@
                     <h4 style="font-size: 16px; font-weight: 600; color: #1a1a1a; margin-bottom: 16px;">Impact Statistics</h4>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                        <div style="text-align: center; padding: 12px; background: #f9fafb; border-radius: 8px;">
-                            <div style="font-size: 24px; font-weight: 700; color: #6366f1;">@Model.Opportunities.Count(o => o.Status == OpportunityStatus.Active)</div>
-                            <div style="font-size: 12px; color: #6b7280;">Active</div>
+                        <div style="text-align: center; padding: 12px; background: #fef3c7; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #f59e0b;">@(Model.Campaigns?.Count(c => c.IsActive) ?? 0)</div>
+                            <div style="font-size: 12px; color: #92400e;">Active Campaigns</div>
                         </div>
-                        <div style="text-align: center; padding: 12px; background: #f9fafb; border-radius: 8px;">
+                        <div style="text-align: center; padding: 12px; background: #f0f9ff; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #6366f1;">@Model.Opportunities.Count(o => o.Status == OpportunityStatus.Active)</div>
+                            <div style="font-size: 12px; color: #1e3a8a;">Active Opportunities</div>
+                        </div>
+                        <div style="text-align: center; padding: 12px; background: #dcfce7; border-radius: 8px;">
                             <div style="font-size: 24px; font-weight: 700; color: #10b981;">@Model.Opportunities.Count(o => o.Status == OpportunityStatus.Completed)</div>
-                            <div style="font-size: 12px; color: #6b7280;">Completed</div>
+                            <div style="font-size: 12px; color: #065f46;">Completed</div>
+                        </div>
+                        <div style="text-align: center; padding: 12px; background: #fce7f3; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: #ec4899;">$@(Model.Campaigns?.Sum(c => c.CurrentAmount).ToString("N0") ?? "0")</div>
+                            <div style="font-size: 12px; color: #831843;">Total Raised</div>
                         </div>
                     </div>
                 </div>
@@ -232,3 +322,28 @@
         </div>
     </div>
 </div>
+
+<style>
+    .btn-edit-profile {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        color: #3b82f6;
+        padding: 10px 20px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+        .btn-edit-profile:hover {
+            background: #f3f4f6;
+            color: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+</style>

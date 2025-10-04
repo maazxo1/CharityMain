@@ -36,7 +36,6 @@ namespace CharityMain.Models.Entities
         [StringLength(20)]
         public string? PostalCode { get; set; }
 
-        // FIXED: Added missing properties
         [StringLength(100)]
         [EmailAddress]
         public string? ContactEmail { get; set; }
@@ -85,5 +84,9 @@ namespace CharityMain.Models.Entities
         public virtual ApplicationUser User { get; set; } = null!;
 
         public virtual ICollection<Opportunity> Opportunities { get; set; } = new List<Opportunity>();
+
+
+        // ADD THIS NEW NAVIGATION PROPERTY FOR CAMPAIGNS:
+        public virtual ICollection<Campaign> Campaigns { get; set; } = new List<Campaign>();
     }
 }

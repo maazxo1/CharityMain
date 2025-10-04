@@ -37,7 +37,7 @@
                 </div>
                 <div>
                     <h1>@Model.OrganizationName</h1>
-                    <p>Manage your volunteer opportunities and organization profile</p>
+                    <p>Manage your volunteer opportunities, campaigns, and organization profile</p>
                 </div>
             </div>
             <div class="header-actions">
@@ -58,7 +58,7 @@
             <p>
                 @if (Model.IsApproved)
                 {
-                    <text>Your organization has been verified and approved. You can now create volunteer opportunities and manage applications.</text>
+                    <text>Your organization has been verified and approved. You can now create volunteer opportunities, fundraising campaigns, and manage applications.</text>
                 }
                 else
                 {
@@ -136,6 +136,7 @@
             </div>
 
             <div class="actions-grid">
+                <!-- Volunteer Opportunities -->
                 <div class="action-card">
                     <div class="action-icon-badge bg-blue">
                         <i class="fas fa-plus"></i>
@@ -164,6 +165,36 @@
                     </a>
                 </div>
 
+                <!-- Campaign Management - NEW -->
+                <div class="action-card">
+                    <div class="action-icon-badge bg-pink">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>Create Campaign</h3>
+                        <p>Launch a new fundraising campaign to support your organization's initiatives.</p>
+                    </div>
+                    <a href="@Url.Action("CreateCampaign")" class="btn-action btn-pink-custom">
+                        <i class="fas fa-rocket"></i>
+                        <span>Create Campaign</span>
+                    </a>
+                </div>
+
+                <div class="action-card">
+                    <div class="action-icon-badge bg-indigo">
+                        <i class="fas fa-donate"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>Manage Campaigns</h3>
+                        <p>View and manage your active fundraising campaigns and track donations.</p>
+                    </div>
+                    <a href="@Url.Action("Campaigns")" class="btn-action btn-indigo-custom">
+                        <i class="fas fa-tasks"></i>
+                        <span>View Campaigns</span>
+                    </a>
+                </div>
+
+                <!-- Other Actions -->
                 <div class="action-card">
                     <div class="action-icon-badge bg-cyan">
                         <i class="fas fa-clock"></i>
@@ -223,11 +254,15 @@
                     <i class="fas fa-lock"></i>
                 </div>
                 <h3>Organization Verification in Progress</h3>
-                <p>Once your organization is verified, you'll be able to create volunteer opportunities and manage applications. Our team typically completes verifications within 1-2 business days.</p>
+                <p>Once your organization is verified, you'll be able to create volunteer opportunities, fundraising campaigns, and manage applications. Our team typically completes verifications within 1-2 business days.</p>
                 <div class="locked-features">
                     <div class="locked-feature">
                         <i class="fas fa-check"></i>
                         <span>Create volunteer opportunities</span>
+                    </div>
+                    <div class="locked-feature">
+                        <i class="fas fa-check"></i>
+                        <span>Launch fundraising campaigns</span>
                     </div>
                     <div class="locked-feature">
                         <i class="fas fa-check"></i>
@@ -443,6 +478,29 @@
             background: #d97706;
             transform: translateY(-2px);
             box-shadow: 0 8px 16px rgba(245, 158, 11, 0.3);
+        }
+
+    /* NEW: Campaign Button Styles */
+    .btn-pink-custom {
+        background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+        color: white;
+    }
+
+        .btn-pink-custom:hover {
+            background: linear-gradient(135deg, #db2777 0%, #ec4899 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(236, 72, 153, 0.3);
+        }
+
+    .btn-indigo-custom {
+        background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
+        color: white;
+    }
+
+        .btn-indigo-custom:hover {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
         }
 
     /* Alerts */
@@ -713,6 +771,15 @@
 
     .bg-orange {
         background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    /* NEW: Campaign Icon Gradients */
+    .bg-pink {
+        background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+    }
+
+    .bg-indigo {
+        background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
     }
 
     .action-content h3 {
