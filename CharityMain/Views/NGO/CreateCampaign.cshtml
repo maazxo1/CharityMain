@@ -1,0 +1,461 @@
+﻿@{
+    ViewData["Title"] = "Create Campaign";
+    Layout = "_Layout";
+}
+
+<div class="create-campaign-wrapper">
+    <nav class="top-navbar">
+        <div class="nav-container">
+            <div class="nav-title">
+                <i class="fas fa-plus-circle"></i>
+                <h1>Create New Campaign</h1>
+            </div>
+            <a href="@Url.Action("Campaigns")" class="btn-outline">
+                <i class="fas fa-arrow-left"></i> Back to Campaigns
+            </a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="form-container">
+            <form id="createCampaignForm">
+                <div class="form-section">
+                    <h3>Campaign Details</h3>
+                    <p class="section-description">Provide basic information about your fundraising campaign</p>
+
+                    <div class="form-group">
+                        <label>Campaign Title <span class="required">*</span></label>
+                        <input type="text" name="title" class="form-input" placeholder="e.g., Education for 500 Underprivileged Children" required maxlength="200">
+                        <small>Make it clear and compelling (max 200 characters)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description <span class="required">*</span></label>
+                        <textarea name="description" class="form-input" rows="6" placeholder="Describe your campaign, its goals, and how donations will be used..." required></textarea>
+                        <small>Be detailed and transparent about how funds will be used</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category <span class="required">*</span></label>
+                            <select name="category" class="form-input" required>
+                                <option value="">Select Category</option>
+                                <option value="Education">Education</option>
+                                <option value="Health">Health</option>
+                                <option value="Environment">Environment</option>
+                                <option value="Poverty">Poverty Relief</option>
+                                <option value="Animals">Animal Welfare</option>
+                                <option value="Emergency">Emergency Relief</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Goal Amount ($) <span class="required">*</span></label>
+                            <input type="number" name="goalAmount" class="form-input" placeholder="0.00" min="1" step="0.01" required>
+                            <small>Set a realistic fundraising goal</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Campaign Timeline</h3>
+                    <p class="section-description">Set the duration for your campaign</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date <span class="required">*</span></label>
+                            <input type="date" name="startDate" class="form-input" required min="@DateTime.Now.ToString("yyyy-MM-dd")">
+                        </div>
+
+                        <div class="form-group">
+                            <label>End Date <span class="required">*</span></label>
+                            <input type="date" name="endDate" class="form-input" required min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Campaign Image (Optional)</h3>
+                    <p class="section-description">Add a compelling image to attract donors</p>
+
+                    <div class="form-group">
+                        <label>Image URL</label>
+                        <input type="url" name="imageUrl" class="form-input" placeholder="https://example.com/image.jpg">
+                        <small>Paste a link to your campaign image (recommended size: 1200x600px)</small>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        <i class="fas fa-rocket"></i> Create Campaign
+                    </button>
+                    <a href="@Url.Action("Campaigns")" class="btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="tips-sidebar">
+            <div class="tips-card">
+                <h4><i class="fas fa-lightbulb"></i> Campaign Tips</h4>
+                <ul>
+                    <li>Use a clear, descriptive title</li>
+                    <li>Explain exactly how funds will be used</li>
+                    <li>Set realistic, achievable goals</li>
+                    <li>Add a high-quality image</li>
+                    <li>Update donors regularly</li>
+                    <li>Share your campaign widely</li>
+                </ul>
+            </div>
+
+            <div class="tips-card">
+                <h4><i class="fas fa-chart-line"></i> Best Practices</h4>
+                <ul>
+                    <li>Campaign duration: 30-90 days</li>
+                    <li>Goal amount: Specific and justified</li>
+                    <li>Description: 300-500 words</li>
+                    <li>Updates: At least weekly</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('createCampaignForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+
+            const formData = new FormData(this);
+            const data = {
+                title: formData.get('title'),
+                description: formData.get('description'),
+                category: formData.get('category'),
+                goalAmount: parseFloat(formData.get('goalAmount')),
+                startDate: formData.get('startDate'),
+                endDate: formData.get('endDate'),
+                imageUrl: formData.get('imageUrl') || null
+            };
+
+            try {
+                const response = await fetch('@Url.Action("CreateCampaign")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    window.location.href = '@Url.Action("Campaigns")';
+                } else {
+                    alert(result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-rocket"></i> Create Campaign';
+                }
+            } catch (error) {
+                alert('Error creating campaign. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-rocket"></i> Create Campaign';
+            }
+        });
+
+        // Validate end date is after start date
+        document.querySelector('[name="startDate"]').addEventListener('change', function() {
+            const endDateInput = document.querySelector('[name="endDate"]');
+            endDateInput.min = new Date(new Date(this.value).getTime() + 86400000).toISOString().split('T')[0];
+        });
+    </script>
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --primary: #2563eb;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+    }
+
+    .create-campaign-wrapper {
+        min-height: 100vh;
+        background: var(--light-bg);
+    }
+
+    .top-navbar {
+        background: white;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .nav-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+        .nav-title i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .nav-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+    .btn-outline {
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        border: 1px solid var(--primary);
+        background: white;
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+    .main-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 2rem;
+    }
+
+    .form-container {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .form-section {
+        margin-bottom: 2.5rem;
+        padding-bottom: 2.5rem;
+        border-bottom: 2px solid var(--border);
+    }
+
+        .form-section:last-of-type {
+            border-bottom: none;
+            margin-bottom: 2rem;
+        }
+
+        .form-section h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+    .section-description {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+    .required {
+        color: var(--danger);
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.875rem;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        font-family: inherit;
+    }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+    .form-group small {
+        display: block;
+        margin-top: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        padding-top: 1rem;
+    }
+
+    .btn-primary {
+        padding: 0.875rem 1.75rem;
+        border-radius: 8px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+    }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    .btn-secondary {
+        padding: 0.875rem 1.75rem;
+        border-radius: 8px;
+        border: 2px solid var(--border);
+        background: white;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+    }
+
+        .btn-secondary:hover {
+            background: var(--light-bg);
+        }
+
+    .tips-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .tips-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+        .tips-card h4 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .tips-card h4 i {
+                color: var(--warning);
+            }
+
+        .tips-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tips-card li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+            .tips-card li:before {
+                content: "✓";
+                position: absolute;
+                left: 0;
+                color: var(--success);
+                font-weight: bold;
+            }
+
+    @@media (max-width: 1024px) {
+        .main-container
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .tips-sidebar {
+        order: -1;
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .main-container
+
+    {
+        padding: 1rem;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    }
+</style>

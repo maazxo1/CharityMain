@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace CharityMain.Views.Admin
+namespace CharityMain.Views.Donor
 {
-    public class SettingsModel : PageModel
+    public class CampaignsModel : PageModel
     {
         public void OnGet()
         {

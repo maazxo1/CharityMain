@@ -1,0 +1,1039 @@
+﻿@model CharityMain.Models.Entities.ApplicationUser
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "_Layout";
+}
+
+<!-- Donor Profile Page -->
+<div class="profile-wrapper">
+    <!-- Top Navigation -->
+    <nav class="profile-navbar">
+        <div class="nav-container">
+            <div class="nav-title">
+                <i class="fas fa-user-circle"></i>
+                <h1>My Profile</h1>
+            </div>
+            <div class="nav-actions">
+                <a href="@Url.Action("Index")" class="btn-outline">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <section class="profile-header">
+            <div class="profile-banner">
+                <div class="banner-gradient"></div>
+            </div>
+            <div class="profile-info-section">
+                <div class="profile-avatar-container">
+                    @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+                    {
+                        <img src="@Model.ProfilePicture" alt="Profile" class="profile-avatar">
+                    }
+                    else
+                    {
+                        <div class="profile-avatar-placeholder">
+                            <span>@Model.FirstName[0]@Model.LastName[0]</span>
+                        </div>
+                    }
+                    <button class="change-photo-btn" onclick="document.getElementById('profileImageInput').click()">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <input type="file" id="profileImageInput" style="display: none;" accept="image/*" onchange="uploadProfileImage(this)">
+                </div>
+                <div class="profile-details">
+                    <h2>@Model.FirstName @Model.LastName</h2>
+                    <p class="profile-email">@Model.Email</p>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Member since @ViewBag.MemberSince.ToString("MMMM yyyy")</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-donate"></i>
+                            <span>@ViewBag.TotalDonations donations made</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-heart"></i>
+                            <span>$@ViewBag.TotalDonated.ToString("N2") donated</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="profile-content">
+            <!-- Sidebar Navigation -->
+            <aside class="profile-sidebar">
+                <nav class="sidebar-nav">
+                    <a href="#personal" class="nav-item active" data-tab="personal">
+                        <i class="fas fa-user"></i>
+                        <span>Personal Information</span>
+                    </a>
+                    <a href="#contact" class="nav-item" data-tab="contact">
+                        <i class="fas fa-address-book"></i>
+                        <span>Contact Details</span>
+                    </a>
+                    <a href="#preferences" class="nav-item" data-tab="preferences">
+                        <i class="fas fa-cog"></i>
+                        <span>Preferences</span>
+                    </a>
+                    <a href="#privacy" class="nav-item" data-tab="privacy">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Privacy Settings</span>
+                    </a>
+                    <a href="#security" class="nav-item" data-tab="security">
+                        <i class="fas fa-lock"></i>
+                        <span>Security</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="profile-main">
+                <!-- Personal Information -->
+                <section id="personal-section" class="content-section active">
+                    <div class="section-header">
+                        <h3>Personal Information</h3>
+                        <p>Update your personal details</p>
+                    </div>
+
+                    <form id="personalInfoForm" class="profile-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>First Name <span class="required">*</span></label>
+                                <input type="text" name="firstName" value="@Model.FirstName" required class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Last Name <span class="required">*</span></label>
+                                <input type="text" name="lastName" value="@Model.LastName" required class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Bio</label>
+                            <textarea name="bio" rows="4" class="form-input" placeholder="Tell us about yourself...">@Model.Bio</textarea>
+                            <small>Maximum 500 characters</small>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Contact Details -->
+                <section id="contact-section" class="content-section">
+                    <div class="section-header">
+                        <h3>Contact Details</h3>
+                        <p>Manage your contact information</p>
+                    </div>
+
+                    <form id="contactForm" class="profile-form">
+                        <div class="form-group">
+                            <label>Email Address <span class="required">*</span></label>
+                            <input type="email" value="@Model.Email" readonly class="form-input" disabled>
+                            <small>Email cannot be changed. Contact support if needed.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" name="phoneNumber" value="@Model.PhoneNumber" class="form-input" placeholder="+1 (555) 000-0000">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" name="address" value="@Model.Address" class="form-input" placeholder="Street address">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>City</label>
+                                <input type="text" name="city" value="@Model.City" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Postal Code</label>
+                                <input type="text" name="postalCode" value="@Model.PostalCode" class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Country</label>
+                            <select name="country" class="form-input">
+                                <option value="">Select Country</option>
+                                @{
+                                    var countries = new[] { "Pakistan", "United States", "United Kingdom", "Canada", "India" };
+                                    foreach (var country in countries)
+                                    {
+                                        <option value="@country" selected="@(Model.Country == country)">@country</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Preferences -->
+                <section id="preferences-section" class="content-section">
+                    <div class="section-header">
+                        <h3>Notification Preferences</h3>
+                        <p>Choose what notifications you want to receive</p>
+                    </div>
+
+                    <form id="preferencesForm" class="profile-form">
+                        <div class="preference-group">
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Email Notifications</h4>
+                                    <p>Receive updates about your donations and campaigns</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="emailNotifications" @(Model.EmailNotificationsEnabled ? "checked" : "")>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Campaign Updates</h4>
+                                    <p>Get notified when campaigns you support reach milestones</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="campaignUpdates" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>Monthly Impact Report</h4>
+                                    <p>Receive a monthly summary of your charitable impact</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="monthlyReport" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="preference-item">
+                                <div class="preference-info">
+                                    <h4>New Campaign Recommendations</h4>
+                                    <p>Get personalized campaign suggestions based on your interests</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="recommendations">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Save Preferences
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Privacy Settings -->
+                <section id="privacy-section" class="content-section">
+                    <div class="section-header">
+                        <h3>Privacy Settings</h3>
+                        <p>Control who can see your information</p>
+                    </div>
+
+                    <form id="privacyForm" class="profile-form">
+                        <div class="privacy-group">
+                            <div class="privacy-item">
+                                <div class="privacy-info">
+                                    <h4>Public Profile</h4>
+                                    <p>Allow others to see your donation history and impact</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="isProfilePublic" @(Model.IsProfilePublic ? "checked" : "")>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="privacy-item">
+                                <div class="privacy-info">
+                                    <h4>Show Name on Donations</h4>
+                                    <p>Display your name publicly when you donate</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="showNameOnDonations" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="privacy-item">
+                                <div class="privacy-info">
+                                    <h4>Show Donation Amounts</h4>
+                                    <p>Make your donation amounts visible to others</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" name="showDonationAmounts">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Save Settings
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Security -->
+                <section id="security-section" class="content-section">
+                    <div class="section-header">
+                        <h3>Security</h3>
+                        <p>Manage your account security</p>
+                    </div>
+
+                    <form id="securityForm" class="profile-form">
+                        <div class="form-group">
+                            <label>Current Password <span class="required">*</span></label>
+                            <input type="password" name="currentPassword" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>New Password <span class="required">*</span></label>
+                            <input type="password" name="newPassword" class="form-input" required minlength="6">
+                            <small>Minimum 6 characters</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Confirm New Password <span class="required">*</span></label>
+                            <input type="password" name="confirmPassword" class="form-input" required>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="danger-zone">
+                        <h4>Danger Zone</h4>
+                        <p>Permanently delete your account and all associated data</p>
+                        <button class="btn-danger" onclick="confirmDeleteAccount()">
+                            <i class="fas fa-exclamation-triangle"></i> Delete Account
+                        </button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tab Navigation
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabName = this.dataset.tab;
+                
+                // Update active nav item
+                document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Update active section
+                document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+                document.getElementById(tabName + '-section').classList.add('active');
+            });
+        });
+
+        // Personal Info Form
+        document.getElementById('personalInfoForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            const response = await fetch('@Url.Action("UpdatePersonalInfo")', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            if (result.success) {
+                showNotification('Profile updated successfully!', 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        });
+
+        // Contact Form
+        document.getElementById('contactForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            const response = await fetch('@Url.Action("UpdateContactInfo")', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            if (result.success) {
+                showNotification('Contact information updated!', 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        });
+
+        // Preferences Form
+        document.getElementById('preferencesForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            const response = await fetch('@Url.Action("UpdatePreferences")', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            if (result.success) {
+                showNotification('Preferences saved!', 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        });
+
+        // Privacy Form
+        document.getElementById('privacyForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            const response = await fetch('@Url.Action("UpdatePrivacy")', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            if (result.success) {
+                showNotification('Privacy settings updated!', 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        });
+
+        // Security Form
+        document.getElementById('securityForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            if (formData.get('newPassword') !== formData.get('confirmPassword')) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+            
+            const response = await fetch('@Url.Action("ChangePassword")', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            if (result.success) {
+                showNotification('Password changed successfully!', 'success');
+                this.reset();
+            } else {
+                showNotification(result.message, 'error');
+            }
+        });
+
+        // Profile Image Upload
+        async function uploadProfileImage(input) {
+            if (input.files && input.files[0]) {
+                const formData = new FormData();
+                formData.append('profileImage', input.files[0]);
+                
+                const response = await fetch('@Url.Action("UploadProfileImage")', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    location.reload();
+                } else {
+                    showNotification(result.message, 'error');
+                }
+            }
+        }
+
+        // Delete Account
+        function confirmDeleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                if (confirm('This will permanently delete all your data. Continue?')) {
+                    // TODO: Implement account deletion
+                    alert('Account deletion would be processed here');
+                }
+            }
+        }
+
+        // Notification System
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+    </script>
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --primary-color: #2563eb;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --warning-color: #f59e0b;
+        --dark-color: #1e293b;
+        --light-bg: #f8fafc;
+        --border-color: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+    }
+
+    .profile-wrapper {
+        min-height: 100vh;
+        background: var(--light-bg);
+    }
+
+    /* Top Navbar */
+    .profile-navbar {
+        background: white;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .nav-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .nav-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .nav-title i {
+        font-size: 1.5rem;
+        color: var(--primary-color);
+    }
+
+    .nav-title h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .btn-outline {
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        border: 1px solid var(--primary-color);
+        background: white;
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-outline:hover {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    /* Profile Header */
+    .profile-banner {
+        height: 200px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+    }
+
+    .profile-info-section {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        position: relative;
+        margin-top: -80px;
+    }
+
+    .profile-avatar-container {
+        position: relative;
+        display: inline-block;
+    }
+
+    .profile-avatar, .profile-avatar-placeholder {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        border: 6px solid white;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .profile-avatar {
+        object-fit: cover;
+    }
+
+    .profile-avatar-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: 700;
+        color: white;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .change-photo-btn {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        border: 3px solid white;
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+    }
+
+    .change-photo-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .profile-details {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-top: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .profile-details h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .profile-email {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-stats {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    .stat-item i {
+        color: var(--primary-color);
+    }
+
+    /* Profile Content */
+    .profile-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .profile-content {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    /* Sidebar */
+    .profile-sidebar {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .sidebar-nav .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        border-radius: 8px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: all 0.3s;
+        border-left: 3px solid transparent;
+    }
+
+    .sidebar-nav .nav-item:hover {
+        background: var(--light-bg);
+        color: var(--primary-color);
+    }
+
+    .sidebar-nav .nav-item.active {
+        background: #eff6ff;
+        color: var(--primary-color);
+        border-left-color: var(--primary-color);
+        font-weight: 500;
+    }
+
+    /* Main Content */
+    .profile-main {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .content-section {
+        display: none;
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    .section-header {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .section-header h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .section-header p {
+        color: var(--text-secondary);
+    }
+
+    /* Forms */
+    .profile-form {
+        max-width: 800px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .required {
+        color: var(--danger-color);
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.875rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-input:disabled {
+        background: var(--light-bg);
+        cursor: not-allowed;
+    }
+
+    .form-group small {
+        display: block;
+        margin-top: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    .form-actions {
+        margin-top: 2rem;
+    }
+
+    .btn-primary {
+        padding: 0.875rem 1.75rem;
+        border-radius: 8px;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Toggle Switch */
+    .preference-group, .privacy-group {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .preference-item, .privacy-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+
+    .preference-item:hover, .privacy-item:hover {
+        border-color: var(--primary-color);
+        background: var(--light-bg);
+    }
+
+    .preference-info h4, .privacy-info h4 {
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .preference-info p, .privacy-info p {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 56px;
+        height: 28px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #cbd5e1;
+        transition: 0.4s;
+        border-radius: 28px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+    }
+
+    input:checked + .toggle-slider {
+        background-color: var(--primary-color);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(28px);
+    }
+
+    /* Danger Zone */
+    .danger-zone {
+        margin-top: 3rem;
+        padding: 2rem;
+        border: 2px dashed var(--danger-color);
+        border-radius: 8px;
+        background: #fef2f2;
+    }
+
+    .danger-zone h4 {
+        color: var(--danger-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .danger-zone p {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-danger {
+        padding: 0.875rem 1.75rem;
+        border-radius: 8px;
+        background: var(--danger-color);
+        color: white;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    /* Notifications */
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transform: translateX(400px);
+        transition: transform 0.3s ease;
+        z-index: 10000;
+    }
+
+    .notification.show {
+        transform: translateX(0);
+    }
+
+    .notification-success {
+        border-left: 4px solid var(--success-color);
+    }
+
+    .notification-error {
+        border-left: 4px solid var(--danger-color);
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 1024px) {
+        .profile-content {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-sidebar {
+            position: relative;
+            top: 0;
+        }
+
+        .sidebar-nav {
+            flex-direction: row;
+            overflow-x: auto;
+        }
+
+        .sidebar-nav .nav-item span {
+            display: none;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .profile-container {
+            padding: 1rem;
+        }
+
+        .profile-info-section {
+            padding: 0 1rem;
+        }
+
+        .profile-stats {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-banner {
+            height: 150px;
+        }
+
+        .profile-avatar, .profile-avatar-placeholder {
+            width: 120px;
+            height: 120px;
+        }
+    }
+</style>

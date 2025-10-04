@@ -33,6 +33,14 @@ namespace CharityMain.Models.Entities
         [StringLength(1000)]
         public string? Bio { get; set; }
 
+
+        [StringLength(20)]
+        public string? PostalCode { get; set; }
+
+        public bool IsProfilePublic { get; set; } = true;
+
+        public bool EmailNotificationsEnabled { get; set; } = true;
+
         // IMPORTANT: Use [Column(TypeName = "nvarchar(max)")] for base64 images
         [Column(TypeName = "nvarchar(max)")]
         public string? ProfilePicture { get; set; }

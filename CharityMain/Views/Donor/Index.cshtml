@@ -1,0 +1,877 @@
+﻿@{
+    ViewData["Title"] = "Donor Dashboard";
+    Layout = "_Layout";
+}
+
+<!-- Modern Professional Donor Dashboard -->
+<div class="donor-wrapper">
+    <!-- Top Navigation Bar -->
+    <nav class="donor-navbar">
+        <div class="nav-container">
+            <div class="nav-title">
+                <i class="fas fa-hand-holding-heart"></i>
+                <h1>Donor Dashboard</h1>
+            </div>
+            <div class="nav-actions">
+                <a href="@Url.Action("Campaigns")" class="btn-primary">
+                    <i class="fas fa-search"></i> Browse Campaigns
+                </a>
+                <a href="@Url.Action("Profile")" class="btn-icon" title="Profile">
+                    <i class="fas fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="donor-container">
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Welcome Banner -->
+            <section class="welcome-banner">
+                <div class="banner-content">
+                    <h2>Welcome Back, @User.Identity.Name! 👋</h2>
+                    <p>Thank you for making a difference in people's lives through your generosity</p>
+                </div>
+                <div class="banner-image">
+                    <i class="fas fa-heart"></i>
+                </div>
+            </section>
+
+            <!-- Statistics Cards -->
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon">
+                            <i class="fas fa-donate"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>@ViewBag.TotalDonations</h3>
+                            <p>Total Donations</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card green">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>$@ViewBag.TotalAmountDonated.ToString("N0")</h3>
+                            <p>Amount Donated</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card yellow">
+                        <div class="stat-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>@ViewBag.CampaignsSupported</h3>
+                            <p>Campaigns Supported</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card purple">
+                        <div class="stat-icon">
+                            <i class="fas fa-redo"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>@ViewBag.ActiveRecurring</h3>
+                            <p>Recurring Donations</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Campaigns -->
+            <section class="featured-section">
+                <div class="section-header">
+                    <h2>Featured Campaigns</h2>
+                    <a href="@Url.Action("Campaigns")" class="view-all-link">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="campaigns-grid">
+                    @foreach (var campaign in ViewBag.FeaturedCampaigns)
+                    {
+                        var progress = campaign.GoalAmount > 0 ? (int)((campaign.CurrentAmount / campaign.GoalAmount) * 100) : 0;
+                        var daysLeft = (campaign.EndDate - DateTime.Now).Days;
+
+                        <div class="campaign-card">
+                            <div class="campaign-image">
+                                @if (!string.IsNullOrEmpty(campaign.ImageUrl))
+                                {
+                                    <img src="@campaign.ImageUrl" alt="@campaign.Title">
+                                }
+                                else
+                                {
+                                    <div class="campaign-placeholder">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                }
+                                <span class="campaign-category @campaign.Category.ToLower()">
+                                    @campaign.Category
+                                </span>
+                            </div>
+
+                            <div class="campaign-content">
+                                <h3>@campaign.Title</h3>
+                                <p class="campaign-org">
+                                    <i class="fas fa-building"></i> @campaign.NGO.OrganizationName
+                                </p>
+
+                                <div class="campaign-progress">
+                                    <div class="progress-info">
+                                        <span class="raised">$@campaign.CurrentAmount.ToString("N0") raised</span>
+                                        <span class="goal">of $@campaign.GoalAmount.ToString("N0")</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: @progress%"></div>
+                                    </div>
+                                    <div class="progress-stats">
+                                        <span>@progress% funded</span>
+                                        <span>@daysLeft days left</span>
+                                    </div>
+                                </div>
+
+                                <a href="@Url.Action("CampaignDetails", new { id = campaign.Id })" class="btn-donate">
+                                    Donate Now
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <!-- Recent Donations -->
+            <section class="recent-section">
+                <div class="section-header">
+                    <h2>Recent Donations</h2>
+                    <a href="@Url.Action("MyDonations")" class="view-all-link">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="donations-list">
+                    @if (ViewBag.RecentDonations.Count > 0)
+                    {
+                        @foreach (var donation in ViewBag.RecentDonations)
+                        {
+                            <div class="donation-item">
+                                <div class="donation-icon">
+                                    <i class="fas fa-hand-holding-usd"></i>
+                                </div>
+                                <div class="donation-details">
+                                    <h4>@donation.Campaign.Title</h4>
+                                    <p>@donation.Campaign.NGO.OrganizationName</p>
+                                    <span class="donation-date">
+                                        <i class="fas fa-calendar"></i> @donation.DonatedAt.ToString("MMM dd, yyyy")
+                                    </span>
+                                </div>
+                                <div class="donation-amount">
+                                    <span class="amount">$@donation.Amount.ToString("N2")</span>
+                                    @if (donation.IsRecurring)
+                                    {
+                                        <span class="recurring-badge">
+                                            <i class="fas fa-redo"></i> Recurring
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h3>No Donations Yet</h3>
+                            <p>Start making a difference by supporting a campaign today!</p>
+                            <a href="@Url.Action("Campaigns")" class="btn-primary">Browse Campaigns</a>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="actions-section">
+                <div class="section-header">
+                    <h2>Quick Actions</h2>
+                </div>
+
+                <div class="actions-grid">
+                    <a href="@Url.Action("Campaigns")" class="action-card">
+                        <div class="action-icon blue">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h4>Browse Campaigns</h4>
+                        <p>Discover new causes to support</p>
+                    </a>
+
+                    <a href="@Url.Action("MyDonations")" class="action-card">
+                        <div class="action-icon green">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <h4>Donation History</h4>
+                        <p>View all your contributions</p>
+                    </a>
+
+                    <a href="@Url.Action("ImpactReport")" class="action-card">
+                        <div class="action-icon purple">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>Impact Report</h4>
+                        <p>See your total impact</p>
+                    </a>
+
+                    <a href="@Url.Action("Profile")" class="action-card">
+                        <div class="action-icon yellow">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <h4>My Profile</h4>
+                        <p>Manage your account</p>
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --primary-color: #2563eb;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --warning-color: #f59e0b;
+        --info-color: #06b6d4;
+        --purple-color: #8b5cf6;
+        --dark-color: #1e293b;
+        --light-bg: #f8fafc;
+        --border-color: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+    }
+
+    .donor-wrapper {
+        min-height: 100vh;
+        background: var(--light-bg);
+    }
+
+    /* Top Navbar */
+    .donor-navbar {
+        background: white;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .nav-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .nav-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+        .nav-title i {
+            font-size: 1.5rem;
+            color: var(--danger-color);
+        }
+
+        .nav-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+    .nav-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .btn-primary {
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        background: var(--primary-color);
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+    .btn-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        color: var(--text-primary);
+    }
+
+        .btn-icon:hover {
+            background: var(--light-bg);
+            border-color: var(--primary-color);
+        }
+
+    /* Main Content */
+    .donor-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .main-content {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    /* Welcome Banner */
+    .welcome-banner {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        padding: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+
+    .banner-content h2 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .banner-content p {
+        font-size: 1.125rem;
+        opacity: 0.95;
+    }
+
+    .banner-image i {
+        font-size: 5rem;
+        opacity: 0.3;
+    }
+
+    /* Statistics Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+    .stat-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+    }
+
+    .stat-card.blue .stat-icon {
+        background: #dbeafe;
+        color: var(--primary-color);
+    }
+
+    .stat-card.green .stat-icon {
+        background: #d1fae5;
+        color: var(--success-color);
+    }
+
+    .stat-card.yellow .stat-icon {
+        background: #fef3c7;
+        color: var(--warning-color);
+    }
+
+    .stat-card.purple .stat-icon {
+        background: #ede9fe;
+        color: var(--purple-color);
+    }
+
+    .stat-details h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-details p {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    /* Section Headers */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+        .section-header h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+    .view-all-link {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+        .view-all-link:hover {
+            gap: 0.75rem;
+        }
+
+    /* Campaign Cards */
+    .campaign-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+    }
+
+    .campaign-image {
+        position: relative;
+        height: 200px;
+        background: var(--light-bg);
+        overflow: hidden;
+    }
+
+        .campaign-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .campaign-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: var(--border-color);
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .campaign-category {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+        .campaign-category.education {
+            color: #2563eb;
+        }
+
+        .campaign-category.health {
+            color: #dc2626;
+        }
+
+        .campaign-category.environment {
+            color: #10b981;
+        }
+
+        .campaign-category.poverty {
+            color: #f59e0b;
+        }
+
+        .campaign-category.animals {
+            color: #8b5cf6;
+        }
+
+        .campaign-category.emergency {
+            color: #ef4444;
+        }
+
+    .campaign-content {
+        padding: 1.5rem;
+    }
+
+        .campaign-content h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+    .campaign-org {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .campaign-progress {
+        margin-bottom: 1.5rem;
+    }
+
+    .progress-info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+        .progress-info .raised {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .progress-info .goal {
+            color: var(--text-secondary);
+        }
+
+    .progress-bar {
+        height: 8px;
+        background: var(--light-bg);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--success-color), #34d399);
+        transition: width 0.5s ease;
+    }
+
+    .progress-stats {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
+
+    .btn-donate {
+        display: block;
+        width: 100%;
+        padding: 0.75rem;
+        border-radius: 8px;
+        background: var(--primary-color);
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+        .btn-donate:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+    /* Donations List */
+    .donations-list {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .donation-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+        transition: all 0.3s;
+    }
+
+        .donation-item:last-child {
+            border-bottom: none;
+        }
+
+        .donation-item:hover {
+            background: var(--light-bg);
+            border-radius: 8px;
+        }
+
+    .donation-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: #dbeafe;
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .donation-details {
+        flex: 1;
+    }
+
+        .donation-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .donation-details p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+    .donation-date {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .donation-amount {
+        text-align: right;
+    }
+
+        .donation-amount .amount {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--success-color);
+            margin-bottom: 0.25rem;
+        }
+
+    .recurring-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        background: #ede9fe;
+        color: var(--purple-color);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+    /* Quick Actions */
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        text-decoration: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+    .action-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin: 0 auto 1rem;
+    }
+
+        .action-icon.blue {
+            background: #dbeafe;
+            color: var(--primary-color);
+        }
+
+        .action-icon.green {
+            background: #d1fae5;
+            color: var(--success-color);
+        }
+
+        .action-icon.purple {
+            background: #ede9fe;
+            color: var(--purple-color);
+        }
+
+        .action-icon.yellow {
+            background: #fef3c7;
+            color: var(--warning-color);
+        }
+
+    .action-card h4 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .action-card p {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .donor-container
+
+    {
+        padding: 1rem;
+    }
+
+    .nav-container {
+        padding: 1rem;
+    }
+
+    .nav-title h1 {
+        font-size: 1.25rem;
+    }
+
+    .welcome-banner {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .banner-content h2 {
+        font-size: 1.5rem;
+    }
+
+    .banner-image {
+        display: none;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .campaigns-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    /* Animations */
+    @@keyframes slideIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .stat-card, .campaign-card, .action-card {
+        animation: slideIn 0.5s ease-out;
+    }
+</style>s-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .campaign-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+
+    .campaign

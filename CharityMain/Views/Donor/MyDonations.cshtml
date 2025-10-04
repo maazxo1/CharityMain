@@ -1,0 +1,744 @@
+﻿@model IEnumerable<CharityMain.Models.Entities.Donation>
+@{
+    ViewData["Title"] = "My Donations";
+    Layout = "_Layout";
+}
+
+<!-- My Donations Page -->
+<div class="donations-wrapper">
+    <!-- Top Navigation Bar -->
+    <nav class="donations-navbar">
+        <div class="nav-container">
+            <div class="nav-title">
+                <i class="fas fa-history"></i>
+                <h1>My Donations</h1>
+            </div>
+            <div class="nav-actions">
+                <a href="@Url.Action("ImpactReport")" class="btn-outline">
+                    <i class="fas fa-chart-line"></i> Impact Report
+                </a>
+                <a href="@Url.Action("Index")" class="btn-primary">
+                    <i class="fas fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="donations-container">
+        <!-- Summary Cards -->
+        <section class="summary-section">
+            <div class="summary-grid">
+                <div class="summary-card blue">
+                    <div class="card-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>$@ViewBag.TotalDonated.ToString("N2")</h3>
+                        <p>Total Donated</p>
+                    </div>
+                </div>
+
+                <div class="summary-card green">
+                    <div class="card-icon">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>@ViewBag.TotalDonations</h3>
+                        <p>Total Donations</p>
+                    </div>
+                </div>
+
+                <div class="summary-card purple">
+                    <div class="card-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>@Model.Count(d => d.DonatedAt.Year == DateTime.Now.Year)</h3>
+                        <p>This Year</p>
+                    </div>
+                </div>
+
+                <div class="summary-card yellow">
+                    <div class="card-icon">
+                        <i class="fas fa-redo"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>@Model.Count(d => d.IsRecurring)</h3>
+                        <p>Recurring</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h2>Donation History</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterDonations('all')">All</button>
+                    <button class="filter-btn" onclick="filterDonations('recurring')">Recurring</button>
+                    <button class="filter-btn" onclick="filterDonations('one-time')">One-Time</button>
+                </div>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="donations-list">
+                    @foreach (var donation in Model)
+                    {
+                        <div class="donation-card @(donation.IsRecurring ? "recurring" : "one-time")" data-type="@(donation.IsRecurring ? "recurring" : "one-time")">
+                            <div class="donation-header">
+                                <div class="campaign-info">
+                                    <h3>@donation.Campaign.Title</h3>
+                                    <p class="ngo-name">
+                                        <i class="fas fa-building"></i>
+                                        @donation.Campaign.NGO.OrganizationName
+                                    </p>
+                                </div>
+                                <div class="donation-amount">
+                                    <span class="amount">$@donation.Amount.ToString("N2")</span>
+                                    @if (donation.IsRecurring)
+                                    {
+                                        <span class="recurring-badge">
+                                            <i class="fas fa-redo"></i> @donation.RecurringFrequency
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="donation-body">
+                                <div class="donation-meta">
+                                    <div class="meta-item">
+                                        <i class="fas fa-calendar"></i>
+                                        <span>@donation.DonatedAt.ToString("MMMM dd, yyyy")</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <i class="fas fa-clock"></i>
+                                        <span>@donation.DonatedAt.ToString("hh:mm tt")</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <i class="fas fa-credit-card"></i>
+                                        <span>@donation.PaymentMethod</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <i class="fas fa-receipt"></i>
+                                        <span>@donation.TransactionId</span>
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(donation.Message))
+                                {
+                                    <div class="donation-message">
+                                        <i class="fas fa-comment"></i>
+                                        <p>"@donation.Message"</p>
+                                    </div>
+                                }
+
+                                <div class="donation-status">
+                                    <span class="status-badge @donation.PaymentStatus.ToLower()">
+                                        @if (donation.PaymentStatus == "Completed")
+                                        {
+                                            <i class="fas fa-check-circle"></i>
+                                        }
+                                        else if (donation.PaymentStatus == "Pending")
+                                        {
+                                            <i class="fas fa-clock"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-times-circle"></i>
+                                        }
+                                        @donation.PaymentStatus
+                                    </span>
+                                    @if (donation.IsAnonymous)
+                                    {
+                                        <span class="anonymous-badge">
+                                            <i class="fas fa-user-secret"></i> Anonymous
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="donation-footer">
+                                <a href="@Url.Action("CampaignDetails", new { id = donation.CampaignId })" class="view-campaign">
+                                    View Campaign <i class="fas fa-arrow-right"></i>
+                                </a>
+                                <button class="btn-receipt" onclick="downloadReceipt(@donation.Id)">
+                                    <i class="fas fa-download"></i> Download Receipt
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <h3>No Donations Yet</h3>
+                    <p>You haven't made any donations yet. Start making a difference today!</p>
+                    <a href="@Url.Action("Campaigns")" class="btn-browse">
+                        <i class="fas fa-search"></i> Browse Campaigns
+                    </a>
+                </div>
+            }
+        </main>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterDonations(type) {
+            const cards = document.querySelectorAll('.donation-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            cards.forEach(card => {
+                if (type === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = card.dataset.type === type ? 'block' : 'none';
+                }
+            });
+        }
+
+        function downloadReceipt(donationId) {
+            alert('Receipt download feature would generate a PDF receipt for donation #' + donationId);
+            // TODO: Implement PDF receipt generation
+        }
+    </script>
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --primary-color: #2563eb;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --warning-color: #f59e0b;
+        --purple-color: #8b5cf6;
+        --dark-color: #1e293b;
+        --light-bg: #f8fafc;
+        --border-color: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+    }
+
+    .donations-wrapper {
+        min-height: 100vh;
+        background: var(--light-bg);
+    }
+
+    /* Top Navbar */
+    .donations-navbar {
+        background: white;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .nav-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .nav-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+        .nav-title i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .nav-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+    .nav-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-outline {
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        border: 1px solid var(--primary-color);
+        background: white;
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+    .btn-primary {
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        background: var(--primary-color);
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+    /* Container */
+    .donations-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    /* Summary Section */
+    .summary-section {
+        margin-bottom: 2rem;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+    .card-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+    }
+
+    .summary-card.blue .card-icon {
+        background: #dbeafe;
+        color: var(--primary-color);
+    }
+
+    .summary-card.green .card-icon {
+        background: #d1fae5;
+        color: var(--success-color);
+    }
+
+    .summary-card.purple .card-icon {
+        background: #ede9fe;
+        color: var(--purple-color);
+    }
+
+    .summary-card.yellow .card-icon {
+        background: #fef3c7;
+        color: var(--warning-color);
+    }
+
+    .card-content h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .card-content p {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    /* Main Content */
+    .main-content {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .content-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+        .content-header h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .filter-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: white;
+        color: var(--text-secondary);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .filter-btn:hover {
+            background: var(--light-bg);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+    /* Donations List */
+    .donations-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .donation-card {
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s;
+    }
+
+        .donation-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .donation-card.recurring {
+            border-left: 4px solid var(--purple-color);
+        }
+
+    .donation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .campaign-info h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .ngo-name {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+    .donation-amount {
+        text-align: right;
+    }
+
+        .donation-amount .amount {
+            display: block;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--success-color);
+            margin-bottom: 0.5rem;
+        }
+
+    .recurring-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        background: #ede9fe;
+        color: var(--purple-color);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .donation-body {
+        margin-bottom: 1.5rem;
+    }
+
+    .donation-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+    }
+
+        .meta-item i {
+            color: var(--primary-color);
+        }
+
+    .donation-message {
+        background: var(--light-bg);
+        border-left: 3px solid var(--primary-color);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+
+        .donation-message i {
+            color: var(--primary-color);
+            margin-right: 0.5rem;
+        }
+
+        .donation-message p {
+            font-style: italic;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+    .donation-status {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+        .status-badge.completed {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-badge.failed {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+    .anonymous-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        background: #f1f5f9;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .donation-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .view-campaign {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+        .view-campaign:hover {
+            gap: 0.75rem;
+        }
+
+    .btn-receipt {
+        padding: 0.625rem 1.25rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: white;
+        color: var(--text-primary);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-receipt:hover {
+            background: var(--light-bg);
+            border-color: var(--primary-color);
+        }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+        .empty-state i {
+            font-size: 5rem;
+            color: var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.75rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+    .btn-browse {
+        padding: 0.875rem 1.75rem;
+        border-radius: 8px;
+        background: var(--primary-color);
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+        .btn-browse:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .donations-container
+
+    {
+        padding: 1rem;
+    }
+
+    .nav-container {
+        padding: 1rem;
+    }
+
+    .nav-title h1 {
+        font-size: 1.25rem;
+    }
+
+    .content-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .donation-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .donation-amount {
+        text-align: left;
+    }
+
+    .donation-footer {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+
+    .btn-receipt {
+        justify-content: center;
+    }
+
+    }
+
+    /* Animations */
+    @@keyframes slideIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .donation-card {
+        animation: slideIn 0.5s ease-out;
+    }
+</style>

@@ -4,9 +4,7 @@
     Layout = "_Layout";
 }
 
-<!-- Professional User Management Dashboard -->
 <div class="users-wrapper">
-    <!-- Top Navigation Bar -->
     <nav class="users-navbar">
         <div class="nav-container">
             <button class="hamburger-menu" id="menuToggle">
@@ -30,12 +28,10 @@
     </nav>
 
     <div class="users-container">
-        <!-- Sidebar Navigation -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <h3>Quick Filters</h3>
             </div>
-
             <nav class="sidebar-nav">
                 <a href="#all-users" class="nav-item active" data-filter="all">
                     <i class="fas fa-users"></i>
@@ -63,7 +59,6 @@
                     <span class="nav-badge">@Model.Count(u => u.RoleName == "Donor")</span>
                 </a>
             </nav>
-
             <div class="sidebar-footer">
                 <div class="quick-stats">
                     <div class="stat-item">
@@ -84,9 +79,7 @@
             </div>
         </aside>
 
-        <!-- Main Content Area -->
         <main class="main-content">
-            <!-- Success/Error Messages -->
             @if (TempData["SuccessMessage"] != null)
             {
                 <div class="alert alert-success">
@@ -97,7 +90,6 @@
                     </button>
                 </div>
             }
-
             @if (TempData["ErrorMessage"] != null)
             {
                 <div class="alert alert-danger">
@@ -109,40 +101,31 @@
                 </div>
             }
 
-            <!-- Statistics Cards -->
             <section class="stats-section">
                 <div class="stats-grid">
                     <div class="stat-card stat-card-blue">
-                        <div class="stat-icon">
-                            <i class="fas fa-users"></i>
-                        </div>
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
                         <div class="stat-content">
                             <div class="stat-value">@Model.Count</div>
                             <div class="stat-label">Total Users</div>
                         </div>
                     </div>
                     <div class="stat-card stat-card-green">
-                        <div class="stat-icon">
-                            <i class="fas fa-building"></i>
-                        </div>
+                        <div class="stat-icon"><i class="fas fa-building"></i></div>
                         <div class="stat-content">
                             <div class="stat-value">@Model.Count(u => u.RoleName == "NGO")</div>
                             <div class="stat-label">NGO Users</div>
                         </div>
                     </div>
                     <div class="stat-card stat-card-purple">
-                        <div class="stat-icon">
-                            <i class="fas fa-hands-helping"></i>
-                        </div>
+                        <div class="stat-icon"><i class="fas fa-hands-helping"></i></div>
                         <div class="stat-content">
                             <div class="stat-value">@Model.Count(u => u.RoleName == "Volunteer")</div>
                             <div class="stat-label">Volunteers</div>
                         </div>
                     </div>
                     <div class="stat-card stat-card-orange">
-                        <div class="stat-icon">
-                            <i class="fas fa-hand-holding-heart"></i>
-                        </div>
+                        <div class="stat-icon"><i class="fas fa-hand-holding-heart"></i></div>
                         <div class="stat-content">
                             <div class="stat-value">@Model.Count(u => u.RoleName == "Donor")</div>
                             <div class="stat-label">Donors</div>
@@ -151,7 +134,6 @@
                 </div>
             </section>
 
-            <!-- Users Table Section -->
             <section class="content-section">
                 <div class="section-header">
                     <div>
@@ -159,6 +141,10 @@
                         <p>Manage and monitor all system users</p>
                     </div>
                     <div class="header-actions">
+                        <button class="btn-make-admin" id="makeAdminBtn" onclick="openMakeAdminModal()" style="display: none;">
+                            <i class="fas fa-user-shield"></i>
+                            <span>Make Admin</span>
+                        </button>
                         <div class="search-box">
                             <i class="fas fa-search"></i>
                             <input type="text" id="searchInput" placeholder="Search users...">
@@ -195,38 +181,29 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>
-                                            <span class="user-email">@user.UserEmail</span>
-                                        </td>
+                                        <td><span class="user-email">@user.UserEmail</span></td>
                                         <td>
                                             <span class="role-badge role-@(user.RoleName.ToLower())">
-                                                <i class="fas fa-@(user.RoleName == "Admin" ? "user-shield" :
-                                                                                                                     user.RoleName == "NGO" ? "building" :
-                                                                                                                     user.RoleName == "Volunteer" ? "hands-helping" : "hand-holding-heart")"></i>
-                                        @user.RoleName
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="date-text">@user.CreatedAt.ToString("MMM dd, yyyy")</span>
-                                </td>
-                                <td>
-                                    <span class="status-badge status-active">
-                                        <i class="fas fa-circle"></i> Active
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <button class="btn-action btn-action-info btn-details"
-                                                data-user-id="@user.UserId"
-                                                title="View Details">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        @if (user.RoleName != "Admin")
+                                                <i class="fas fa-@(user.RoleName == "Admin" ? "user-shield" : user.RoleName == "NGO" ? "building" : user.RoleName == "Volunteer" ? "hands-helping" : "hand-holding-heart")"></i>
+                                                @user.RoleName
+                                            </span>
+                                        </td>
+                                        <td><span class="date-text">@user.CreatedAt.ToString("MMM dd, yyyy")</span></td>
+                                        <td><span class="status-badge status-active"><i class="fas fa-circle"></i> Active</span></td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn-action btn-action-info btn-details" data-user-id="@user.UserId" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                @if (user.RoleName == "Admin")
                                                 {
-                                                    <button class="btn-action btn-action-warning btn-deactivate"
-                                                            data-user-id="@user.UserId"
-                                                            data-user-name="@user.UserName"
-                                                            title="Deactivate User">
+                                                    <button class="btn-action btn-action-danger" onclick="openRemoveAdminModal('@user.UserId', '@user.UserName')" title="Remove Admin Access">
+                                                        <i class="fas fa-user-slash"></i>
+                                                    </button>
+                                                }
+                                                @if (user.RoleName != "Admin")
+                                                {
+                                                    <button class="btn-action btn-action-warning btn-deactivate" data-user-id="@user.UserId" data-user-name="@user.UserName" title="Deactivate User">
                                                         <i class="fas fa-ban"></i>
                                                     </button>
                                                 }
@@ -250,7 +227,6 @@
         </main>
     </div>
 </div>
-
 <!-- User Details Modal -->
 <div class="modal" id="userDetailsModal">
     <div class="modal-overlay" onclick="closeModal('userDetailsModal')"></div>
@@ -303,51 +279,116 @@
     </div>
 </div>
 
+<!-- Make Admin Modal -->
+<div class="modal" id="makeAdminModal">
+    <div class="modal-overlay" onclick="closeModal('makeAdminModal')"></div>
+    <div class="modal-container modal-sm">
+        <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <h3><i class="fas fa-user-shield"></i> Grant Administrator Access</h3>
+            <button class="modal-close" onclick="closeModal('makeAdminModal')" style="background: rgba(255,255,255,0.2); color: white;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form id="makeAdminForm">
+            <div class="modal-body">
+                <div class="alert alert-info" style="background: #e0f2fe; border: 1px solid #0ea5e9; margin-bottom: 1.5rem;">
+                    <i class="fas fa-info-circle"></i>
+                    <span><strong>Important:</strong> Enter the email address of the user you want to make an administrator.</span>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="adminEmail" style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary);">
+                        User Email Address
+                    </label>
+                    <input type="email" id="adminEmail" placeholder="user@example.com" required
+                           style="width: 100%; padding: 0.75rem 1rem; border: 2px solid var(--border-color); border-radius: 8px; font-size: 0.9375rem;">
+                    <small style="display: block; margin-top: 0.5rem; color: var(--text-secondary);">
+                        <i class="fas fa-shield-alt"></i> The user must already be registered in the system
+                    </small>
+                </div>
+                <div id="adminResponseMessage"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('makeAdminModal')">Cancel</button>
+                <button type="submit" class="btn-primary-solid">
+                    <i class="fas fa-user-plus"></i> Grant Access
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Remove Admin Modal -->
+<div class="modal" id="removeAdminModal">
+    <div class="modal-overlay" onclick="closeModal('removeAdminModal')"></div>
+    <div class="modal-container modal-sm">
+        <div class="modal-header modal-header-danger">
+            <h3><i class="fas fa-user-minus"></i> Revoke Administrator Access</h3>
+            <button class="modal-close" onclick="closeModal('removeAdminModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="alert alert-danger" style="background: #fee2e2; border: 1px solid #fecaca; margin-bottom: 1.5rem;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span><strong>Warning:</strong> This will remove administrator privileges from the user.</span>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                Are you sure you want to remove admin access from <strong id="removeAdminUserName"></strong>?
+            </p>
+            <input type="hidden" id="removeAdminUserId">
+            <div id="removeAdminResponseMessage"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeModal('removeAdminModal')">Cancel</button>
+            <button type="button" onclick="confirmRemoveAdmin()" class="btn-danger-solid">
+                <i class="fas fa-user-slash"></i> Remove Access
+            </button>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script>
-        // Hamburger Menu Toggle
+        let currentFilter = 'all';
+
         document.getElementById('menuToggle').addEventListener('click', function() {
             document.getElementById('sidebar').classList.toggle('active');
         });
 
-        // Sidebar Navigation & Filtering
         document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
             item.addEventListener('click', function(e) {
                 e.preventDefault();
-
-                // Update active state
                 document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => i.classList.remove('active'));
                 this.classList.add('active');
-
-                // Filter table
-                const filter = this.dataset.filter;
-                filterTable(filter);
+                currentFilter = this.dataset.filter;
+                filterTable(currentFilter);
+                toggleMakeAdminButton(currentFilter);
             });
         });
+
+        function toggleMakeAdminButton(filter) {
+            const makeAdminBtn = document.getElementById('makeAdminBtn');
+            makeAdminBtn.style.display = (filter === 'Admin') ? 'inline-flex' : 'none';
+        }
 
         function filterTable(role) {
             const rows = document.querySelectorAll('#usersTable tbody tr');
             rows.forEach(row => {
-                if (role === 'all' || row.dataset.role === role) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+                row.style.display = (role === 'all' || row.dataset.role === role) ? '' : 'none';
             });
         }
 
-        // Search Functionality
         document.getElementById('searchInput').addEventListener('input', function(e) {
             const searchTerm = e.target.value.toLowerCase();
             const rows = document.querySelectorAll('#usersTable tbody tr');
-
             rows.forEach(row => {
                 const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(searchTerm) ? '' : 'none';
+                const matchesSearch = text.includes(searchTerm);
+                const matchesFilter = currentFilter === 'all' || row.dataset.role === currentFilter;
+                row.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
             });
         });
 
-        // Modal Functions
         function closeModal(modalId) {
             document.getElementById(modalId).classList.remove('active');
         }
@@ -356,37 +397,26 @@
             document.getElementById(modalId).classList.add('active');
         }
 
-        // Handle Details button clicks
         document.addEventListener('click', function(e) {
             if (e.target.closest('.btn-details')) {
-                const button = e.target.closest('.btn-details');
-                const userId = button.dataset.userId;
-                viewUserDetails(userId);
+                viewUserDetails(e.target.closest('.btn-details').dataset.userId);
             }
-
             if (e.target.closest('.btn-deactivate')) {
                 const button = e.target.closest('.btn-deactivate');
-                const userId = button.dataset.userId;
-                const userName = button.dataset.userName;
-                deactivateUser(userId, userName);
+                deactivateUser(button.dataset.userId, button.dataset.userName);
             }
         });
 
         function viewUserDetails(userId) {
             if (!userId) return;
-
             showModal('userDetailsModal');
-
             document.getElementById('userDetailsContent').innerHTML = `
                 <div class="loading-spinner">
                     <i class="fas fa-spinner fa-spin fa-2x"></i>
                     <p>Loading user details...</p>
-                </div>
-            `;
+                </div>`;
 
-            const url = `/Admin/GetUserDetails?userId=${encodeURIComponent(userId)}`;
-
-            fetch(url)
+            fetch(`/Admin/GetUserDetails?userId=${encodeURIComponent(userId)}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -396,8 +426,7 @@
                             <div class="error-state">
                                 <i class="fas fa-exclamation-triangle"></i>
                                 <p>${data.message}</p>
-                            </div>
-                        `;
+                            </div>`;
                     }
                 })
                 .catch(error => {
@@ -405,16 +434,15 @@
                         <div class="error-state">
                             <i class="fas fa-exclamation-triangle"></i>
                             <p>Error loading user details</p>
-                        </div>
-                    `;
+                        </div>`;
                 });
         }
 
         function displayUserDetails(user) {
             const roles = user.role || 'N/A';
             const roleClass = roles.toLowerCase();
-
             let additionalInfoHtml = '';
+
             if (user.additionalInfo) {
                 const info = user.additionalInfo;
                 additionalInfoHtml = `
@@ -442,8 +470,7 @@
                                 </span>
                             </div>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }
 
             document.getElementById('userDetailsContent').innerHTML = `
@@ -461,7 +488,6 @@
                             </span>
                         </div>
                     </div>
-
                     <div class="detail-section">
                         <h4><i class="fas fa-info-circle"></i> Basic Information</h4>
                         <div class="detail-grid">
@@ -487,10 +513,8 @@
                             </div>
                         </div>
                     </div>
-
                     ${additionalInfoHtml}
-                </div>
-            `;
+                </div>`;
         }
 
         function deactivateUser(userId, userName) {
@@ -499,7 +523,95 @@
             showModal('deactivateModal');
         }
 
-        // Auto-hide alerts
+        function openMakeAdminModal() {
+            document.getElementById('adminEmail').value = '';
+            document.getElementById('adminResponseMessage').innerHTML = '';
+            showModal('makeAdminModal');
+        }
+
+        document.getElementById('makeAdminForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value.trim();
+            const responseDiv = document.getElementById('adminResponseMessage');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            if (!email) {
+                showMessage(responseDiv, 'Please enter an email address.', 'danger');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            try {
+                const response = await fetch('@Url.Action("MakeAdmin", "Admin")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `email=${encodeURIComponent(email)}`
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage(responseDiv, result.message, 'success');
+                    setTimeout(() => {
+                        closeModal('makeAdminModal');
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showMessage(responseDiv, result.message, 'danger');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Grant Access';
+                }
+            } catch (error) {
+                showMessage(responseDiv, 'An error occurred. Please try again.', 'danger');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Grant Access';
+            }
+        });
+
+        function openRemoveAdminModal(userId, userName) {
+            document.getElementById('removeAdminUserId').value = userId;
+            document.getElementById('removeAdminUserName').textContent = userName;
+            document.getElementById('removeAdminResponseMessage').innerHTML = '';
+            showModal('removeAdminModal');
+        }
+
+        async function confirmRemoveAdmin() {
+            const userId = document.getElementById('removeAdminUserId').value;
+            const responseDiv = document.getElementById('removeAdminResponseMessage');
+
+            try {
+                const response = await fetch('@Url.Action("RemoveAdmin", "Admin")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `userId=${encodeURIComponent(userId)}`
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage(responseDiv, result.message, 'success');
+                    setTimeout(() => {
+                        closeModal('removeAdminModal');
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showMessage(responseDiv, result.message, 'danger');
+                }
+            } catch (error) {
+                showMessage(responseDiv, 'An error occurred. Please try again.', 'danger');
+            }
+        }
+
+        function showMessage(element, message, type) {
+            element.innerHTML = `
+                <div class="alert alert-${type}" style="margin-top: 1rem;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>`;
+        }
+
         setTimeout(() => {
             document.querySelectorAll('.alert').forEach(alert => {
                 alert.style.opacity = '0';
@@ -508,7 +620,6 @@
         }, 5000);
     </script>
 }
-
 <style>
     * {
         margin: 0;
@@ -536,7 +647,6 @@
         background: var(--light-bg);
     }
 
-    /* Top Navbar */
     .users-navbar {
         background: white;
         border-bottom: 1px solid var(--border-color);
@@ -634,13 +744,69 @@
             color: white;
         }
 
-    /* Container */
+    .btn-make-admin {
+        padding: 0.5rem 1.25rem;
+        border-radius: 8px;
+        border: none;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+
+        .btn-make-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+    .btn-primary-solid {
+        padding: 0.625rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-primary-solid:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+    .btn-danger-solid {
+        padding: 0.625rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+        background: var(--danger-color);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-danger-solid:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
     .users-container {
         display: flex;
         min-height: calc(100vh - 73px);
     }
 
-    /* Sidebar */
     .sidebar {
         width: var(--sidebar-width);
         background: white;
@@ -712,10 +878,6 @@
         font-weight: 600;
     }
 
-    .nav-item.active .nav-badge {
-        background: var(--primary-color);
-    }
-
     .sidebar-footer {
         position: absolute;
         bottom: 0;
@@ -759,7 +921,6 @@
             color: var(--text-secondary);
         }
 
-    /* Main Content */
     .main-content {
         flex: 1;
         margin-left: var(--sidebar-width);
@@ -767,7 +928,6 @@
         transition: margin-left 0.3s ease;
     }
 
-    /* Alerts */
     .alert {
         padding: 1rem 1.5rem;
         border-radius: 12px;
@@ -788,6 +948,12 @@
         background: #fee2e2;
         color: #991b1b;
         border: 1px solid #fecaca;
+    }
+
+    .alert-info {
+        background: #e0f2fe;
+        color: #075985;
+        border: 1px solid #bae6fd;
     }
 
     .alert i {
@@ -812,7 +978,6 @@
             opacity: 1;
         }
 
-    /* Stats Section */
     .stats-section {
         margin-bottom: 2rem;
     }
@@ -883,7 +1048,6 @@
         font-weight: 500;
     }
 
-    /* Content Section */
     .content-section {
         background: white;
         border-radius: 16px;
@@ -916,6 +1080,7 @@
     .header-actions {
         display: flex;
         gap: 1rem;
+        align-items: center;
     }
 
     .search-box {
@@ -945,7 +1110,6 @@
                 box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
             }
 
-    /* Table */
     .table-container {
         overflow-x: auto;
     }
@@ -984,7 +1148,6 @@
                 background: var(--light-bg);
             }
 
-    /* User Info */
     .user-info {
         display: flex;
         align-items: center;
@@ -1041,7 +1204,6 @@
         color: var(--text-secondary);
     }
 
-    /* Role Badges */
     .role-badge {
         display: inline-flex;
         align-items: center;
@@ -1072,7 +1234,6 @@
         color: #92400e;
     }
 
-    /* Status Badge */
     .status-badge {
         display: inline-flex;
         align-items: center;
@@ -1107,7 +1268,6 @@
         font-size: 0.875rem;
     }
 
-    /* Action Buttons */
     .action-buttons {
         display: flex;
         gap: 0.5rem;
@@ -1150,7 +1310,18 @@
             box-shadow: 0 4px 8px rgba(245, 158, 11, 0.3);
         }
 
-    /* Empty State */
+    .btn-action-danger {
+        background: #fee2e2;
+        color: var(--danger-color);
+    }
+
+        .btn-action-danger:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+        }
+
     .empty-state {
         padding: 4rem 2rem;
         text-align: center;
@@ -1171,7 +1342,6 @@
             color: var(--text-secondary);
         }
 
-    /* Modal Styles */
     .modal {
         position: fixed;
         top: 0;
@@ -1244,6 +1414,11 @@
         border-bottom-color: #fde68a;
     }
 
+    .modal-header-danger {
+        background: #fee2e2;
+        border-bottom-color: #fecaca;
+    }
+
     .modal-header h3 {
         font-size: 1.25rem;
         font-weight: 600;
@@ -1281,8 +1456,7 @@
         justify-content: flex-end;
     }
 
-    .btn-secondary,
-    .btn-warning {
+    .btn-secondary, .btn-warning {
         padding: 0.625rem 1.5rem;
         border-radius: 8px;
         font-weight: 600;
@@ -1314,7 +1488,6 @@
             box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
         }
 
-    /* Loading Spinner */
     .loading-spinner {
         text-align: center;
         padding: 3rem 1rem;
@@ -1329,7 +1502,6 @@
             color: var(--text-secondary);
         }
 
-    /* Error State */
     .error-state {
         text-align: center;
         padding: 3rem 1rem;
@@ -1344,7 +1516,6 @@
             color: var(--text-secondary);
         }
 
-    /* User Details Content */
     .user-details-content {
         display: flex;
         flex-direction: column;
@@ -1440,7 +1611,6 @@
             font-size: 1.25rem;
         }
 
-    /* Responsive Design */
     @@media (max-width: 1024px) {
         .sidebar
 
@@ -1486,8 +1656,7 @@
         width: 100%;
     }
 
-    .users-table th,
-    .users-table td {
+    .users-table th, .users-table td {
         padding: 0.875rem;
         font-size: 0.8125rem;
     }

@@ -1175,5 +1175,245 @@ namespace CharityMain.Controllers
             ViewBag.NGOName = ngo.OrganizationName;
             return View(report);
         }
+
+
+
+
+        // Add these methods to NGOController.cs
+
+        // ===== CAMPAIGN MANAGEMENT =====
+
+        public async Task<IActionResult> Campaigns()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null || !ngo.IsApproved) return RedirectToAction("Index");
+
+            var campaigns = await _context.Campaigns
+                .Include(c => c.Donations)
+                .Where(c => c.NGOId == ngo.Id)
+                .OrderByDescending(c => c.CreatedAt)
+                .ToListAsync();
+
+            ViewBag.NGOId = ngo.Id;
+            ViewBag.NGOName = ngo.OrganizationName;
+
+            return View(campaigns);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreateCampaign()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null || !ngo.IsApproved)
+            {
+                TempData["ErrorMessage"] = "Your NGO must be approved before creating campaigns.";
+                return RedirectToAction("Index");
+            }
+
+            ViewBag.NGOId = ngo.Id;
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateCampaign(Campaign model)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null) return Json(new { success = false, message = "User not found" });
+
+                var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+                if (ngo == null || !ngo.IsApproved)
+                    return Json(new { success = false, message = "NGO not approved" });
+
+                // Validation
+                if (string.IsNullOrWhiteSpace(model.Title))
+                    return Json(new { success = false, message = "Title is required" });
+
+                if (string.IsNullOrWhiteSpace(model.Description))
+                    return Json(new { success = false, message = "Description is required" });
+
+                if (model.GoalAmount <= 0)
+                    return Json(new { success = false, message = "Goal amount must be greater than 0" });
+
+                if (model.EndDate <= model.StartDate)
+                    return Json(new { success = false, message = "End date must be after start date" });
+
+                if (model.StartDate < DateTime.Now.Date)
+                    return Json(new { success = false, message = "Start date cannot be in the past" });
+
+                model.NGOId = ngo.Id;
+                model.CurrentAmount = 0;
+                model.IsActive = true;
+                model.CreatedAt = DateTime.Now;
+
+                _context.Campaigns.Add(model);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Campaign created successfully!", campaignId = model.Id });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error: " + ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditCampaign(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null) return RedirectToAction("Index");
+
+            var campaign = await _context.Campaigns
+                .FirstOrDefaultAsync(c => c.Id == id && c.NGOId == ngo.Id);
+
+            if (campaign == null)
+            {
+                TempData["ErrorMessage"] = "Campaign not found or access denied.";
+                return RedirectToAction(nameof(Campaigns));
+            }
+
+            return View(campaign);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateCampaign(Campaign model)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null) return Json(new { success = false, message = "User not found" });
+
+                var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+                if (ngo == null) return Json(new { success = false, message = "NGO not found" });
+
+                var campaign = await _context.Campaigns
+                    .FirstOrDefaultAsync(c => c.Id == model.Id && c.NGOId == ngo.Id);
+
+                if (campaign == null)
+                    return Json(new { success = false, message = "Campaign not found or access denied" });
+
+                // Validation
+                if (model.GoalAmount <= 0)
+                    return Json(new { success = false, message = "Goal amount must be greater than 0" });
+
+                if (model.EndDate <= model.StartDate)
+                    return Json(new { success = false, message = "End date must be after start date" });
+
+                // Update fields
+                campaign.Title = model.Title;
+                campaign.Description = model.Description;
+                campaign.GoalAmount = model.GoalAmount;
+                campaign.StartDate = model.StartDate;
+                campaign.EndDate = model.EndDate;
+                campaign.Category = model.Category;
+                campaign.ImageUrl = model.ImageUrl;
+
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Campaign updated successfully!" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error: " + ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ToggleCampaignStatus(int id)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null) return Json(new { success = false, message = "User not found" });
+
+                var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+                if (ngo == null) return Json(new { success = false, message = "NGO not found" });
+
+                var campaign = await _context.Campaigns
+                    .FirstOrDefaultAsync(c => c.Id == id && c.NGOId == ngo.Id);
+
+                if (campaign == null)
+                    return Json(new { success = false, message = "Campaign not found" });
+
+                campaign.IsActive = !campaign.IsActive;
+                await _context.SaveChangesAsync();
+
+                var status = campaign.IsActive ? "activated" : "deactivated";
+                return Json(new { success = true, message = $"Campaign {status} successfully!", isActive = campaign.IsActive });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error: " + ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteCampaign(int id)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null) return Json(new { success = false, message = "User not found" });
+
+                var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+                if (ngo == null) return Json(new { success = false, message = "NGO not found" });
+
+                var campaign = await _context.Campaigns
+                    .Include(c => c.Donations)
+                    .FirstOrDefaultAsync(c => c.Id == id && c.NGOId == ngo.Id);
+
+                if (campaign == null)
+                    return Json(new { success = false, message = "Campaign not found" });
+
+                if (campaign.Donations.Any())
+                    return Json(new { success = false, message = "Cannot delete campaign with existing donations" });
+
+                _context.Campaigns.Remove(campaign);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Campaign deleted successfully!" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error: " + ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CampaignDonations(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null) return RedirectToAction("Index");
+
+            var campaign = await _context.Campaigns
+                .Include(c => c.Donations)
+                .ThenInclude(d => d.Donor)
+                .FirstOrDefaultAsync(c => c.Id == id && c.NGOId == ngo.Id);
+
+            if (campaign == null)
+            {
+                TempData["ErrorMessage"] = "Campaign not found.";
+                return RedirectToAction(nameof(Campaigns));
+            }
+
+            ViewBag.TotalDonations = campaign.Donations.Count;
+            ViewBag.TotalAmount = campaign.Donations.Sum(d => d.Amount);
+            ViewBag.CampaignTitle = campaign.Title;
+
+            return View(campaign.Donations.OrderByDescending(d => d.DonatedAt).ToList());
+        }
     }
 }

@@ -797,10 +797,204 @@ namespace CharityMain.Controllers
             }
         }
 
-        // ===== SETTINGS =====
-        public IActionResult Settings()
+        // ===== ADMIN ROLE MANAGEMENT =====
+        [HttpPost]
+        public async Task<IActionResult> MakeAdmin(string email)
         {
-            return View();
+            try
+            {
+                if (string.IsNullOrWhiteSpace(email))
+                {
+                    return Json(new { success = false, message = "Email is required." });
+                }
+
+                var user = await _userManager.FindByEmailAsync(email.Trim());
+                if (user == null)
+                {
+                    return Json(new { success = false, message = "User not found with this email." });
+                }
+
+                // Check if user is already an admin
+                var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
+                if (isAdmin)
+                {
+                    return Json(new { success = false, message = "This user is already an administrator." });
+                }
+
+                // Get current roles
+                var currentRoles = await _userManager.GetRolesAsync(user);
+
+                // Add Admin role
+                var result = await _userManager.AddToRoleAsync(user, "Admin");
+
+                if (result.Succeeded)
+                {
+                    // Update UserRolesSummary table
+                    var summaryEntry = await _context.UserRolesSummary
+                        .FirstOrDefaultAsync(u => u.UserId == user.Id);
+
+                    if (summaryEntry != null)
+                    {
+                        summaryEntry.RoleName = "Admin";
+                        await _context.SaveChangesAsync();
+                    }
+                    else
+                    {
+                        // Add new entry if doesn't exist
+                        _context.UserRolesSummary.Add(new UserRolesSummary
+                        {
+                            UserId = user.Id,
+                            UserEmail = user.Email,
+                            UserName = $"{user.FirstName} {user.LastName}",
+                            RoleName = "Admin",
+                            CreatedAt = DateTime.UtcNow
+                        });
+                        await _context.SaveChangesAsync();
+                    }
+
+                    return Json(new
+                    {
+                        success = true,
+                        message = $"{user.FirstName} {user.LastName} has been granted administrator access.",
+                        userName = $"{user.FirstName} {user.LastName}",
+                        userEmail = user.Email
+                    });
+                }
+
+                return Json(new { success = false, message = "Failed to grant admin access." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RemoveAdmin(string userId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    return Json(new { success = false, message = "User ID is required." });
+                }
+
+                var user = await _userManager.FindByIdAsync(userId);
+                if (user == null)
+                {
+                    return Json(new { success = false, message = "User not found." });
+                }
+
+                // Prevent removing the current admin (yourself)
+                var currentUser = await _userManager.GetUserAsync(User);
+                if (currentUser.Id == userId)
+                {
+                    return Json(new { success = false, message = "You cannot remove your own admin access." });
+                }
+
+                // Check if user is an admin
+                var isAdmin = await _userManager.IsInRoleAsync(user, "Admin");
+                if (!isAdmin)
+                {
+                    return Json(new { success = false, message = "This user is not an administrator." });
+                }
+
+                // Remove Admin role
+                var result = await _userManager.RemoveFromRoleAsync(user, "Admin");
+
+                if (result.Succeeded)
+                {
+                    // Assign default "Volunteer" role
+                    await _userManager.AddToRoleAsync(user, "Volunteer");
+
+                    // Update UserRolesSummary table
+                    var summaryEntry = await _context.UserRolesSummary
+                        .FirstOrDefaultAsync(u => u.UserId == user.Id);
+
+                    if (summaryEntry != null)
+                    {
+                        summaryEntry.RoleName = "Volunteer";
+                        await _context.SaveChangesAsync();
+                    }
+
+                    return Json(new
+                    {
+                        success = true,
+                        message = $"{user.FirstName} {user.LastName}'s administrator access has been revoked.",
+                        userName = $"{user.FirstName} {user.LastName}"
+                    });
+                }
+
+                return Json(new { success = false, message = "Failed to remove admin access." });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        // ===== SETTINGS =====
+        // ===== SETTINGS =====
+        public async Task<IActionResult> Settings()
+        {
+            // Try to get existing settings
+            var settings = await _context.SystemSettings.FirstOrDefaultAsync();
+
+            // If no settings exist, create default ones
+            if (settings == null)
+            {
+                settings = new SystemSettings();
+                _context.SystemSettings.Add(settings);
+                await _context.SaveChangesAsync();
+            }
+
+            return View(settings);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Settings(SystemSettings model)
+        {
+            if (ModelState.IsValid)
+            {
+                var settings = await _context.SystemSettings.FirstOrDefaultAsync();
+
+                if (settings == null)
+                {
+                    _context.SystemSettings.Add(model);
+                }
+                else
+                {
+                    settings.SystemName = model.SystemName;
+                    settings.AdminEmail = model.AdminEmail;
+                    settings.SupportEmail = model.SupportEmail;
+                    settings.TimeZone = model.TimeZone;
+                    settings.SmtpServer = model.SmtpServer;
+                    settings.SmtpPort = model.SmtpPort;
+                    settings.SmtpUsername = model.SmtpUsername;
+                    settings.SmtpPassword = model.SmtpPassword;
+                    settings.EnableSSL = model.EnableSSL;
+                    settings.EnableEmailNotifications = model.EnableEmailNotifications;
+                    settings.NGOApprovalNotifications = model.NGOApprovalNotifications;
+                    settings.NewUserRegistrationNotifications = model.NewUserRegistrationNotifications;
+                    settings.NewOpportunityNotifications = model.NewOpportunityNotifications;
+                    settings.SystemAlerts = model.SystemAlerts;
+                    settings.MinimumPasswordLength = model.MinimumPasswordLength;
+                    settings.RequireDigitInPassword = model.RequireDigitInPassword;
+                    settings.RequireUppercaseLetter = model.RequireUppercaseLetter;
+                    settings.RequireSpecialCharacter = model.RequireSpecialCharacter;
+                    settings.SessionTimeout = model.SessionTimeout;
+                    settings.MaintenanceMode = model.MaintenanceMode;
+                    settings.LastUpdated = DateTime.Now;
+
+                    _context.SystemSettings.Update(settings);
+                }
+
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Settings updated successfully!";
+                return RedirectToAction(nameof(Settings));
+            }
+
+            return View(model);
         }
     }
 }
