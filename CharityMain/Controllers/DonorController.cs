@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CharityMain.Controllers
 {
-    [Authorize(Roles = "Donor")]
+    [Authorize(Roles = "Donor,Volunteer")]
     public class DonorController : Controller
     {
         private readonly ApplicationDbContext _context;

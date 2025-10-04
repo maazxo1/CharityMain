@@ -41,12 +41,17 @@ namespace CharityMain.Controllers
             var pendingApplications = await _context.Applications
                 .CountAsync(a => a.VolunteerId == userId && a.Status == ApplicationStatus.Pending);
 
+            var completedOpportunities = await _context.Applications
+                .CountAsync(a => a.VolunteerId == userId &&
+                           a.Status == ApplicationStatus.Approved &&
+                           a.Opportunity.Status == OpportunityStatus.Completed);
+
             var totalHoursLogged = await _context.VolunteerHours
                 .Where(vh => vh.Application.VolunteerId == userId && vh.IsVerified)
                 .SumAsync(vh => (decimal?)vh.HoursLogged) ?? 0;
 
-            // Get recent applications
-            var recentApplications = await _context.Applications
+            // Get recent applications (Recent Activity)
+            var recentActivity = await _context.Applications
                 .Include(a => a.Opportunity)
                     .ThenInclude(o => o.NGO)
                 .Where(a => a.VolunteerId == userId)
@@ -54,7 +59,7 @@ namespace CharityMain.Controllers
                 .Take(5)
                 .ToListAsync();
 
-            // Get upcoming opportunities (approved applications)
+            // Get upcoming opportunities (approved applications with future dates)
             var upcomingOpportunities = await _context.Applications
                 .Include(a => a.Opportunity)
                     .ThenInclude(o => o.NGO)
@@ -62,6 +67,18 @@ namespace CharityMain.Controllers
                        a.Status == ApplicationStatus.Approved &&
                        a.Opportunity.StartDate > DateTime.Now)
                 .OrderBy(a => a.Opportunity.StartDate)
+                .Take(3)
+                .Select(a => a.Opportunity)
+                .ToListAsync();
+
+            // Get featured campaigns for volunteers to explore
+            var featuredCampaigns = await _context.Campaigns
+                .Include(c => c.NGO)
+                .Include(c => c.Donations)
+                .Where(c => c.IsActive &&
+                           c.EndDate > DateTime.Now &&
+                           c.NGO.IsApproved)
+                .OrderByDescending(c => c.CreatedAt)
                 .Take(3)
                 .ToListAsync();
 
@@ -74,10 +91,12 @@ namespace CharityMain.Controllers
             ViewBag.TotalApplications = totalApplications;
             ViewBag.ApprovedApplications = approvedApplications;
             ViewBag.PendingApplications = pendingApplications;
+            ViewBag.CompletedOpportunities = completedOpportunities;
             ViewBag.TotalHours = totalHoursLogged;
             ViewBag.ImpactScore = impactScore;
-            ViewBag.RecentApplications = recentApplications;
+            ViewBag.RecentActivity = recentActivity;
             ViewBag.UpcomingOpportunities = upcomingOpportunities;
+            ViewBag.FeaturedCampaigns = featuredCampaigns;
             ViewBag.MemberSince = user.CreatedAt.ToString("MMMM yyyy");
 
             return View();
@@ -146,6 +165,57 @@ namespace CharityMain.Controllers
             ViewBag.TotalOpportunities = opportunities.Count;
 
             return View(opportunities);
+        }
+
+        // ===== BROWSE CAMPAIGNS =====
+        public async Task<IActionResult> BrowseCampaigns(string search = "", string category = "")
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            // Get all active campaigns from approved NGOs
+            var campaignsQuery = _context.Campaigns
+                .Include(c => c.NGO)
+                .Include(c => c.Donations)
+                .Where(c => c.IsActive &&
+                           c.EndDate > DateTime.Now &&
+                           c.NGO.IsApproved)
+                .AsQueryable();
+
+            // Apply search filter
+            if (!string.IsNullOrEmpty(search))
+            {
+                campaignsQuery = campaignsQuery.Where(c =>
+                    c.Title.Contains(search) ||
+                    c.Description.Contains(search) ||
+                    c.NGO.OrganizationName.Contains(search));
+            }
+
+            // Apply category filter
+            if (!string.IsNullOrEmpty(category))
+            {
+                campaignsQuery = campaignsQuery.Where(c => c.Category == category);
+            }
+
+            var campaigns = await campaignsQuery
+                .OrderByDescending(c => c.CreatedAt)
+                .ToListAsync();
+
+            // Get unique categories for filter dropdown
+            ViewBag.Categories = await _context.Campaigns
+                .Where(c => c.IsActive &&
+                           c.NGO.IsApproved &&
+                           !string.IsNullOrEmpty(c.Category))
+                .Select(c => c.Category)
+                .Distinct()
+                .ToListAsync() ?? new List<string>();
+
+            // Pass current filter values
+            ViewBag.CurrentSearch = search ?? "";
+            ViewBag.CurrentCategory = category ?? "";
+            ViewBag.TotalCampaigns = campaigns.Count;
+
+            return View(campaigns);
         }
 
         // ===== OPPORTUNITY DETAILS =====
@@ -330,7 +400,6 @@ namespace CharityMain.Controllers
         }
 
         // ===== MY HOURS =====
-        // ===== MY HOURS =====
         public async Task<IActionResult> MyHours()
         {
             var user = await _userManager.GetUserAsync(User);
@@ -502,7 +571,6 @@ namespace CharityMain.Controllers
         }
 
         // ===== UPDATE PROFILE =====
-        // ===== UPDATE PROFILE =====
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateProfile(string firstName, string lastName,
@@ -549,6 +617,7 @@ namespace CharityMain.Controllers
                 return RedirectToAction("Profile");
             }
         }
+
         // ===== HELPER METHOD =====
         private int CalculateImpactScore(decimal totalHours, int approvedApplications)
         {

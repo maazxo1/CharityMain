@@ -1205,6 +1205,8 @@ namespace CharityMain.Controllers
             return View(campaigns);
         }
 
+        // ===== CREATE CAMPAIGN =====
+
         [HttpGet]
         public async Task<IActionResult> CreateCampaign()
         {
@@ -1223,7 +1225,7 @@ namespace CharityMain.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateCampaign([FromBody] Campaign model)
+        public async Task<IActionResult> CreateCampaign(Campaign model, IFormFile? CampaignImage)
         {
             try
             {
@@ -1234,16 +1236,9 @@ namespace CharityMain.Controllers
                 if (ngo == null || !ngo.IsApproved)
                     return Json(new { success = false, message = "NGO not approved" });
 
-                // DEBUG: Log what we received
-                System.Diagnostics.Debug.WriteLine($"Title received: '{model.Title}'");
-                System.Diagnostics.Debug.WriteLine($"Description received: '{model.Description}'");
-
-                // Remove ModelState validation temporarily to see what's coming through
-                ModelState.Clear();
-
-                // Manual validation
+                // Validation
                 if (string.IsNullOrWhiteSpace(model.Title))
-                    return Json(new { success = false, message = "Title is required - value was: " + (model.Title ?? "NULL") });
+                    return Json(new { success = false, message = "Title is required" });
 
                 if (string.IsNullOrWhiteSpace(model.Description))
                     return Json(new { success = false, message = "Description is required" });
@@ -1256,6 +1251,36 @@ namespace CharityMain.Controllers
 
                 if (model.StartDate < DateTime.Now.Date)
                     return Json(new { success = false, message = "Start date cannot be in the past" });
+
+                // Handle Image Upload
+                if (CampaignImage != null && CampaignImage.Length > 0)
+                {
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                    var extension = Path.GetExtension(CampaignImage.FileName).ToLower();
+
+                    if (!allowedExtensions.Contains(extension))
+                    {
+                        return Json(new { success = false, message = "Only JPG and PNG images are allowed" });
+                    }
+
+                    if (CampaignImage.Length > 5 * 1024 * 1024) // 5MB
+                    {
+                        return Json(new { success = false, message = "Image size must be less than 5MB" });
+                    }
+
+                    var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "campaigns");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var uniqueFileName = $"{Guid.NewGuid()}{extension}";
+                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await CampaignImage.CopyToAsync(fileStream);
+                    }
+
+                    model.ImageUrl = $"/Uploads/campaigns/{uniqueFileName}";
+                }
 
                 model.NGOId = ngo.Id;
                 model.CurrentAmount = 0;
@@ -1272,6 +1297,8 @@ namespace CharityMain.Controllers
                 return Json(new { success = false, message = "Error: " + ex.Message });
             }
         }
+
+        // ===== EDIT CAMPAIGN =====
 
         [HttpGet]
         public async Task<IActionResult> EditCampaign(int id)
@@ -1295,7 +1322,7 @@ namespace CharityMain.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateCampaign(Campaign model)
+        public async Task<IActionResult> UpdateCampaign(Campaign model, IFormFile? CampaignImage, bool RemoveImage = false)
         {
             try
             {
@@ -1312,11 +1339,68 @@ namespace CharityMain.Controllers
                     return Json(new { success = false, message = "Campaign not found or access denied" });
 
                 // Validation
+                if (string.IsNullOrWhiteSpace(model.Title))
+                    return Json(new { success = false, message = "Title is required" });
+
+                if (string.IsNullOrWhiteSpace(model.Description))
+                    return Json(new { success = false, message = "Description is required" });
+
                 if (model.GoalAmount <= 0)
                     return Json(new { success = false, message = "Goal amount must be greater than 0" });
 
                 if (model.EndDate <= model.StartDate)
                     return Json(new { success = false, message = "End date must be after start date" });
+
+                // Handle Image Removal
+                if (RemoveImage && !string.IsNullOrEmpty(campaign.ImageUrl))
+                {
+                    var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", campaign.ImageUrl.TrimStart('/'));
+                    if (System.IO.File.Exists(oldImagePath))
+                    {
+                        System.IO.File.Delete(oldImagePath);
+                    }
+                    campaign.ImageUrl = null;
+                }
+
+                // Handle Image Upload
+                if (CampaignImage != null && CampaignImage.Length > 0)
+                {
+                    var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                    var extension = Path.GetExtension(CampaignImage.FileName).ToLower();
+
+                    if (!allowedExtensions.Contains(extension))
+                    {
+                        return Json(new { success = false, message = "Only JPG and PNG images are allowed" });
+                    }
+
+                    if (CampaignImage.Length > 5 * 1024 * 1024) // 5MB
+                    {
+                        return Json(new { success = false, message = "Image size must be less than 5MB" });
+                    }
+
+                    // Delete old image if exists
+                    if (!string.IsNullOrEmpty(campaign.ImageUrl))
+                    {
+                        var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", campaign.ImageUrl.TrimStart('/'));
+                        if (System.IO.File.Exists(oldImagePath))
+                        {
+                            System.IO.File.Delete(oldImagePath);
+                        }
+                    }
+
+                    var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "campaigns");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var uniqueFileName = $"{Guid.NewGuid()}{extension}";
+                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                    using (var fileStream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await CampaignImage.CopyToAsync(fileStream);
+                    }
+
+                    campaign.ImageUrl = $"/Uploads/campaigns/{uniqueFileName}";
+                }
 
                 // Update fields
                 campaign.Title = model.Title;
@@ -1325,7 +1409,6 @@ namespace CharityMain.Controllers
                 campaign.StartDate = model.StartDate;
                 campaign.EndDate = model.EndDate;
                 campaign.Category = model.Category;
-                campaign.ImageUrl = model.ImageUrl;
 
                 await _context.SaveChangesAsync();
 

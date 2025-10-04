@@ -79,8 +79,25 @@
                 }
             </div>
 
+            <!-- Filter Section -->
+            <div style="background: white; border-radius: 16px; padding: 20px 32px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <div style="display: flex; align-items: center; gap: 24px;">
+                    <span style="font-weight: 600; color: #1a1a1a; font-size: 16px;">
+                        <i class="fas fa-filter" style="margin-right: 8px; color: #6366f1;"></i>Show:
+                    </span>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+                        <input type="checkbox" id="showCampaigns" checked style="width: 18px; height: 18px; cursor: pointer;">
+                        <span style="color: #4a5568; font-size: 15px;">Fundraising Campaigns</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+                        <input type="checkbox" id="showOpportunities" checked style="width: 18px; height: 18px; cursor: pointer;">
+                        <span style="color: #4a5568; font-size: 15px;">Volunteer Opportunities</span>
+                    </label>
+                </div>
+            </div>
+
             <!-- Fundraising Campaigns Section -->
-            <div style="background: white; border-radius: 16px; padding: 32px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <div id="campaignsSection" style="background: white; border-radius: 16px; padding: 32px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                 <h2 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 24px;">
                     <i class="fas fa-donate" style="color: #ec4899; margin-right: 10px;"></i>Fundraising Campaigns
                 </h2>
@@ -167,7 +184,7 @@
             </div>
 
             <!-- Volunteer Opportunities Section -->
-            <div style="background: white; border-radius: 16px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <div id="opportunitiesSection" style="background: white; border-radius: 16px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                 <h2 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 24px;">
                     <i class="fas fa-hands-helping" style="color: #6366f1; margin-right: 10px;"></i>Volunteer Opportunities
                 </h2>
@@ -347,3 +364,21 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 </style>
+
+<script>
+    // Filter functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const showCampaignsCheckbox = document.getElementById('showCampaigns');
+        const showOpportunitiesCheckbox = document.getElementById('showOpportunities');
+        const campaignsSection = document.getElementById('campaignsSection');
+        const opportunitiesSection = document.getElementById('opportunitiesSection');
+
+        function updateVisibility() {
+            campaignsSection.style.display = showCampaignsCheckbox.checked ? 'block' : 'none';
+            opportunitiesSection.style.display = showOpportunitiesCheckbox.checked ? 'block' : 'none';
+        }
+
+        showCampaignsCheckbox.addEventListener('change', updateVisibility);
+        showOpportunitiesCheckbox.addEventListener('change', updateVisibility);
+    });
+</script>

@@ -5,231 +5,970 @@
     Layout = "_Layout";
 }
 
-<div class="container mt-4">
-    <!-- Header -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <h1 class="text-primary">
-                <i class="fas fa-file-alt"></i> My Applications
-            </h1>
-            <p class="text-muted">Track all your volunteer applications and their status</p>
+<div class="applications-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="icon-badge">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div>
+                    <h1>My Applications</h1>
+                    <p>Track all your volunteer applications and their status</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="@Url.Action("BrowseOpportunities")" class="btn btn-primary-custom">
+                    <i class="fas fa-search"></i> Browse Opportunities
+                </a>
+                <a href="@Url.Action("Index")" class="btn btn-secondary-custom">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
         </div>
     </div>
 
     <!-- Success/Error Messages -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-success-custom">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-danger-custom">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>@TempData["ErrorMessage"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
     }
 
     <!-- Statistics Cards -->
-    <div class="row mb-4">
-        <div class="col-md-3 mb-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body text-center">
-                    <i class="fas fa-file-alt fa-2x mb-2"></i>
-                    <h3>@ViewBag.TotalApplications</h3>
-                    <p class="mb-0">Total Applications</p>
-                </div>
+    <div class="stats-grid">
+        <div class="stat-card card-blue">
+            <div class="stat-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@ViewBag.TotalApplications</div>
+                <div class="stat-label">Total Applications</div>
             </div>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <i class="fas fa-clock fa-2x mb-2"></i>
-                    <h3>@ViewBag.PendingApplications</h3>
-                    <p class="mb-0">Pending Review</p>
-                </div>
+        <div class="stat-card card-orange">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@ViewBag.PendingApplications</div>
+                <div class="stat-label">Pending Review</div>
             </div>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <i class="fas fa-check-circle fa-2x mb-2"></i>
-                    <h3>@ViewBag.ApprovedApplications</h3>
-                    <p class="mb-0">Approved</p>
-                </div>
+        <div class="stat-card card-green">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@ViewBag.ApprovedApplications</div>
+                <div class="stat-label">Approved</div>
             </div>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card bg-danger text-white">
-                <div class="card-body text-center">
-                    <i class="fas fa-times-circle fa-2x mb-2"></i>
-                    <h3>@ViewBag.RejectedApplications</h3>
-                    <p class="mb-0">Rejected</p>
-                </div>
+        <div class="stat-card card-red">
+            <div class="stat-icon">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@ViewBag.RejectedApplications</div>
+                <div class="stat-label">Rejected</div>
             </div>
         </div>
     </div>
 
-    <!-- Applications List -->
-    @if (Model.Any())
-    {
-        <div class="row">
-            @foreach (var application in Model)
-            {
-                var statusClass = application.Status switch
-                {
-                    ApplicationStatus.Pending => "warning",
-                    ApplicationStatus.Approved => "success",
-                    ApplicationStatus.Rejected => "danger",
-                    ApplicationStatus.Withdrawn => "secondary",
-                    _ => "secondary"
-                };
+    <!-- Applications Section -->
+    <div class="applications-section">
+        <div class="section-header">
+            <h2><i class="fas fa-list"></i> All Applications</h2>
+        </div>
 
-                var statusIcon = application.Status switch
+        @if (Model.Any())
+        {
+            <div class="applications-grid">
+                @foreach (var application in Model)
                 {
-                    ApplicationStatus.Pending => "fa-clock",
-                    ApplicationStatus.Approved => "fa-check-circle",
-                    ApplicationStatus.Rejected => "fa-times-circle",
-                    ApplicationStatus.Withdrawn => "fa-minus-circle",
-                    _ => "fa-question-circle"
-                };
+                    var statusClass = application.Status switch
+                    {
+                        ApplicationStatus.Pending => "warning",
+                        ApplicationStatus.Approved => "success",
+                        ApplicationStatus.Rejected => "danger",
+                        ApplicationStatus.Withdrawn => "secondary",
+                        _ => "secondary"
+                    };
 
-                <div class="col-lg-6 mb-4">
-                    <div class="card h-100 border-@statusClass">
-                        <div class="card-header bg-@statusClass text-white">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h6 class="mb-0">
-                                    <i class="fas @statusIcon"></i> @application.Status
-                                </h6>
-                                <small>Applied: @application.ApplicationDate.ToString("MMM dd, yyyy")</small>
+                    var statusIcon = application.Status switch
+                    {
+                        ApplicationStatus.Pending => "fa-clock",
+                        ApplicationStatus.Approved => "fa-check-circle",
+                        ApplicationStatus.Rejected => "fa-times-circle",
+                        ApplicationStatus.Withdrawn => "fa-minus-circle",
+                        _ => "fa-question-circle"
+                    };
+
+                    <div class="application-card">
+                        <div class="card-header-custom">
+                            <div class="status-badge badge-@statusClass">
+                                <i class="fas @statusIcon"></i>
+                                @application.Status
+                            </div>
+                            <div class="card-date">
+                                <i class="fas fa-calendar-plus"></i>
+                                @application.ApplicationDate.ToString("MMM dd, yyyy")
                             </div>
                         </div>
 
-                        <div class="card-body">
-                            <h5 class="card-title text-primary">@application.Opportunity.Title</h5>
+                        <div class="card-body-custom">
+                            <h3 class="application-title">@application.Opportunity.Title</h3>
 
-                            <div class="mb-2">
-                                <strong><i class="fas fa-building text-muted"></i> @application.Opportunity.NGO.OrganizationName</strong>
-                            </div>
-
-                            <div class="mb-2">
-                                <small class="text-muted">
-                                    <i class="fas fa-map-marker-alt"></i> @application.Opportunity.Location
-                                </small>
-                            </div>
-
-                            <div class="mb-2">
-                                <small class="text-muted">
+                            <div class="application-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-building"></i>
+                                    <span>@application.Opportunity.NGO.OrganizationName</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>@application.Opportunity.Location</span>
+                                </div>
+                                <div class="detail-item">
                                     <i class="fas fa-calendar"></i>
-                                    @application.Opportunity.StartDate.ToString("MMM dd") - @application.Opportunity.EndDate.ToString("MMM dd, yyyy")
-                                </small>
+                                    <span>@application.Opportunity.StartDate.ToString("MMM dd") - @application.Opportunity.EndDate.ToString("MMM dd, yyyy")</span>
+                                </div>
                             </div>
 
                             @if (!string.IsNullOrEmpty(application.WhyInterested))
                             {
-                                <div class="mb-2">
-                                    <small><strong>Your Message:</strong></small>
-                                    <p class="small text-muted">
-                                        @(application.WhyInterested.Length > 100
-                                                                    ? application.WhyInterested.Substring(0, 100) + "..."
-                                                                    : application.WhyInterested)
-                        </p>
-                    </div>
-                                        }
+                                <div class="application-message">
+                                    <strong>Your Message:</strong>
+                                    <p>@(application.WhyInterested.Length > 150 ? application.WhyInterested.Substring(0, 150) + "..." : application.WhyInterested)</p>
+                                </div>
+                            }
 
                             @if (application.Status == ApplicationStatus.Approved && application.ApprovedAt.HasValue)
                             {
-                                <div class="alert alert-success small mb-2">
-                                    <i class="fas fa-check"></i> Approved on @application.ApprovedAt.Value.ToString("MMM dd, yyyy")
+                                <div class="approved-info">
+                                    <i class="fas fa-check-circle"></i>
+                                    Approved on @application.ApprovedAt.Value.ToString("MMM dd, yyyy")
                                 </div>
                             }
                         </div>
 
-                        <div class="card-footer bg-transparent">
-                            <div class="d-flex gap-2">
-                                <a href="@Url.Action("ApplicationDetails", new { id = application.Id })"
-                                   class="btn btn-outline-primary btn-sm flex-fill">
-                                    <i class="fas fa-eye"></i> View Details
+                        <div class="card-footer-custom">
+                            <div class="action-buttons-primary">
+                                <a href="@Url.Action("ApplicationDetails", new { id = application.Id })" class="btn-action btn-view">
+                                    <i class="fas fa-eye"></i>
+                                    <span>View Details</span>
                                 </a>
 
-                                <a href="@Url.Action("OpportunityDetails", new { id = application.OpportunityId })"
-                                   class="btn btn-outline-info btn-sm flex-fill">
-                                    <i class="fas fa-external-link-alt"></i> View Opportunity
+                                <a href="@Url.Action("OpportunityDetails", new { id = application.OpportunityId })" class="btn-action btn-opportunity">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    <span>View Opportunity</span>
                                 </a>
 
                                 @if (application.Status == ApplicationStatus.Pending)
                                 {
-                                    <button type="button" class="btn btn-outline-danger btn-sm flex-fill"
-                                            data-bs-toggle="modal" data-bs-target="#withdrawModal-@application.Id">
-                                        <i class="fas fa-times"></i> Withdraw
+                                    <button class="btn-action btn-withdraw" onclick="showWithdrawModal(@application.Id, '@application.Opportunity.Title', '@application.Opportunity.NGO.OrganizationName')">
+                                        <i class="fas fa-times"></i>
+                                        <span>Withdraw</span>
                                     </button>
                                 }
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Withdraw Modal -->
-                @if (application.Status == ApplicationStatus.Pending)
-                {
-                    <div class="modal fade" id="withdrawModal-@application.Id" tabindex="-1">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Withdraw Application</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <p>Are you sure you want to withdraw your application for:</p>
-                                    <p><strong>@application.Opportunity.Title</strong> at @application.Opportunity.NGO.OrganizationName?</p>
-                                    <div class="alert alert-warning">
-                                        <i class="fas fa-exclamation-triangle"></i>
-                                        This action cannot be undone. You'll need to reapply if you change your mind.
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                    <form asp-action="WithdrawApplication" method="post" class="d-inline">
-                                        <input type="hidden" name="applicationId" value="@application.Id" />
-                                        <button type="submit" class="btn btn-danger">
-                                            <i class="fas fa-times"></i> Withdraw Application
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 }
-            }
-        </div>
-    }
-    else
-    {
-        <!-- No Applications -->
-        <div class="row">
-            <div class="col-12 text-center py-5">
-                <i class="fas fa-file-alt fa-4x text-muted mb-3"></i>
-                <h4 class="text-muted">No Applications Yet</h4>
-                <p class="text-muted">You haven't submitted any volunteer applications yet.</p>
-                <a href="@Url.Action("BrowseOpportunities")" class="btn btn-primary btn-lg">
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h3>No Applications Yet</h3>
+                <p>You haven't submitted any volunteer applications yet.</p>
+                <a href="@Url.Action("BrowseOpportunities")" class="btn btn-primary-custom btn-large">
                     <i class="fas fa-search"></i> Browse Opportunities
                 </a>
             </div>
-        </div>
-    }
-
-    <!-- Navigation -->
-    <div class="row mt-4">
-        <div class="col-12">
-            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left"></i> Back to Dashboard
-            </a>
-        </div>
+        }
     </div>
 </div>
+
+<!-- Withdraw Modal -->
+<div class="modal-overlay" id="withdrawModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Withdraw Application</h3>
+            <button class="modal-close" onclick="closeWithdrawModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form id="withdrawForm" method="post" action="@Url.Action("WithdrawApplication")">
+            @Html.AntiForgeryToken()
+            <div class="modal-body">
+                <p>Are you sure you want to withdraw your application for:</p>
+                <p><strong id="opportunityTitle"></strong> at <span id="ngoName"></span></p>
+                <div class="modal-warning">
+                    <i class="fas fa-info-circle"></i>
+                    <span>This action cannot be undone. You'll need to reapply if you change your mind.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary-custom" onclick="closeWithdrawModal()">Cancel</button>
+                <button type="submit" class="btn btn-danger-custom">
+                    <i class="fas fa-times"></i> Withdraw Application
+                </button>
+            </div>
+            <input type="hidden" name="applicationId" id="applicationIdInput" />
+        </form>
+    </div>
+</div>
+
+<script>
+    function showWithdrawModal(applicationId, title, ngoName) {
+        document.getElementById('opportunityTitle').textContent = title;
+        document.getElementById('ngoName').textContent = ngoName;
+        document.getElementById('applicationIdInput').value = applicationId;
+        document.getElementById('withdrawModal').classList.add('active');
+    }
+
+    function closeWithdrawModal() {
+        document.getElementById('withdrawModal').classList.remove('active');
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('withdrawModal')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeWithdrawModal();
+        }
+    });
+
+    // Auto-hide alerts after 5 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => alert.remove(), 300);
+            }, 5000);
+        });
+    });
+</script>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .applications-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        background: #f8fafc;
+        min-height: 100vh;
+    }
+
+    /* Header Section */
+    .page-header {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .icon-badge {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.75rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .header-left p {
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .btn-primary-custom {
+        background: #3b82f6;
+        color: white;
+    }
+
+        .btn-primary-custom:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        }
+
+    .btn-secondary-custom {
+        background: #64748b;
+        color: white;
+    }
+
+        .btn-secondary-custom:hover {
+            background: #475569;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(100, 116, 139, 0.3);
+        }
+
+    .btn-danger-custom {
+        background: #ef4444;
+        color: white;
+    }
+
+        .btn-danger-custom:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(239, 68, 68, 0.3);
+        }
+
+    .btn-large {
+        padding: 1rem 2rem;
+        font-size: 1.05rem;
+    }
+
+    /* Alerts */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+        .alert i {
+            font-size: 1.25rem;
+        }
+
+    .alert-success-custom {
+        background: #d1fae5;
+        color: #065f46;
+        border-left: 4px solid #10b981;
+    }
+
+    .alert-danger-custom {
+        background: #fee2e2;
+        color: #991b1b;
+        border-left: 4px solid #ef4444;
+    }
+
+    .alert-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: inherit;
+        opacity: 0.6;
+        transition: opacity 0.3s;
+    }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+    /* Statistics Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .card-blue .stat-icon {
+        background: #dbeafe;
+        color: #3b82f6;
+    }
+
+    .card-orange .stat-icon {
+        background: #fed7aa;
+        color: #f59e0b;
+    }
+
+    .card-green .stat-icon {
+        background: #d1fae5;
+        color: #10b981;
+    }
+
+    .card-red .stat-icon {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-top: 0.25rem;
+    }
+
+    /* Applications Section */
+    .applications-section {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+    /* Applications Grid */
+    .applications-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .application-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .application-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            border-color: #cbd5e1;
+        }
+
+    .card-header-custom {
+        padding: 1.25rem 1.5rem;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .badge-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-warning {
+        background: #fed7aa;
+        color: #92400e;
+    }
+
+    .badge-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-secondary {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    .card-date {
+        color: #64748b;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .card-body-custom {
+        padding: 1.5rem;
+        flex: 1;
+    }
+
+    .application-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+
+    .application-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+        .detail-item i {
+            color: #94a3b8;
+            width: 16px;
+        }
+
+    .application-message {
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+
+        .application-message strong {
+            display: block;
+            color: #1e293b;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .application-message p {
+            color: #64748b;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+    .approved-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem;
+        background: #d1fae5;
+        border-radius: 8px;
+        color: #065f46;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .card-footer-custom {
+        padding: 1.25rem 1.5rem;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .action-buttons-primary {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        flex: 1;
+        min-width: 120px;
+        padding: 0.65rem 1rem;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #475569;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+    .btn-view:hover {
+        background: #dbeafe;
+        color: #1e40af;
+        border-color: #3b82f6;
+    }
+
+    .btn-opportunity:hover {
+        background: #cffafe;
+        color: #0e7490;
+        border-color: #06b6d4;
+    }
+
+    .btn-withdraw:hover {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #ef4444;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.75rem;
+    }
+
+    .empty-state p {
+        color: #64748b;
+        font-size: 1.05rem;
+        margin-bottom: 2rem;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s;
+        backdrop-filter: blur(4px);
+    }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    .modal-container {
+        background: white;
+        border-radius: 16px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        transform: scale(0.9);
+        transition: transform 0.3s;
+    }
+
+    .modal-overlay.active .modal-container {
+        transform: scale(1);
+    }
+
+    .modal-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fee2e2;
+        border-radius: 16px 16px 0 0;
+    }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #991b1b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0;
+        }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.25rem;
+        color: #991b1b;
+        cursor: pointer;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: background 0.3s;
+    }
+
+        .modal-close:hover {
+            background: rgba(153, 27, 27, 0.1);
+        }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+        .modal-body p {
+            color: #475569;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+    .modal-warning {
+        padding: 1rem;
+        background: #fffbeb;
+        border-left: 4px solid #f59e0b;
+        border-radius: 8px;
+        display: flex;
+        gap: 0.75rem;
+        align-items: start;
+    }
+
+        .modal-warning i {
+            color: #f59e0b;
+            margin-top: 0.15rem;
+        }
+
+        .modal-warning span {
+            color: #92400e;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+    .modal-footer {
+        padding: 1.5rem 2rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        background: #f8fafc;
+        border-radius: 0 0 16px 16px;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 1200px) {
+        .applications-grid
+
+    {
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .applications-container
+
+    {
+        padding: 1rem;
+    }
+
+    .page-header {
+        padding: 1.5rem;
+    }
+
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .icon-badge {
+        width: 56px;
+        height: 56px;
+        font-size: 1.5rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .applications-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .applications-section {
+        padding: 1.5rem;
+    }
+
+    .action-buttons-primary {
+        flex-direction: column;
+    }
+
+    .btn-action {
+        flex: 1 1 100%;
+    }
+
+    .modal-container {
+        width: 95%;
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-footer {
+        padding: 1rem 1.5rem;
+        flex-direction: column;
+    }
+
+        .modal-footer .btn {
+            width: 100%;
+        }
+
+    }
+
+    @@media (max-width: 480px) {
+        .stat-card
+
+    {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+    }
+
+    }
+</style>

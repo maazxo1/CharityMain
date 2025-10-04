@@ -17,71 +17,77 @@
     </nav>
 
     <div class="main-container">
+        <!-- Image Preview Section -->
+        <div class="image-preview-section">
+            <div id="imagePreview" class="image-preview">
+                <div class="preview-placeholder">
+                    <i class="fas fa-image"></i>
+                    <p>Campaign Cover Image</p>
+                    <span>Upload an image to see preview</span>
+                </div>
+            </div>
+            <div class="image-upload-controls">
+                <label for="campaignImage" class="btn-upload">
+                    <i class="fas fa-cloud-upload-alt"></i> Choose Image
+                </label>
+                <input type="file" id="campaignImage" accept="image/*" style="display: none;">
+                <button type="button" id="removeImage" class="btn-remove" style="display: none;">
+                    <i class="fas fa-times"></i> Remove Image
+                </button>
+            </div>
+            <p class="upload-hint">Recommended: 1200x600px, Max 5MB (JPG, PNG)</p>
+        </div>
+
         <div class="form-container">
-            <form id="createCampaignForm">
+            <form id="createCampaignForm" enctype="multipart/form-data">
                 <div class="form-section">
                     <h3>Campaign Details</h3>
                     <p class="section-description">Provide basic information about your fundraising campaign</p>
 
                     <div class="form-group">
                         <label>Campaign Title <span class="required">*</span></label>
-                        <input type="text" name="title" class="form-input" placeholder="e.g., Education for 500 Underprivileged Children" required maxlength="200">
+                        <input type="text" name="Title" class="form-input" placeholder="e.g., Education for 500 Underprivileged Children" required maxlength="200">
                         <small>Make it clear and compelling (max 200 characters)</small>
                     </div>
 
                     <div class="form-group">
                         <label>Description <span class="required">*</span></label>
-                        <textarea name="description" class="form-input" rows="6" placeholder="Describe your campaign, its goals, and how donations will be used..." required></textarea>
+                        <textarea name="Description" class="form-input" rows="6" placeholder="Describe your campaign, its goals, and how donations will be used..." required></textarea>
                         <small>Be detailed and transparent about how funds will be used</small>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>Category <span class="required">*</span></label>
-                            <select name="category" class="form-input" required>
+                            <select name="Category" class="form-input" required>
                                 <option value="">Select Category</option>
                                 <option value="Education">Education</option>
                                 <option value="Health">Health</option>
                                 <option value="Environment">Environment</option>
-                                <option value="Poverty">Poverty Relief</option>
+                                <option value="Poverty">Poverty Alleviation</option>
                                 <option value="Animals">Animal Welfare</option>
                                 <option value="Emergency">Emergency Relief</option>
+                                <option value="Other">Other</option>
                             </select>
                         </div>
 
                         <div class="form-group">
                             <label>Goal Amount ($) <span class="required">*</span></label>
-                            <input type="number" name="goalAmount" class="form-input" placeholder="0.00" min="1" step="0.01" required>
-                            <small>Set a realistic fundraising goal</small>
+                            <input type="number" name="GoalAmount" class="form-input" placeholder="10000" required min="1" step="0.01">
+                            <small>Set a realistic fundraising target</small>
                         </div>
                     </div>
-                </div>
-
-                <div class="form-section">
-                    <h3>Campaign Timeline</h3>
-                    <p class="section-description">Set the duration for your campaign</p>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>Start Date <span class="required">*</span></label>
-                            <input type="date" name="startDate" class="form-input" required min="@DateTime.Now.ToString("yyyy-MM-dd")">
+                            <input type="date" name="StartDate" class="form-input" required min="@DateTime.Now.ToString("yyyy-MM-dd")">
                         </div>
 
                         <div class="form-group">
                             <label>End Date <span class="required">*</span></label>
-                            <input type="date" name="endDate" class="form-input" required min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")">
+                            <input type="date" name="EndDate" class="form-input" required min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")">
                         </div>
-                    </div>
-                </div>
-
-                <div class="form-section">
-                    <h3>Campaign Image (Optional)</h3>
-                    <p class="section-description">Add a compelling image to attract donors</p>
-
-                    <div class="form-group">
-                        <label>Image URL</label>
-                        <input type="url" name="imageUrl" class="form-input" placeholder="https://example.com/image.jpg">
-                        <small>Paste a link to your campaign image (recommended size: 1200x600px)</small>
                     </div>
                 </div>
 
@@ -100,10 +106,10 @@
             <div class="tips-card">
                 <h4><i class="fas fa-lightbulb"></i> Campaign Tips</h4>
                 <ul>
-                    <li>Use a clear, descriptive title</li>
-                    <li>Explain exactly how funds will be used</li>
+                    <li>Use a clear, high-quality cover image</li>
+                    <li>Write a compelling description</li>
                     <li>Set realistic, achievable goals</li>
-                    <li>Add a high-quality image</li>
+                    <li>Explain exactly how funds will be used</li>
                     <li>Update donors regularly</li>
                     <li>Share your campaign widely</li>
                 </ul>
@@ -113,135 +119,150 @@
                 <h4><i class="fas fa-chart-line"></i> Best Practices</h4>
                 <ul>
                     <li>Campaign duration: 30-90 days</li>
+                    <li>Image size: 1200x600px recommended</li>
                     <li>Goal amount: Specific and justified</li>
-                    <li>Description: 300-500 words</li>
-                    <li>Updates: At least weekly</li>
+                    <li>Updates: Weekly progress reports</li>
                 </ul>
             </div>
         </div>
     </div>
 </div>
 
-@section Scripts {
-    <script>
-        document.getElementById('createCampaignForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+<script>
+    let selectedImage = null;
 
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+    document.getElementById('campaignImage').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Validate file size (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image size must be less than 5MB');
+                e.target.value = '';
+                return;
+            }
 
-            const formData = new FormData(this);
-            const data = {
-                title: formData.get('title'),
-                description: formData.get('description'),
-                category: formData.get('category'),
-                goalAmount: parseFloat(formData.get('goalAmount')),
-                startDate: formData.get('startDate'),
-                endDate: formData.get('endDate'),
-                imageUrl: formData.get('imageUrl') || null
+            // Validate file type
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file');
+                e.target.value = '';
+                return;
+            }
+
+            selectedImage = file;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('imagePreview').style.backgroundImage = `url(${event.target.result})`;
+                document.getElementById('imagePreview').innerHTML = '';
+                document.getElementById('removeImage').style.display = 'inline-flex';
             };
+            reader.readAsDataURL(file);
+        }
+    });
 
-            try {
-                const response = await fetch('@Url.Action("CreateCampaign")', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(data)
-                });
+    document.getElementById('removeImage').addEventListener('click', function() {
+        selectedImage = null;
+        document.getElementById('campaignImage').value = '';
+        document.getElementById('imagePreview').style.backgroundImage = 'none';
+        document.getElementById('imagePreview').innerHTML = `
+            <div class="preview-placeholder">
+                <i class="fas fa-image"></i>
+                <p>Campaign Cover Image</p>
+                <span>Upload an image to see preview</span>
+            </div>
+        `;
+        this.style.display = 'none';
+    });
 
-                const result = await response.json();
+    document.getElementById('createCampaignForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
 
-                if (result.success) {
-                    alert(result.message);
-                    window.location.href = '@Url.Action("Campaigns")';
-                } else {
-                    alert(result.message);
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fas fa-rocket"></i> Create Campaign';
-                }
-            } catch (error) {
-                alert('Error creating campaign. Please try again.');
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+
+        try {
+            const formData = new FormData();
+            formData.append('Title', document.querySelector('[name="Title"]').value);
+            formData.append('Description', document.querySelector('[name="Description"]').value);
+            formData.append('Category', document.querySelector('[name="Category"]').value);
+            formData.append('GoalAmount', document.querySelector('[name="GoalAmount"]').value);
+            formData.append('StartDate', document.querySelector('[name="StartDate"]').value);
+            formData.append('EndDate', document.querySelector('[name="EndDate"]').value);
+
+            if (selectedImage) {
+                formData.append('CampaignImage', selectedImage);
+            }
+
+            const response = await fetch('@Url.Action("CreateCampaign")', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('✓ ' + result.message);
+                window.location.href = '@Url.Action("Campaigns")';
+            } else {
+                alert('✗ ' + result.message);
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="fas fa-rocket"></i> Create Campaign';
             }
-        });
-
-        // Validate end date is after start date
-        document.querySelector('[name="startDate"]').addEventListener('change', function() {
-            const endDateInput = document.querySelector('[name="endDate"]');
-            endDateInput.min = new Date(new Date(this.value).getTime() + 86400000).toISOString().split('T')[0];
-        });
-    </script>
-}
+        } catch (error) {
+            alert('Error: ' + error.message);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-rocket"></i> Create Campaign';
+        }
+    });
+</script>
 
 <style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
-
-    :root {
-        --primary: #2563eb;
-        --success: #10b981;
-        --danger: #ef4444;
-        --warning: #f59e0b;
-        --light-bg: #f8fafc;
-        --border: #e2e8f0;
-        --text-primary: #0f172a;
-        --text-secondary: #64748b;
-    }
-
     .create-campaign-wrapper {
         min-height: 100vh;
-        background: var(--light-bg);
+        background: #f8fafc;
     }
 
     .top-navbar {
         background: white;
-        border-bottom: 1px solid var(--border);
-        position: sticky;
-        top: 0;
-        z-index: 1000;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 1.5rem 2rem;
         box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
 
     .nav-container {
+        max-width: 1400px;
+        margin: 0 auto;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 1rem 2rem;
-        max-width: 1400px;
-        margin: 0 auto;
     }
 
     .nav-title {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: 1rem;
     }
 
         .nav-title i {
-            font-size: 1.5rem;
-            color: var(--primary);
+            font-size: 1.75rem;
+            color: #ec4899;
         }
 
         .nav-title h1 {
             font-size: 1.5rem;
-            font-weight: 600;
-            color: var(--text-primary);
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
         }
 
     .btn-outline {
         padding: 0.625rem 1.25rem;
+        border: 2px solid #e5e7eb;
         border-radius: 8px;
-        border: 1px solid var(--primary);
         background: white;
-        color: var(--primary);
+        color: #64748b;
         text-decoration: none;
-        font-weight: 500;
+        font-weight: 600;
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
@@ -249,8 +270,9 @@
     }
 
         .btn-outline:hover {
-            background: var(--primary);
-            color: white;
+            border-color: #ec4899;
+            color: #ec4899;
+            background: #fdf2f8;
         }
 
     .main-container {
@@ -258,44 +280,131 @@
         margin: 0 auto;
         padding: 2rem;
         display: grid;
-        grid-template-columns: 1fr 350px;
+        grid-template-columns: 1fr 2fr 1fr;
         gap: 2rem;
+    }
+
+    .image-preview-section {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+    }
+
+    .image-preview {
+        width: 100%;
+        height: 300px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        overflow: hidden;
+        border: 2px dashed #e5e7eb;
+    }
+
+    .preview-placeholder {
+        text-align: center;
+        color: white;
+    }
+
+        .preview-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .preview-placeholder p {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .preview-placeholder span {
+            font-size: 0.875rem;
+            opacity: 0.8;
+        }
+
+    .image-upload-controls {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .btn-upload {
+        flex: 1;
+        padding: 0.75rem 1.25rem;
+        background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+        color: white;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+    }
+
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+        }
+
+    .btn-remove {
+        padding: 0.75rem 1.25rem;
+        background: #fee2e2;
+        color: #dc2626;
+        border-radius: 8px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s;
+    }
+
+        .btn-remove:hover {
+            background: #fecaca;
+        }
+
+    .upload-hint {
+        font-size: 0.75rem;
+        color: #64748b;
+        text-align: center;
+        margin: 0;
     }
 
     .form-container {
         background: white;
-        border-radius: 12px;
+        border-radius: 16px;
         padding: 2rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
 
     .form-section {
-        margin-bottom: 2.5rem;
-        padding-bottom: 2.5rem;
-        border-bottom: 2px solid var(--border);
+        margin-bottom: 2rem;
     }
-
-        .form-section:last-of-type {
-            border-bottom: none;
-            margin-bottom: 2rem;
-        }
 
         .form-section h3 {
             font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--text-primary);
+            font-weight: 700;
+            color: #1e293b;
             margin-bottom: 0.5rem;
         }
 
     .section-description {
-        color: var(--text-secondary);
+        color: #64748b;
+        font-size: 0.9rem;
         margin-bottom: 1.5rem;
-    }
-
-    .form-row {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1.5rem;
     }
 
     .form-group {
@@ -304,63 +413,71 @@
 
         .form-group label {
             display: block;
-            font-weight: 500;
-            color: var(--text-primary);
+            font-weight: 600;
+            color: #1e293b;
             margin-bottom: 0.5rem;
+            font-size: 0.95rem;
         }
 
     .required {
-        color: var(--danger);
+        color: #dc2626;
     }
 
     .form-input {
         width: 100%;
-        padding: 0.875rem;
-        border: 2px solid var(--border);
+        padding: 0.75rem 1rem;
+        border: 2px solid #e5e7eb;
         border-radius: 8px;
-        font-size: 1rem;
+        font-size: 0.95rem;
         transition: all 0.3s;
-        font-family: inherit;
     }
 
         .form-input:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            border-color: #ec4899;
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
         }
 
     .form-group small {
         display: block;
         margin-top: 0.5rem;
-        color: var(--text-secondary);
-        font-size: 0.875rem;
+        color: #64748b;
+        font-size: 0.8125rem;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
     }
 
     .form-actions {
         display: flex;
         gap: 1rem;
-        padding-top: 1rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid #f1f5f9;
     }
 
     .btn-primary {
-        padding: 0.875rem 1.75rem;
-        border-radius: 8px;
-        background: var(--primary);
+        flex: 1;
+        padding: 1rem 2rem;
+        background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
         color: white;
         border: none;
+        border-radius: 10px;
         font-weight: 600;
+        font-size: 1rem;
         cursor: pointer;
-        transition: all 0.3s;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 0.5rem;
-        font-size: 1rem;
+        transition: all 0.3s;
     }
 
         .btn-primary:hover:not(:disabled) {
-            background: #1d4ed8;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            box-shadow: 0 8px 16px rgba(236, 72, 153, 0.3);
         }
 
         .btn-primary:disabled {
@@ -369,20 +486,23 @@
         }
 
     .btn-secondary {
-        padding: 0.875rem 1.75rem;
-        border-radius: 8px;
-        border: 2px solid var(--border);
-        background: white;
-        color: var(--text-primary);
+        padding: 1rem 2rem;
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
         text-decoration: none;
-        font-weight: 500;
-        transition: all 0.3s;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
     }
 
         .btn-secondary:hover {
-            background: var(--light-bg);
+            background: #e2e8f0;
         }
 
     .tips-sidebar {
@@ -393,15 +513,15 @@
 
     .tips-card {
         background: white;
-        border-radius: 12px;
+        border-radius: 16px;
         padding: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
 
         .tips-card h4 {
-            font-size: 1.125rem;
-            font-weight: 600;
-            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
             margin-bottom: 1rem;
             display: flex;
             align-items: center;
@@ -409,27 +529,29 @@
         }
 
             .tips-card h4 i {
-                color: var(--warning);
+                color: #ec4899;
             }
 
         .tips-card ul {
             list-style: none;
             padding: 0;
+            margin: 0;
         }
 
         .tips-card li {
             padding: 0.5rem 0;
             padding-left: 1.5rem;
             position: relative;
-            color: var(--text-secondary);
-            line-height: 1.6;
+            color: #64748b;
+            font-size: 0.875rem;
+            line-height: 1.5;
         }
 
             .tips-card li:before {
-                content: "✓";
+                content: "•";
                 position: absolute;
-                left: 0;
-                color: var(--success);
+                left: 0.5rem;
+                color: #ec4899;
                 font-weight: bold;
             }
 
@@ -440,17 +562,8 @@
         grid-template-columns: 1fr;
     }
 
-    .tips-sidebar {
-        order: -1;
-    }
-
-    }
-
-    @@media (max-width: 768px) {
-        .main-container
-
-    {
-        padding: 1rem;
+    .image-preview-section {
+        position: static;
     }
 
     .form-row {
