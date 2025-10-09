@@ -4,21 +4,23 @@
     Layout = "_Layout";
 }
 
-<link rel="stylesheet" href="~/css/ngo-management.css">
-
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h1><i class="fas fa-building text-success"></i> NGO Management</h1>
-                    <p class="text-muted">Review and manage NGO registrations</p>
+<div class="ngo-management-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="icon-badge">
+                    <i class="fas fa-building"></i>
                 </div>
                 <div>
-                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
-                        <i class="fas fa-arrow-left"></i> Back to Dashboard
-                    </a>
+                    <h1>NGO Management</h1>
+                    <p>Review and manage NGO registrations</p>
                 </div>
+            </div>
+            <div class="header-actions">
+                <a href="@Url.Action("Index")" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
             </div>
         </div>
     </div>
@@ -26,59 +28,59 @@
     <!-- Success/Error Messages -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="alert alert-success">
             <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div class="alert alert-danger">
             <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
     }
 
-    <!-- NGO Stats -->
-    <div class="row mb-4">
-        <div class="col-md-4 mb-3">
-            <div class="stat-card total">
-                <div class="stat-icon">
-                    <i class="fas fa-building"></i>
-                </div>
-                <div class="stat-content">
-                    <h3>@Model.Count</h3>
-                    <p>Total NGOs</p>
-                </div>
+    <!-- NGO Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card card-blue">
+            <div class="stat-icon">
+                <i class="fas fa-building"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.Count</div>
+                <div class="stat-label">Total NGOs</div>
             </div>
         </div>
-        <div class="col-md-4 mb-3">
-            <div class="stat-card pending">
-                <div class="stat-icon">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div class="stat-content">
-                    <h3>@Model.Count(n => !n.IsApproved)</h3>
-                    <p>Pending Approval</p>
-                </div>
+
+        <div class="stat-card card-orange">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.Count(n => !n.IsApproved)</div>
+                <div class="stat-label">Pending Approval</div>
             </div>
         </div>
-        <div class="col-md-4 mb-3">
-            <div class="stat-card approved">
-                <div class="stat-icon">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-                <div class="stat-content">
-                    <h3>@Model.Count(n => n.IsApproved)</h3>
-                    <p>Approved NGOs</p>
-                </div>
+
+        <div class="stat-card card-green">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.Count(n => n.IsApproved)</div>
+                <div class="stat-label">Approved NGOs</div>
             </div>
         </div>
     </div>
 
-    <!-- Filter Buttons -->
-    <div class="filter-section mb-4">
+    <!-- Filter Section -->
+    <div class="filter-section">
         <div class="filter-buttons">
             <button class="filter-btn active" data-filter="all">
                 <i class="fas fa-list"></i> All NGOs
@@ -113,13 +115,13 @@
                         <div class="ngo-status">
                             @if (ngo.IsApproved)
                             {
-                                <span class="status-badge approved">
+                                <span class="status-badge status-approved">
                                     <i class="fas fa-check-circle"></i> Approved
                                 </span>
                             }
                             else
                             {
-                                <span class="status-badge pending">
+                                <span class="status-badge status-pending">
                                     <i class="fas fa-clock"></i> Pending
                                 </span>
                             }
@@ -160,7 +162,7 @@
                     </div>
 
                     <div class="ngo-actions">
-                        <button class="btn btn-outline-info btn-details" data-ngo-id="@ngo.Id">
+                        <button class="btn btn-info btn-details" data-ngo-id="@ngo.Id">
                             <i class="fas fa-eye"></i> View Details
                         </button>
 
@@ -175,7 +177,7 @@
                         }
                         else
                         {
-                            <button class="btn btn-warning btn-reject" data-ngo-id="@ngo.Id" data-ngo-name="@ngo.OrganizationName">
+                            <button class="btn btn-warning btn-revoke" data-ngo-id="@ngo.Id" data-ngo-name="@ngo.OrganizationName">
                                 <i class="fas fa-ban"></i> Revoke Approval
                             </button>
                         }
@@ -186,7 +188,7 @@
         else
         {
             <div class="empty-state">
-                <i class="fas fa-building fa-3x"></i>
+                <i class="fas fa-building"></i>
                 <h4>No NGO Registrations</h4>
                 <p>NGO registrations will appear here when organizations sign up.</p>
             </div>
@@ -195,314 +197,1033 @@
 </div>
 
 <!-- NGO Details Modal -->
-<div class="modal fade" id="ngoDetailsModal" tabindex="-1">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header bg-info text-white">
-                <h5 class="modal-title">NGO Details</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div id="ngoDetailsContent">
-                    <div class="text-center">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                        <p class="mt-2">Loading NGO details...</p>
-                    </div>
+<div class="modal-overlay" id="ngoDetailsModal">
+    <div class="modal-container modal-large">
+        <div class="modal-header">
+            <h5 class="modal-title">NGO Details</h5>
+            <button type="button" class="modal-close" onclick="closeModal('ngoDetailsModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="ngoDetailsContent">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading NGO details...</p>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('ngoDetailsModal')">Close</button>
         </div>
     </div>
 </div>
 
 <!-- Approve NGO Modal -->
-<div class="modal fade" id="approveModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-success text-white">
-                <h5 class="modal-title">Approve NGO</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="approveForm" method="post">
-                <div class="modal-body">
-                    <p>Are you sure you want to approve <strong id="ngoNameToApprove"></strong>?</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-success">
-                        <i class="fas fa-check"></i> Approve NGO
-                    </button>
-                </div>
-            </form>
+<div class="modal-overlay" id="approveModal">
+    <div class="modal-container">
+        <div class="modal-header modal-header-success">
+            <h5 class="modal-title">Approve NGO</h5>
+            <button type="button" class="modal-close" onclick="closeModal('approveModal')">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
+        <form id="approveForm" method="post">
+            <div class="modal-body">
+                <p>Are you sure you want to approve <strong id="ngoNameToApprove"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('approveModal')">Cancel</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Approve NGO
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
 <!-- Reject NGO Modal -->
-<div class="modal fade" id="rejectModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title">Reject NGO</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <form id="rejectForm" method="post">
-                <div class="modal-body">
-                    <p>Are you sure you want to reject <strong id="ngoNameToReject"></strong>?</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fas fa-times"></i> Reject NGO
-                    </button>
-                </div>
-            </form>
+<div class="modal-overlay" id="rejectModal">
+    <div class="modal-container">
+        <div class="modal-header modal-header-danger">
+            <h5 class="modal-title">Reject NGO</h5>
+            <button type="button" class="modal-close" onclick="closeModal('rejectModal')">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
+        <form id="rejectForm" method="post">
+            <div class="modal-body">
+                <p>Are you sure you want to reject <strong id="ngoNameToReject"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('rejectModal')">Cancel</button>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-times"></i> Reject NGO
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Event listeners
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('.filter-btn')) {
-                handleFilterClick(e);
-            }
+@section Scripts {
+    <script>
+        // Modal Functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
 
-            if (e.target.closest('.btn-details')) {
-                e.preventDefault();
-                const button = e.target.closest('.btn-details');
-                const ngoId = button.dataset.ngoId;
-                viewNGODetails(ngoId);
-            }
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
 
-            if (e.target.closest('.btn-approve')) {
-                e.preventDefault();
-                const button = e.target.closest('.btn-approve');
-                const ngoId = button.dataset.ngoId;
-                const ngoName = button.dataset.ngoName;
-                showApproveModal(ngoId, ngoName);
-            }
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    filterNGOs(this.dataset.filter);
+                });
+            });
 
-            if (e.target.closest('.btn-reject')) {
-                e.preventDefault();
-                const button = e.target.closest('.btn-reject');
-                const ngoId = button.dataset.ngoId;
-                const ngoName = button.dataset.ngoName;
-                showRejectModal(ngoId, ngoName);
-            }
-        });
+            // View details buttons
+            document.querySelectorAll('.btn-details').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    viewNGODetails(this.dataset.ngoId);
+                });
+            });
 
-        // Auto-hide alerts
-        const alerts = document.querySelectorAll('.alert');
-        alerts.forEach(alert => {
+            // Approve buttons
+            document.querySelectorAll('.btn-approve').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    showApproveModal(this.dataset.ngoId, this.dataset.ngoName);
+                });
+            });
+
+            // Reject/Revoke buttons
+            document.querySelectorAll('.btn-reject, .btn-revoke').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    showRejectModal(this.dataset.ngoId, this.dataset.ngoName);
+                });
+            });
+
+            // Auto-hide alerts
             setTimeout(() => {
-                if (alert.parentElement) {
+                document.querySelectorAll('.alert').forEach(alert => {
                     alert.style.opacity = '0';
                     alert.style.transform = 'translateY(-20px)';
                     setTimeout(() => alert.remove(), 300);
-                }
+                });
             }, 5000);
         });
-    });
 
-    function handleFilterClick(e) {
-        const filterBtn = e.target.closest('.filter-btn');
-        const filter = filterBtn.dataset.filter;
-
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        filterBtn.classList.add('active');
-
-        filterNGOs(filter);
-    }
-
-    function filterNGOs(filter) {
-        const ngoCards = document.querySelectorAll('.ngo-card');
-
-        ngoCards.forEach(card => {
-            const status = card.dataset.status;
-
-            if (filter === 'all' || status === filter) {
-                card.style.display = 'block';
-            } else {
-                card.style.display = 'none';
-            }
-        });
-    }
-
-    function viewNGODetails(ngoId) {
-        const modal = new bootstrap.Modal(document.getElementById('ngoDetailsModal'));
-        modal.show();
-
-        document.getElementById('ngoDetailsContent').innerHTML = `
-            <div class="text-center">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                </div>
-                <p class="mt-2">Loading NGO details...</p>
-            </div>
-        `;
-
-        fetch(`/Admin/GetNGODetails?ngoId=${ngoId}`)
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    displayNGODetails(data.ngo);
+        function filterNGOs(filter) {
+            document.querySelectorAll('.ngo-card').forEach(card => {
+                if (filter === 'all' || card.dataset.status === filter) {
+                    card.style.display = 'block';
                 } else {
-                    document.getElementById('ngoDetailsContent').innerHTML = `
-                        <div class="text-center text-danger">
-                            <i class="fas fa-exclamation-triangle fa-2x"></i>
-                            <p class="mt-2">Error: ${data.message}</p>
-                        </div>
-                    `;
+                    card.style.display = 'none';
                 }
-            })
-            .catch(error => {
-                document.getElementById('ngoDetailsContent').innerHTML = `
-                    <div class="text-center text-danger">
-                        <i class="fas fa-exclamation-triangle fa-2x"></i>
-                        <p class="mt-2">Error: ${error.message}</p>
-                    </div>
-                `;
             });
-    }
-
-    function displayNGODetails(ngo) {
-        let statusHtml = ngo.isApproved ?
-            `<span class="badge bg-success fs-6"><i class="fas fa-check-circle"></i> Approved</span>` :
-            `<span class="badge bg-warning fs-6"><i class="fas fa-clock"></i> Pending</span>`;
-
-        document.getElementById('ngoDetailsContent').innerHTML = `
-            <div class="ngo-details-view">
-                <div class="details-header">
-                    <div class="d-flex justify-content-between align-items-start mb-4">
-                        <div>
-                            <h3 class="mb-2">${ngo.organizationName}</h3>
-                            ${statusHtml}
-                        </div>
-                        <div class="text-end">
-                            <small class="text-muted">NGO ID: ${ngo.id}</small><br>
-                            <small class="text-muted">Registered: ${ngo.createdAt}</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row mb-4">
-                    <div class="col-md-6">
-                        <div class="info-section">
-                            <h5><i class="fas fa-info-circle text-primary"></i> Organization Information</h5>
-                            <div class="info-grid">
-                                <div class="info-item">
-                                    <strong>Description:</strong>
-                                    <p>${ngo.description}</p>
-                                </div>
-                                <div class="info-item">
-                                    <strong>Mission:</strong>
-                                    <p>${ngo.mission}</p>
-                                </div>
-                                <div class="info-item">
-                                    <strong>Website:</strong>
-                                    <p>${ngo.website !== 'Not provided' ? `<a href="${ngo.website}" target="_blank">${ngo.website}</a>` : 'Not provided'}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="info-section">
-                            <h5><i class="fas fa-map-marker-alt text-success"></i> Location Information</h5>
-                            <div class="info-grid">
-                                <div class="info-item">
-                                    <strong>Address:</strong>
-                                    <p>${ngo.address}</p>
-                                </div>
-                                <div class="info-item">
-                                    <strong>City:</strong>
-                                    <p>${ngo.city}</p>
-                                </div>
-                                <div class="info-item">
-                                    <strong>Country:</strong>
-                                    <p>${ngo.country}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="info-section mb-4">
-                    <h5><i class="fas fa-user text-info"></i> Contact Person</h5>
-                    <div class="row">
-                        <div class="col-md-4">
-                            <strong>Name:</strong><br>
-                            ${ngo.userInfo.name}
-                        </div>
-                        <div class="col-md-4">
-                            <strong>Email:</strong><br>
-                            <a href="mailto:${ngo.userInfo.email}">${ngo.userInfo.email}</a>
-                        </div>
-                        <div class="col-md-4">
-                            <strong>Phone:</strong><br>
-                            ${ngo.userInfo.phone}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-
-    function showApproveModal(ngoId, ngoName) {
-        document.getElementById('ngoNameToApprove').textContent = ngoName;
-        document.getElementById('approveForm').action = `/Admin/ApproveNGO?ngoId=${ngoId}`;
-        new bootstrap.Modal(document.getElementById('approveModal')).show();
-    }
-
-    function showRejectModal(ngoId, ngoName) {
-        document.getElementById('ngoNameToReject').textContent = ngoName;
-        document.getElementById('rejectForm').action = `/Admin/RejectNGO?ngoId=${ngoId}`;
-        new bootstrap.Modal(document.getElementById('rejectModal')).show();
-    }
-</script>
-
-<style>
-    .ngo-details-view .info-section {
-        background: #f8f9fa;
-        padding: 20px;
-        border-radius: 10px;
-        margin-bottom: 20px;
-    }
-
-        .ngo-details-view .info-section h5 {
-            margin-bottom: 15px;
-            color: #495057;
         }
 
-    .ngo-details-view .info-grid {
+        function viewNGODetails(ngoId) {
+            openModal('ngoDetailsModal');
+
+            document.getElementById('ngoDetailsContent').innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading NGO details...</p>
+                </div>
+            `;
+
+            fetch(`/Admin/GetNGODetails?ngoId=${ngoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayNGODetails(data.ngo);
+                    } else {
+                        document.getElementById('ngoDetailsContent').innerHTML = `
+                            <div class="error-state">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>Error: ${data.message}</p>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('ngoDetailsContent').innerHTML = `
+                        <div class="error-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Error: ${error.message}</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function displayNGODetails(ngo) {
+            let statusHtml = ngo.isApproved ?
+                `<span class="status-badge status-approved"><i class="fas fa-check-circle"></i> Approved</span>` :
+                `<span class="status-badge status-pending"><i class="fas fa-clock"></i> Pending</span>`;
+
+            document.getElementById('ngoDetailsContent').innerHTML = `
+                <div class="details-view">
+                    <div class="details-header">
+                        <div>
+                            <h3>${ngo.organizationName}</h3>
+                            ${statusHtml}
+                        </div>
+                        <div class="details-meta">
+                            <div>NGO ID: ${ngo.id}</div>
+                            <div>Registered: ${ngo.createdAt}</div>
+                        </div>
+                    </div>
+
+                    <div class="details-grid">
+                        <div class="details-section">
+                            <h5><i class="fas fa-info-circle"></i> Organization Information</h5>
+                            <div class="info-item">
+                                <strong>Description:</strong>
+                                <p>${ngo.description}</p>
+                            </div>
+                            <div class="info-item">
+                                <strong>Mission:</strong>
+                                <p>${ngo.mission}</p>
+                            </div>
+                            <div class="info-item">
+                                <strong>Website:</strong>
+                                <p>${ngo.website !== 'Not provided' ? `<a href="${ngo.website}" target="_blank">${ngo.website}</a>` : 'Not provided'}</p>
+                            </div>
+                        </div>
+
+                        <div class="details-section">
+                            <h5><i class="fas fa-map-marker-alt"></i> Location Information</h5>
+                            <div class="info-item">
+                                <strong>Address:</strong>
+                                <p>${ngo.address}</p>
+                            </div>
+                            <div class="info-item">
+                                <strong>City:</strong>
+                                <p>${ngo.city}</p>
+                            </div>
+                            <div class="info-item">
+                                <strong>Country:</strong>
+                                <p>${ngo.country}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="details-section">
+                        <h5><i class="fas fa-user"></i> Contact Person</h5>
+                        <div class="contact-grid">
+                            <div>
+                                <strong>Name:</strong><br>
+                                ${ngo.userInfo.name}
+                            </div>
+                            <div>
+                                <strong>Email:</strong><br>
+                                <a href="mailto:${ngo.userInfo.email}">${ngo.userInfo.email}</a>
+                            </div>
+                            <div>
+                                <strong>Phone:</strong><br>
+                                ${ngo.userInfo.phone}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showApproveModal(ngoId, ngoName) {
+            document.getElementById('ngoNameToApprove').textContent = ngoName;
+            document.getElementById('approveForm').action = `/Admin/ApproveNGO?ngoId=${ngoId}`;
+            openModal('approveModal');
+        }
+
+        function showRejectModal(ngoId, ngoName) {
+            document.getElementById('ngoNameToReject').textContent = ngoName;
+            document.getElementById('rejectForm').action = `/Admin/RejectNGO?ngoId=${ngoId}`;
+            openModal('rejectModal');
+        }
+    </script>
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .ngo-management-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        background: #f8fafc;
+        min-height: 100vh;
+    }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .icon-badge {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.75rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .header-left p {
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    /* ===== ALERTS ===== */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+        transition: all 0.3s;
+    }
+
+    .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #10b981;
+    }
+
+    .alert-danger {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #ef4444;
+    }
+
+    .alert i {
+        font-size: 1.25rem;
+    }
+
+    .alert-close {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: inherit;
+        opacity: 0.7;
+        font-size: 1.125rem;
+    }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+    /* ===== STATS GRID ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+        border: 1px solid #e2e8f0;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .card-blue .stat-icon {
+        background: #dbeafe;
+        color: #007bff;
+    }
+
+    .card-orange .stat-icon {
+        background: #fed7aa;
+        color: #f59e0b;
+    }
+
+    .card-green .stat-icon {
+        background: #d1fae5;
+        color: #10b981;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-top: 0.25rem;
+    }
+
+    /* ===== FILTER SECTION ===== */
+    .filter-section {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        border: 1px solid #e2e8f0;
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 10px 20px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        border-radius: 25px;
+        font-weight: 500;
+        transition: all 0.2s;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+        .filter-btn:hover {
+            border-color: #007bff;
+            color: #007bff;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: #007bff;
+            border-color: #007bff;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+    /* ===== NGO CARDS ===== */
+    .ngos-container {
         display: flex;
         flex-direction: column;
-        gap: 15px;
+        gap: 1.5rem;
     }
 
-    .ngo-details-view .info-item strong {
-        color: #495057;
-        display: block;
-        margin-bottom: 5px;
+    .ngo-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
     }
 
-    .ngo-details-view .info-item p {
+        .ngo-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+    .ngo-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 1.5rem;
+        border-bottom: 2px solid #f1f5f9;
+        background: #f8fafc;
+    }
+
+    .ngo-info {
+        flex: 1;
+    }
+
+    .ngo-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+
+    .ngo-contact {
+        font-size: 0.875rem;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .separator {
+        color: #cbd5e0;
+    }
+
+    .status-badge {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-approved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-pending {
+        background: #fed7aa;
+        color: #92400e;
+    }
+
+    .ngo-content {
+        padding: 1.5rem;
+    }
+
+    .ngo-description,
+    .ngo-mission {
+        margin-bottom: 1rem;
+    }
+
+        .ngo-description h6,
+        .ngo-mission h6 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ngo-description p,
+        .ngo-mission p {
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+    .ngo-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+
+        .detail-item i {
+            color: #94a3b8;
+        }
+
+        .detail-item a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+            .detail-item a:hover {
+                text-decoration: underline;
+            }
+
+    .ngo-actions {
+        display: flex;
+        gap: 0.75rem;
+        padding: 1.5rem;
+        border-top: 2px solid #f1f5f9;
+        background: #f8fafc;
+        flex-wrap: wrap;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+
+    .btn-outline-primary {
+        background: white;
+        color: #007bff;
+        border: 2px solid #007bff;
+    }
+
+        .btn-outline-primary:hover {
+            background: #007bff;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .btn-info {
+        background: #17a2b8;
+        color: white;
+    }
+
+        .btn-info:hover {
+            background: #138496;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+        }
+
+    .btn-success {
+        background: #10b981;
+        color: white;
+    }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+    }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+    .btn-warning {
+        background: #f59e0b;
+        color: white;
+    }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+    .btn-secondary {
+        background: #64748b;
+        color: white;
+    }
+
+        .btn-secondary:hover {
+            background: #475569;
+            transform: translateY(-2px);
+        }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        background: white;
+        border-radius: 16px;
+        padding: 4rem 2rem;
+        text-align: center;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #cbd5e0;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h4 {
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+    /* ===== MODALS ===== */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        padding: 1rem;
+    }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+    .modal-container {
+        background: white;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    .modal-large {
+        max-width: 900px;
+    }
+
+@@keyframes modalSlideIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .modal-header {
+        padding: 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #007bff;
+        color: white;
+    }
+
+    .modal-header-success {
+        background: #10b981;
+    }
+
+    .modal-header-danger {
+        background: #ef4444;
+    }
+
+    .modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
         margin: 0;
-        color: #6c757d;
-        line-height: 1.5;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+    .modal-body {
+        padding: 1.5rem;
+        max-height: calc(90vh - 180px);
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        padding: 1.5rem;
+        border-top: 2px solid #e2e8f0;
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+        background: #f8fafc;
+    }
+
+    /* ===== LOADING & ERROR STATES ===== */
+    .loading-state,
+    .error-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #e2e8f0;
+        border-top-color: #007bff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+@@keyframes spin {
+        to
+
+    {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    .error-state i {
+        font-size: 3rem;
+        color: #ef4444;
+        margin-bottom: 1rem;
+    }
+
+    .error-state p {
+        color: #64748b;
+    }
+
+    /* ===== DETAILS VIEW ===== */
+    .details-view {
+        padding: 0.5rem;
     }
 
     .details-header {
-        border-bottom: 2px solid #dee2e6;
-        padding-bottom: 20px;
-        margin-bottom: 25px;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
     }
-</style>
+
+        .details-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+        }
+
+    .details-meta {
+        text-align: right;
+        font-size: 0.875rem;
+        color: #64748b;
+    }
+
+        .details-meta div {
+            margin-bottom: 0.25rem;
+        }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .details-section {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+
+        .details-section h5 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+    .info-item {
+        margin-bottom: 1rem;
+    }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-item strong {
+            display: block;
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .info-item p {
+            color: #1e293b;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .info-item a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+            .info-item a:hover {
+                text-decoration: underline;
+            }
+
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    /* ===== RESPONSIVE ===== */
+@@media (max-width: 768px) {
+        .ngo-management-container
+
+    {
+        padding: 1rem;
+    }
+
+    .page-header {
+        padding: 1.5rem;
+    }
+
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .icon-badge {
+        width: 56px;
+        height: 56px;
+        font-size: 1.5rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.5rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ngo-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .ngo-actions {
+        flex-direction: column;
+    }
+
+        .ngo-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-container {
+        max-width: 100%;
+        margin: 0 1rem;
+    }
+
+    }
+
+@@media (max-width: 576px) {
+        .stat-value
+
+    {
+        font-size: 1.5rem;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+    }
+
+    .filter-buttons {
+        flex-direction: column;
+    }
+
+    .filter-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    }

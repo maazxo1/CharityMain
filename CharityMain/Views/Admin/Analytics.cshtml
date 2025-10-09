@@ -46,10 +46,10 @@
                 </button>
                 <div class="topbar-title">
                     <h4>Analytics Dashboard</h4>
-                    <p class="text-muted">Comprehensive system insights and data visualization</p>
+                    <p>Comprehensive system insights and data visualization</p>
                 </div>
             </div>
-            <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm">
+            <a href="@Url.Action("Index")" class="btn btn-outline-primary">
                 <i class="fas fa-arrow-left"></i> Dashboard
             </a>
         </div>
@@ -62,7 +62,7 @@
                 <div class="row">
                     <div class="col-lg-6 mb-4">
                         <div class="chart-card">
-                            <div class="chart-card-header bg-primary-gradient">
+                            <div class="chart-card-header">
                                 <h5><i class="fas fa-user-plus"></i> User Registration Trend</h5>
                                 <span class="chart-badge">Last 6 Months</span>
                             </div>
@@ -74,7 +74,7 @@
 
                     <div class="col-lg-6 mb-4">
                         <div class="chart-card">
-                            <div class="chart-card-header bg-success-gradient">
+                            <div class="chart-card-header chart-header-green">
                                 <h5><i class="fas fa-users-cog"></i> User Role Distribution</h5>
                                 <span class="chart-badge">Current</span>
                             </div>
@@ -86,7 +86,7 @@
 
                     <div class="col-lg-6 mb-4">
                         <div class="chart-card">
-                            <div class="chart-card-header bg-info-gradient">
+                            <div class="chart-card-header chart-header-cyan">
                                 <h5><i class="fas fa-building"></i> NGO Approval Status</h5>
                                 <span class="chart-badge">Current</span>
                             </div>
@@ -98,7 +98,7 @@
 
                     <div class="col-lg-6 mb-4">
                         <div class="chart-card">
-                            <div class="chart-card-header bg-warning-gradient">
+                            <div class="chart-card-header chart-header-orange">
                                 <h5><i class="fas fa-calendar-check"></i> Opportunities Created</h5>
                                 <span class="chart-badge">Last 3 Months</span>
                             </div>
@@ -113,7 +113,7 @@
             <!-- User Analytics Section -->
             <div class="analytics-section" id="users-section">
                 <div class="chart-card">
-                    <div class="chart-card-header bg-primary-gradient">
+                    <div class="chart-card-header">
                         <h5><i class="fas fa-user-plus"></i> User Registration Trend</h5>
                         <span class="chart-badge">Last 6 Months</span>
                     </div>
@@ -123,7 +123,7 @@
                 </div>
 
                 <div class="chart-card mt-4">
-                    <div class="chart-card-header bg-success-gradient">
+                    <div class="chart-card-header chart-header-green">
                         <h5><i class="fas fa-users-cog"></i> User Role Distribution</h5>
                         <span class="chart-badge">Current Status</span>
                     </div>
@@ -136,7 +136,7 @@
             <!-- NGO Analytics Section -->
             <div class="analytics-section" id="ngos-section">
                 <div class="chart-card">
-                    <div class="chart-card-header bg-info-gradient">
+                    <div class="chart-card-header chart-header-cyan">
                         <h5><i class="fas fa-building"></i> NGO Approval Status</h5>
                         <span class="chart-badge">Current Overview</span>
                     </div>
@@ -149,7 +149,7 @@
             <!-- Opportunities Analytics Section -->
             <div class="analytics-section" id="opportunities-section">
                 <div class="chart-card">
-                    <div class="chart-card-header bg-warning-gradient">
+                    <div class="chart-card-header chart-header-orange">
                         <h5><i class="fas fa-calendar-check"></i> Opportunities Created</h5>
                         <span class="chart-badge">Last 3 Months</span>
                     </div>
@@ -163,52 +163,52 @@
             <div class="analytics-section" id="actions-section">
                 <div class="actions-grid">
                     <div class="action-card">
-                        <div class="action-icon bg-primary-gradient">
+                        <div class="action-icon action-icon-blue">
                             <i class="fas fa-file-excel"></i>
                         </div>
                         <div class="action-content">
                             <h6>Export Users to Excel</h6>
                             <p>Download complete user data report</p>
-                            <a href="@Url.Action("ExportUsersToExcel")" class="btn btn-primary btn-sm">
+                            <a href="@Url.Action("ExportUsersToExcel")" class="btn btn-primary">
                                 <i class="fas fa-download"></i> Export Now
                             </a>
                         </div>
                     </div>
 
                     <div class="action-card">
-                        <div class="action-icon bg-success-gradient">
+                        <div class="action-icon action-icon-green">
                             <i class="fas fa-file-excel"></i>
                         </div>
                         <div class="action-content">
                             <h6>Export NGOs to Excel</h6>
                             <p>Download complete NGO data report</p>
-                            <a href="@Url.Action("ExportNGOsToExcel")" class="btn btn-success btn-sm">
+                            <a href="@Url.Action("ExportNGOsToExcel")" class="btn btn-success">
                                 <i class="fas fa-download"></i> Export Now
                             </a>
                         </div>
                     </div>
 
                     <div class="action-card">
-                        <div class="action-icon bg-info-gradient">
+                        <div class="action-icon action-icon-cyan">
                             <i class="fas fa-chart-bar"></i>
                         </div>
                         <div class="action-content">
                             <h6>View Reports</h6>
                             <p>Access comprehensive reports center</p>
-                            <a href="@Url.Action("Reports")" class="btn btn-info btn-sm">
+                            <a href="@Url.Action("Reports")" class="btn btn-info">
                                 <i class="fas fa-eye"></i> View Reports
                             </a>
                         </div>
                     </div>
 
                     <div class="action-card">
-                        <div class="action-icon bg-secondary-gradient">
+                        <div class="action-icon action-icon-gray">
                             <i class="fas fa-arrow-left"></i>
                         </div>
                         <div class="action-content">
                             <h6>Back to Dashboard</h6>
                             <p>Return to main admin dashboard</p>
-                            <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">
+                            <a href="@Url.Action("Index")" class="btn btn-secondary">
                                 <i class="fas fa-home"></i> Go Back
                             </a>
                         </div>
@@ -265,11 +265,11 @@
         });
 
         // Chart color schemes
-        const primaryColor = 'rgba(102, 126, 234, 0.8)';
-        const successColor = 'rgba(56, 239, 125, 0.8)';
-        const infoColor = 'rgba(58, 123, 213, 0.8)';
-        const warningColor = 'rgba(242, 153, 74, 0.8)';
-        const dangerColor = 'rgba(235, 51, 73, 0.8)';
+        const primaryColor = 'rgba(0, 123, 255, 0.8)';
+        const successColor = 'rgba(16, 185, 129, 0.8)';
+        const infoColor = 'rgba(6, 182, 212, 0.8)';
+        const warningColor = 'rgba(245, 158, 11, 0.8)';
+        const dangerColor = 'rgba(239, 68, 68, 0.8)';
 
         // User Registration Chart
         fetch('@Url.Action("GetChartData", "Admin")?chartType=userRegistrations')
@@ -324,7 +324,8 @@
                         borderColor: color,
                         backgroundColor: color.replace('0.8', '0.1'),
                         tension: 0.4,
-                        fill: true
+                        fill: true,
+                        borderWidth: 2
                     }]
                 },
                 options: {
@@ -361,7 +362,8 @@
                             successColor,
                             infoColor,
                             warningColor
-                        ]
+                        ],
+                        borderWidth: 0
                     }]
                 },
                 options: {
@@ -369,7 +371,13 @@
                     maintainAspectRatio: false,
                     plugins: {
                         legend: {
-                            position: 'bottom'
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 12
+                                }
+                            }
                         }
                     }
                 }
@@ -387,7 +395,8 @@
                         backgroundColor: [
                             successColor,
                             warningColor
-                        ]
+                        ],
+                        borderWidth: 0
                     }]
                 },
                 options: {
@@ -395,7 +404,13 @@
                     maintainAspectRatio: false,
                     plugins: {
                         legend: {
-                            position: 'bottom'
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 12
+                                }
+                            }
                         }
                     }
                 }
@@ -413,7 +428,8 @@
                         data: data.map(d => d.count),
                         backgroundColor: color,
                         borderColor: color.replace('0.8', '1'),
-                        borderWidth: 1
+                        borderWidth: 0,
+                        borderRadius: 6
                     }]
                 },
                 options: {
@@ -449,25 +465,26 @@
     .analytics-container {
         display: flex;
         min-height: 100vh;
-        background: #f8f9fa;
+        background: #f8fafc;
     }
 
-    /* Sidebar Styles */
+    /* ===== SIDEBAR ===== */
     .analytics-sidebar {
         width: 280px;
         background: #ffffff;
-        border-right: 1px solid #e0e0e0;
+        border-right: 1px solid #e2e8f0;
         position: fixed;
         height: 100vh;
         overflow-y: auto;
         transition: all 0.3s ease;
         z-index: 1000;
+        box-shadow: 2px 0 8px rgba(0,0,0,0.05);
     }
 
     .sidebar-header {
-        padding: 20px;
-        border-bottom: 1px solid #e0e0e0;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 24px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #007bff;
         color: white;
         display: flex;
         justify-content: space-between;
@@ -478,15 +495,24 @@
             margin: 0;
             font-size: 18px;
             font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
     .sidebar-close {
         display: none;
-        background: none;
+        background: rgba(255, 255, 255, 0.2);
         border: none;
         color: white;
-        font-size: 20px;
+        font-size: 18px;
         cursor: pointer;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: none;
+        align-items: center;
+        justify-content: center;
     }
 
     .analytics-nav {
@@ -497,10 +523,12 @@
         display: flex;
         align-items: center;
         padding: 14px 20px;
-        color: #4a5568;
+        color: #64748b;
         text-decoration: none;
         transition: all 0.2s;
         border-left: 3px solid transparent;
+        font-size: 14px;
+        font-weight: 500;
     }
 
         .nav-item i {
@@ -510,18 +538,19 @@
         }
 
         .nav-item:hover {
-            background: #f7fafc;
-            color: #667eea;
+            background: #f8fafc;
+            color: #007bff;
+            border-left-color: #007bff;
         }
 
         .nav-item.active {
-            background: #eef2ff;
-            color: #667eea;
-            border-left-color: #667eea;
+            background: #eff6ff;
+            color: #007bff;
+            border-left-color: #007bff;
             font-weight: 600;
         }
 
-    /* Main Content */
+    /* ===== MAIN CONTENT ===== */
     .analytics-content {
         flex: 1;
         margin-left: 280px;
@@ -531,13 +560,14 @@
     .analytics-topbar {
         background: white;
         padding: 20px 30px;
-        border-bottom: 1px solid #e0e0e0;
+        border-bottom: 1px solid #e2e8f0;
         display: flex;
         justify-content: space-between;
         align-items: center;
         position: sticky;
         top: 0;
         z-index: 999;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
 
     .hamburger-menu {
@@ -545,28 +575,32 @@
         background: none;
         border: none;
         font-size: 24px;
-        color: #4a5568;
+        color: #64748b;
         cursor: pointer;
         margin-right: 15px;
+        padding: 5px;
     }
 
     .topbar-title h4 {
         margin: 0;
         font-size: 24px;
-        color: #1a202c;
+        color: #1e293b;
         font-weight: 700;
     }
 
     .topbar-title p {
         font-size: 14px;
         margin-top: 4px;
+        color: #64748b;
     }
 
     .analytics-body {
         padding: 30px;
+        max-width: 1600px;
+        margin: 0 auto;
     }
 
-    /* Section Styles */
+    /* ===== SECTIONS ===== */
     .analytics-section {
         display: none;
         animation: fadeIn 0.3s;
@@ -577,25 +611,35 @@
         }
 
     @@keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
-        }
+        from
 
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    {
+        opacity: 0;
+        transform: translateY(10px);
     }
 
-    /* Chart Cards */
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* ===== CHART CARDS ===== */
     .chart-card {
         background: white;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         overflow: hidden;
         height: 100%;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s;
     }
+
+        .chart-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
 
     .chart-card-header {
         padding: 20px 25px;
@@ -603,44 +647,36 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        background: #007bff;
     }
 
-        .chart-card-header h5 {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 600;
-        }
+    .chart-header-green {
+        background: #10b981;
+    }
 
-            .chart-card-header h5 i {
-                margin-right: 8px;
-            }
+    .chart-header-cyan {
+        background: #06b6d4;
+    }
+
+    .chart-header-orange {
+        background: #f59e0b;
+    }
+
+    .chart-card-header h5 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
 
     .chart-badge {
-        background: rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.25);
         padding: 4px 12px;
         border-radius: 20px;
         font-size: 12px;
         font-weight: 600;
-    }
-
-    .bg-primary-gradient {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    }
-
-    .bg-success-gradient {
-        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-    }
-
-    .bg-info-gradient {
-        background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
-    }
-
-    .bg-warning-gradient {
-        background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
-    }
-
-    .bg-secondary-gradient {
-        background: linear-gradient(135deg, #757f9a 0%, #d7dde8 100%);
     }
 
     .chart-card-body {
@@ -648,7 +684,7 @@
         height: 300px;
     }
 
-    /* Actions Grid */
+    /* ===== ACTIONS GRID ===== */
     .actions-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -657,15 +693,16 @@
 
     .action-card {
         background: white;
-        border-radius: 12px;
+        border-radius: 16px;
         padding: 25px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         transition: all 0.3s;
+        border: 1px solid #e2e8f0;
     }
 
         .action-card:hover {
             box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-            transform: translateY(-3px);
+            transform: translateY(-4px);
         }
 
     .action-icon {
@@ -680,149 +717,173 @@
         margin-bottom: 15px;
     }
 
+    .action-icon-blue {
+        background: #dbeafe;
+        color: #007bff;
+    }
+
+    .action-icon-green {
+        background: #d1fae5;
+        color: #10b981;
+    }
+
+    .action-icon-cyan {
+        background: #cffafe;
+        color: #06b6d4;
+    }
+
+    .action-icon-gray {
+        background: #e2e8f0;
+        color: #64748b;
+    }
+
     .action-content h6 {
         font-size: 16px;
         font-weight: 700;
-        color: #1a202c;
+        color: #1e293b;
         margin-bottom: 8px;
     }
 
     .action-content p {
         font-size: 14px;
-        color: #718096;
+        color: #64748b;
         margin-bottom: 15px;
+        line-height: 1.5;
     }
 
-    /* Buttons */
+    /* ===== BUTTONS ===== */
     .btn {
         padding: 10px 20px;
-        border-radius: 8px;
+        border-radius: 10px;
         font-weight: 600;
         font-size: 14px;
         transition: all 0.2s;
         border: none;
         cursor: pointer;
         text-decoration: none;
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
     }
 
         .btn i {
-            margin-right: 6px;
+            font-size: 14px;
         }
 
     .btn-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #007bff;
         color: white;
     }
 
         .btn-primary:hover {
+            background: #0056b3;
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
         }
 
     .btn-success {
-        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        background: #10b981;
         color: white;
     }
 
         .btn-success:hover {
+            background: #059669;
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
         }
 
     .btn-info {
-        background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+        background: #06b6d4;
         color: white;
     }
 
         .btn-info:hover {
+            background: #0891b2;
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(58, 123, 213, 0.4);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
         }
 
     .btn-secondary {
-        background: linear-gradient(135deg, #757f9a 0%, #d7dde8 100%);
-        color: #1a202c;
+        background: #64748b;
+        color: white;
     }
 
         .btn-secondary:hover {
+            background: #475569;
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(117, 127, 154, 0.4);
+            box-shadow: 0 4px 12px rgba(100, 116, 139, 0.3);
         }
 
-    .btn-outline-secondary {
+    .btn-outline-primary {
         background: white;
-        border: 2px solid #e2e8f0;
-        color: #4a5568;
+        border: 2px solid #007bff;
+        color: #007bff;
     }
 
-        .btn-outline-secondary:hover {
-            background: #f7fafc;
-            border-color: #cbd5e0;
+        .btn-outline-primary:hover {
+            background: #007bff;
+            color: white;
+            transform: translateY(-2px);
         }
 
-    .btn-sm {
-        padding: 8px 16px;
-        font-size: 13px;
-    }
-
-    /* Text Utilities */
-    .text-muted {
-        color: #718096 !important;
-    }
-
-    /* Responsive Design */
+    /* ===== RESPONSIVE ===== */
     @@media (max-width: 992px) {
-        .analytics-sidebar {
-            transform: translateX(-100%);
-        }
+        .analytics-sidebar
 
-            .analytics-sidebar.active {
-                transform: translateX(0);
-            }
+    {
+        transform: translateX(-100%);
+    }
 
-        .sidebar-close {
-            display: block;
-        }
+    .analytics-sidebar.active {
+        transform: translateX(0);
+    }
 
-        .analytics-content {
-            margin-left: 0;
-        }
+    .sidebar-close {
+        display: flex;
+    }
 
-        .hamburger-menu {
-            display: block;
-        }
+    .analytics-content {
+        margin-left: 0;
+    }
 
-        .topbar-title h4 {
-            font-size: 20px;
-        }
+    .hamburger-menu {
+        display: block;
+    }
 
-        .analytics-body {
-            padding: 15px;
-        }
+    .topbar-title h4 {
+        font-size: 20px;
+    }
 
-        .actions-grid {
-            grid-template-columns: 1fr;
-        }
+    .analytics-body {
+        padding: 15px;
+    }
+
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+
     }
 
     @@media (max-width: 576px) {
-        .topbar-title p {
-            display: none;
-        }
+        .topbar-title p
 
-        .chart-badge {
-            display: none;
-        }
+    {
+        display: none;
     }
 
-    /* Scrollbar */
+    .chart-badge {
+        display: none;
+    }
+
+    }
+
+    /* ===== SCROLLBAR ===== */
     .analytics-sidebar::-webkit-scrollbar {
         width: 6px;
     }
 
     .analytics-sidebar::-webkit-scrollbar-track {
-        background: #f1f1f1;
+        background: #f1f5f9;
     }
 
     .analytics-sidebar::-webkit-scrollbar-thumb {
@@ -831,6 +892,6 @@
     }
 
         .analytics-sidebar::-webkit-scrollbar-thumb:hover {
-            background: #a0aec0;
+            background: #94a3b8;
         }
 </style>

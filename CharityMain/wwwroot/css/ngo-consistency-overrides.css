@@ -1,0 +1,406 @@
+﻿/* ========================================
+   NGO MODULE - CONSISTENCY OVERRIDES
+   Forces NGO pages to use global standards
+   ======================================== */
+
+/* ===== OVERRIDE STAT CARDS ===== */
+.stat-card {
+    background: var(--white) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: var(--spacing-md) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: all var(--transition-normal) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+    .stat-card:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: var(--shadow-md) !important;
+    }
+
+    /* Stat Card Colors - Using Bootstrap Standard */
+    .stat-card.total {
+        border-left: 4px solid var(--primary) !important;
+    }
+
+    .stat-card.pending {
+        border-left: 4px solid var(--warning) !important;
+    }
+
+    .stat-card.approved {
+        border-left: 4px solid var(--success) !important;
+    }
+
+    .stat-card.rejected {
+        border-left: 4px solid var(--danger) !important;
+    }
+
+/* Stat Icons */
+.stat-icon {
+    width: 60px !important;
+    height: 60px !important;
+    border-radius: var(--radius-full) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.5rem !important;
+    color: var(--white) !important;
+}
+
+.stat-card.total .stat-icon {
+    background: var(--primary) !important;
+}
+
+.stat-card.pending .stat-icon {
+    background: var(--warning) !important;
+}
+
+.stat-card.approved .stat-icon {
+    background: var(--success) !important;
+}
+
+.stat-card.rejected .stat-icon {
+    background: var(--danger) !important;
+}
+
+/* Stat Content */
+.stat-content h3 {
+    margin: 0 !important;
+    font-size: 2rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+}
+
+.stat-content p {
+    margin: 5px 0 0 0 !important;
+    color: var(--text-secondary) !important;
+    font-weight: 500 !important;
+    font-size: 0.95rem !important;
+}
+
+/* ===== OVERRIDE OPPORTUNITY CARDS ===== */
+.opportunity-card,
+.card-custom {
+    background: var(--white) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-sm) !important;
+    border: 1px solid var(--border-color) !important;
+    transition: all var(--transition-normal) !important;
+    overflow: hidden !important;
+}
+
+    .opportunity-card:hover,
+    .card-custom:hover {
+        transform: translateY(-4px) !important;
+        box-shadow: var(--shadow-lg) !important;
+    }
+
+/* Card Body */
+.card-body-custom {
+    padding: var(--spacing-md) !important;
+}
+
+/* Opportunity Title */
+.opportunity-title {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin-bottom: 12px !important;
+    line-height: 1.3 !important;
+}
+
+/* Opportunity Description */
+.opportunity-description {
+    color: var(--text-secondary) !important;
+    font-size: 0.95rem !important;
+    line-height: 1.6 !important;
+    margin-bottom: 16px !important;
+}
+
+/* ===== OVERRIDE BUTTONS ===== */
+.btn-action,
+.action-buttons-primary .btn,
+.btn-edit,
+.btn-view,
+.btn-delete {
+    padding: 10px 20px !important;
+    border-radius: var(--radius-md) !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    transition: all var(--transition-fast) !important;
+    border: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    text-decoration: none !important;
+}
+
+/* Button Colors */
+.btn-edit,
+.btn-primary {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+}
+
+    .btn-edit:hover,
+    .btn-primary:hover {
+        background: var(--primary-hover) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3) !important;
+    }
+
+.btn-view,
+.btn-info {
+    background: var(--info) !important;
+    color: var(--white) !important;
+}
+
+    .btn-view:hover,
+    .btn-info:hover {
+        background: var(--info-hover) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3) !important;
+    }
+
+.btn-delete,
+.btn-danger {
+    background: var(--danger) !important;
+    color: var(--white) !important;
+}
+
+    .btn-delete:hover,
+    .btn-danger:hover {
+        background: var(--danger-hover) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3) !important;
+    }
+
+.btn-success {
+    background: var(--success) !important;
+    color: var(--white) !important;
+}
+
+    .btn-success:hover {
+        background: var(--success-hover) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3) !important;
+    }
+
+/* ===== OVERRIDE BADGES ===== */
+.badge,
+.badge-success,
+.badge-info,
+.badge-warning,
+.badge-danger {
+    padding: 4px 12px !important;
+    border-radius: var(--radius-sm) !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+
+.badge-success {
+    background: var(--success-light) !important;
+    color: var(--success-hover) !important;
+}
+
+.badge-info {
+    background: var(--info-light) !important;
+    color: var(--info-hover) !important;
+}
+
+.badge-warning {
+    background: var(--warning-light) !important;
+    color: #997404 !important;
+}
+
+.badge-danger {
+    background: var(--danger-light) !important;
+    color: var(--danger-hover) !important;
+}
+
+/* ===== OVERRIDE FORMS ===== */
+.form-control,
+.form-input,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+textarea,
+select {
+    width: 100% !important;
+    padding: 12px 16px !important;
+    border: 2px solid var(--border-color) !important;
+    border-radius: var(--radius-md) !important;
+    font-size: 0.95rem !important;
+    transition: all var(--transition-fast) !important;
+    background: var(--white) !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+    .form-control:focus,
+    .form-input:focus,
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none !important;
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1) !important;
+    }
+
+/* Form Labels */
+label {
+    display: block !important;
+    font-weight: 600 !important;
+    color: var(--text-primary) !important;
+    margin-bottom: 8px !important;
+    font-size: 0.95rem !important;
+}
+
+/* ===== OVERRIDE PROGRESS BARS ===== */
+.progress-bar-container {
+    height: 8px !important;
+    background: var(--bg-light) !important;
+    border-radius: var(--radius-sm) !important;
+    overflow: hidden !important;
+}
+
+.progress-bar-fill {
+    height: 100% !important;
+    border-radius: var(--radius-sm) !important;
+    transition: width var(--transition-slow) !important;
+}
+
+    .progress-bar-fill.bg-success {
+        background: var(--success) !important;
+    }
+
+    .progress-bar-fill.bg-info {
+        background: var(--info) !important;
+    }
+
+    .progress-bar-fill.bg-warning {
+        background: var(--warning) !important;
+    }
+
+    .progress-bar-fill.bg-danger {
+        background: var(--danger) !important;
+    }
+
+/* ===== OVERRIDE FILTER BUTTONS ===== */
+.filter-btn {
+    padding: 10px 20px !important;
+    border: 2px solid var(--border-color) !important;
+    background: var(--white) !important;
+    color: var(--text-secondary) !important;
+    border-radius: var(--radius-lg) !important;
+    font-weight: 500 !important;
+    transition: all var(--transition-fast) !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+    .filter-btn:hover {
+        border-color: var(--primary) !important;
+        color: var(--primary) !important;
+        transform: translateY(-2px) !important;
+    }
+
+    .filter-btn.active {
+        background: var(--primary) !important;
+        border-color: var(--primary) !important;
+        color: var(--white) !important;
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3) !important;
+    }
+
+/* ===== OVERRIDE DETAIL ITEMS ===== */
+.detail-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.9rem !important;
+}
+
+    .detail-item i {
+        color: var(--text-light) !important;
+        width: 16px !important;
+    }
+
+/* ===== OVERRIDE CARD FOOTER ===== */
+.card-footer-custom,
+.card-footer {
+    padding: var(--spacing-sm) var(--spacing-md) !important;
+    background: var(--bg-light) !important;
+    border-top: 2px solid var(--border-color) !important;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg) !important;
+    display: flex !important;
+    gap: 12px !important;
+    align-items: center !important;
+}
+
+/* ===== OVERRIDE APPLICATIONS INFO ===== */
+.applications-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 12px !important;
+    background: var(--info-light) !important;
+    border-radius: var(--radius-md) !important;
+    color: var(--info-hover) !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+}
+
+/* ===== OVERRIDE EMPTY STATE ===== */
+.empty-state {
+    text-align: center !important;
+    padding: 60px 20px !important;
+    color: var(--text-secondary) !important;
+    background: var(--white) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+    .empty-state i {
+        color: var(--text-light) !important;
+        margin-bottom: 20px !important;
+    }
+
+    .empty-state h4 {
+        color: var(--text-secondary) !important;
+        margin-bottom: 10px !important;
+    }
+
+/* ===== RESPONSIVE ADJUSTMENTS ===== */
+@media (max-width: 768px) {
+    .stat-card {
+        padding: var(--spacing-sm) !important;
+    }
+
+    .stat-icon {
+        width: 50px !important;
+        height: 50px !important;
+        font-size: 1.25rem !important;
+    }
+
+    .stat-content h3 {
+        font-size: 1.5rem !important;
+    }
+
+    .opportunity-card {
+        margin-bottom: var(--spacing-sm) !important;
+    }
+
+    .btn-action {
+        padding: 8px 16px !important;
+        font-size: 13px !important;
+    }
+}

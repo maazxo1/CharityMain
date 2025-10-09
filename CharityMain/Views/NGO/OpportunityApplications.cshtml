@@ -4,19 +4,23 @@
     Layout = "_Layout";
 }
 
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h1><i class="fas fa-users text-primary"></i> Applications</h1>
-                    <p class="text-muted">@ViewBag.OpportunityTitle - Manage volunteer applications</p>
+<div class="applications-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="icon-badge">
+                    <i class="fas fa-users"></i>
                 </div>
                 <div>
-                    <a href="@Url.Action("MyOpportunities")" class="btn btn-outline-secondary">
-                        <i class="fas fa-arrow-left"></i> Back to Opportunities
-                    </a>
+                    <h1>Volunteer Applications</h1>
+                    <p>@ViewBag.OpportunityTitle - Manage and review applications</p>
                 </div>
+            </div>
+            <div class="header-actions">
+                <a href="@Url.Action("MyOpportunities")" class="btn btn-secondary-custom">
+                    <i class="fas fa-arrow-left"></i> Back to Opportunities
+                </a>
             </div>
         </div>
     </div>
@@ -24,244 +28,269 @@
     <!-- Success/Error Messages -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-success-custom">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-danger-custom">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>@TempData["ErrorMessage"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
     }
 
-    <!-- Application Stats -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body text-center">
-                    <h3>@Model.Count</h3>
-                    <small>Total Applications</small>
-                </div>
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card card-blue">
+            <div class="stat-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.Count</div>
+                <div class="stat-label">Total Applications</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body text-center">
-                    <h3>@Model.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)</h3>
-                    <small>Pending Review</small>
-                </div>
+
+        <div class="stat-card card-orange">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)</div>
+                <div class="stat-label">Pending Review</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <h3>@Model.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Approved)</h3>
-                    <small>Approved</small>
-                </div>
+
+        <div class="stat-card card-green">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Approved)</div>
+                <div class="stat-label">Approved</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-danger text-white">
-                <div class="card-body text-center">
-                    <h3>@Model.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Rejected)</h3>
-                    <small>Rejected</small>
-                </div>
+
+        <div class="stat-card card-red">
+            <div class="stat-icon">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.Count(a => a.Status == CharityMain.Models.Entities.ApplicationStatus.Rejected)</div>
+                <div class="stat-label">Rejected</div>
             </div>
         </div>
     </div>
 
-    <!-- Applications List -->
+    <!-- Applications Section -->
     @if (Model.Any())
     {
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-list"></i> Application Details</h5>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Volunteer</th>
-                                <th>Applied Date</th>
-                                <th>Status</th>
-                                <th>Comments</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var application in Model)
-                            {
-                                var statusClass = application.Status switch
-                                {
-                                    CharityMain.Models.Entities.ApplicationStatus.Pending => "warning",
-                                    CharityMain.Models.Entities.ApplicationStatus.Approved => "success",
-                                    CharityMain.Models.Entities.ApplicationStatus.Rejected => "danger",
-                                    _ => "secondary"
-                                };
-
-                                var statusIcon = application.Status switch
-                                {
-                                    CharityMain.Models.Entities.ApplicationStatus.Pending => "fa-clock",
-                                    CharityMain.Models.Entities.ApplicationStatus.Approved => "fa-check-circle",
-                                    CharityMain.Models.Entities.ApplicationStatus.Rejected => "fa-times-circle",
-                                    _ => "fa-question-circle"
-                                };
-
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="avatar-placeholder me-3">
-                                                <i class="fas fa-user"></i>
-                                            </div>
-                                            <div>
-                                                <strong>@application.Volunteer.FirstName @application.Volunteer.LastName</strong>
-                                                <br>
-                                                <small class="text-muted">@application.Volunteer.Email</small>
-                                                @if (!string.IsNullOrEmpty(application.Volunteer.PhoneNumber))
-                                                {
-                                                    <br>
-                                                    <small class="text-muted">@application.Volunteer.PhoneNumber</small>
-                                                }
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        @application.ApplicationDate.ToString("MMM dd, yyyy")
-                                        <br>
-                                        <small class="text-muted">@application.ApplicationDate.ToString("hh:mm tt")</small>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-@statusClass">
-                                            <i class="fas @statusIcon"></i> @application.Status
-                                        </span>
-                                        @if (application.ApprovedAt.HasValue)
-                                        {
-                                            <br>
-                                            <small class="text-muted">Approved: @application.ApprovedAt.Value.ToString("MMM dd")</small>
-                                        }
-                                    </td>
-                                    <td>
-                                        @if (!string.IsNullOrEmpty(application.Comments))
-                                        {
-                                            <span class="text-truncate" style="max-width: 200px; display: inline-block;"
-                                                  title="@application.Comments">
-                                                @application.Comments
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <em class="text-muted">No comments</em>
-                                        }
-                                    </td>
-                                    <td>
-                                        @if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)
-                                        {
-                                            <div class="btn-group" role="group">
-                                                <button class="btn btn-success btn-sm"
-                                                        onclick="updateApplicationStatus(@application.Id, 'Approved', @ViewBag.OpportunityId)">
-                                                    <i class="fas fa-check"></i> Approve
-                                                </button>
-                                                <button class="btn btn-danger btn-sm"
-                                                        onclick="updateApplicationStatus(@application.Id, 'Rejected', @ViewBag.OpportunityId)">
-                                                    <i class="fas fa-times"></i> Reject
-                                                </button>
-                                            </div>
-                                        }
-                                        else if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Approved)
-                                        {
-                                            <button class="btn btn-warning btn-sm"
-                                                    onclick="updateApplicationStatus(@application.Id, 'Rejected', @ViewBag.OpportunityId)">
-                                                <i class="fas fa-ban"></i> Revoke
-                                            </button>
-                                        }
-                                        else if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Rejected)
-                                        {
-                                            <button class="btn btn-success btn-sm"
-                                                    onclick="updateApplicationStatus(@application.Id, 'Approved', @ViewBag.OpportunityId)">
-                                                <i class="fas fa-undo"></i> Approve
-                                            </button>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+        <div class="applications-section">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> Application Details</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all" onclick="filterApplications('all')">
+                        <i class="fas fa-list"></i> All
+                    </button>
+                    <button class="filter-btn" data-filter="pending" onclick="filterApplications('pending')">
+                        <i class="fas fa-clock"></i> Pending
+                    </button>
+                    <button class="filter-btn" data-filter="approved" onclick="filterApplications('approved')">
+                        <i class="fas fa-check-circle"></i> Approved
+                    </button>
+                    <button class="filter-btn" data-filter="rejected" onclick="filterApplications('rejected')">
+                        <i class="fas fa-times-circle"></i> Rejected
+                    </button>
                 </div>
+            </div>
+
+            <div class="applications-list">
+                @foreach (var application in Model)
+                {
+                    var statusClass = application.Status switch
+                    {
+                        CharityMain.Models.Entities.ApplicationStatus.Pending => "warning",
+                        CharityMain.Models.Entities.ApplicationStatus.Approved => "success",
+                        CharityMain.Models.Entities.ApplicationStatus.Rejected => "danger",
+                        _ => "secondary"
+                    };
+
+                    var statusIcon = application.Status switch
+                    {
+                        CharityMain.Models.Entities.ApplicationStatus.Pending => "fa-clock",
+                        CharityMain.Models.Entities.ApplicationStatus.Approved => "fa-check-circle",
+                        CharityMain.Models.Entities.ApplicationStatus.Rejected => "fa-times-circle",
+                        _ => "fa-question-circle"
+                    };
+
+                    var filterClass = application.Status.ToString().ToLower();
+
+                    <div class="application-card" data-filter="@filterClass">
+                        <div class="application-card-header">
+                            <div class="volunteer-info">
+                                <div class="avatar-badge">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="volunteer-details">
+                                    <h4>@application.Volunteer.FirstName @application.Volunteer.LastName</h4>
+                                    <p>@application.Volunteer.Email</p>
+                                    @if (!string.IsNullOrEmpty(application.Volunteer.PhoneNumber))
+                                    {
+                                        <p class="phone-number"><i class="fas fa-phone"></i> @application.Volunteer.PhoneNumber</p>
+                                    }
+                                </div>
+                            </div>
+                            <div class="status-badge badge-@statusClass">
+                                <i class="fas @statusIcon"></i>
+                                @application.Status
+                            </div>
+                        </div>
+
+                        <div class="application-card-body">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar"></i>
+                                        Applied Date
+                                    </div>
+                                    <div class="info-value">@application.ApplicationDate.ToString("MMM dd, yyyy")</div>
+                                    <div class="info-meta">@application.ApplicationDate.ToString("hh:mm tt")</div>
+                                </div>
+
+                                @if (application.ApprovedAt.HasValue)
+                                {
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-check"></i>
+                                            Approved Date
+                                        </div>
+                                        <div class="info-value">@application.ApprovedAt.Value.ToString("MMM dd, yyyy")</div>
+                                        <div class="info-meta">@application.ApprovedAt.Value.ToString("hh:mm tt")</div>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrEmpty(application.ApprovedBy))
+                                {
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-user-check"></i>
+                                            Approved By
+                                        </div>
+                                        <div class="info-value">@application.ApprovedBy</div>
+                                    </div>
+                                }
+
+                                <div class="info-item">
+                                    <div class="info-label">
+                                        <i class="fas fa-envelope"></i>
+                                        Contact
+                                    </div>
+                                    <div class="info-value">@application.Volunteer.Email</div>
+                                    @if (!string.IsNullOrEmpty(application.Volunteer.PhoneNumber))
+                                    {
+                                        <div class="info-meta">@application.Volunteer.PhoneNumber</div>
+                                    }
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(application.Comments))
+                            {
+                                <div class="description-section">
+                                    <div class="description-label">
+                                        <i class="fas fa-comment-alt"></i>
+                                        Comments / Notes
+                                    </div>
+                                    <div class="description-text">@application.Comments</div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="application-card-footer">
+                            @if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)
+                            {
+                                <button class="btn-action btn-approve" onclick="updateApplicationStatus(@application.Id, 'Approved', @ViewBag.OpportunityId)">
+                                    <i class="fas fa-check"></i>
+                                    <span>Approve Application</span>
+                                </button>
+                                <button class="btn-action btn-reject" onclick="updateApplicationStatus(@application.Id, 'Rejected', @ViewBag.OpportunityId)">
+                                    <i class="fas fa-times"></i>
+                                    <span>Reject Application</span>
+                                </button>
+                            }
+                            else if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Approved)
+                            {
+                                <button class="btn-action btn-revoke" onclick="updateApplicationStatus(@application.Id, 'Rejected', @ViewBag.OpportunityId)">
+                                    <i class="fas fa-ban"></i>
+                                    <span>Revoke Approval</span>
+                                </button>
+                            }
+                            else if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Rejected)
+                            {
+                                <button class="btn-action btn-approve" onclick="updateApplicationStatus(@application.Id, 'Approved', @ViewBag.OpportunityId)">
+                                    <i class="fas fa-undo"></i>
+                                    <span>Approve Application</span>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
             </div>
         </div>
     }
     else
     {
-        <div class="text-center py-5">
-            <i class="fas fa-user-slash fa-4x text-muted mb-3"></i>
-            <h4>No Applications Yet</h4>
-            <p class="text-muted mb-4">No volunteers have applied for this opportunity yet.</p>
-            <a href="@Url.Action("MyOpportunities")" class="btn btn-primary">
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-user-slash"></i>
+            </div>
+            <h3>No Applications Yet</h3>
+            <p>No volunteers have applied for this opportunity yet. Share your opportunity to get more applications!</p>
+            <a href="@Url.Action("MyOpportunities")" class="btn btn-primary-custom btn-large">
                 <i class="fas fa-arrow-left"></i> Back to Opportunities
             </a>
         </div>
     }
 </div>
 
-<style>
-    .avatar-placeholder {
-        width: 40px;
-        height: 40px;
-        background-color: #6c757d;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 18px;
-    }
-
-    .text-truncate {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-</style>
-
 <script>
     function updateApplicationStatus(applicationId, status, opportunityId) {
         const action = status.toLowerCase();
-        if (confirm(`Are you sure you want to ${action} this application?`)) {
-            // Create a form to submit the status change
+        const actionText = action === 'approved' ? 'approve' : 'reject';
+
+        if (confirm(`Are you sure you want to ${actionText} this application?`)) {
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = '@Url.Action("UpdateApplicationStatus")';
 
-            // Add anti-forgery token
             const tokenInput = document.createElement('input');
             tokenInput.type = 'hidden';
             tokenInput.name = '__RequestVerificationToken';
-            tokenInput.value = $('input[name="__RequestVerificationToken"]').val();
+            tokenInput.value = document.querySelector('input[name="__RequestVerificationToken"]').value;
 
-            // Add application ID
             const appIdInput = document.createElement('input');
             appIdInput.type = 'hidden';
             appIdInput.name = 'applicationId';
             appIdInput.value = applicationId;
 
-            // Add status
             const statusInput = document.createElement('input');
             statusInput.type = 'hidden';
             statusInput.name = 'status';
             statusInput.value = status;
 
-            // Add opportunity ID
             const oppIdInput = document.createElement('input');
             oppIdInput.type = 'hidden';
             oppIdInput.name = 'opportunityId';
             oppIdInput.value = opportunityId;
 
-            // Append inputs and submit
             form.appendChild(tokenInput);
             form.appendChild(appIdInput);
             form.appendChild(statusInput);
@@ -271,17 +300,682 @@
         }
     }
 
+    function filterApplications(filter) {
+        // Update button states
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => {
+            if (btn.getAttribute('data-filter') === filter) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        // Filter cards
+        const cards = document.querySelectorAll('.application-card');
+        cards.forEach(card => {
+            if (filter === 'all') {
+                card.style.display = 'block';
+            } else {
+                const cardFilter = card.getAttribute('data-filter');
+                card.style.display = cardFilter === filter ? 'block' : 'none';
+            }
+        });
+    }
+
     // Auto-hide alerts
     document.addEventListener('DOMContentLoaded', function() {
-        const alerts = document.querySelectorAll('.alert');
+        const alerts = document.querySelectorAll('.alert-success-custom, .alert-danger-custom');
         alerts.forEach(alert => {
             setTimeout(() => {
-                if (alert.parentElement) {
-                    alert.style.opacity = '0';
-                    alert.style.transform = 'translateY(-20px)';
-                    setTimeout(() => alert.remove(), 300);
-                }
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => alert.remove(), 300);
             }, 5000);
         });
     });
 </script>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .applications-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        background: #f8fafc;
+        min-height: 100vh;
+    }
+
+    /* Header Section */
+    .page-header {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .icon-badge {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.75rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .header-left p {
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .btn-primary-custom {
+        background: #3b82f6;
+        color: white;
+    }
+
+        .btn-primary-custom:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        }
+
+    .btn-secondary-custom {
+        background: #64748b;
+        color: white;
+    }
+
+        .btn-secondary-custom:hover {
+            background: #475569;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(100, 116, 139, 0.3);
+        }
+
+    .btn-large {
+        padding: 1rem 2rem;
+        font-size: 1.05rem;
+    }
+
+    /* Alerts */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+        .alert i {
+            font-size: 1.25rem;
+        }
+
+    .alert-success-custom {
+        background: #d1fae5;
+        color: #065f46;
+        border-left: 4px solid #10b981;
+    }
+
+    .alert-danger-custom {
+        background: #fee2e2;
+        color: #991b1b;
+        border-left: 4px solid #ef4444;
+    }
+
+    .alert-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: inherit;
+        opacity: 0.6;
+        transition: opacity 0.3s;
+    }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+    /* Statistics Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .card-blue .stat-icon {
+        background: #dbeafe;
+        color: #3b82f6;
+    }
+
+    .card-orange .stat-icon {
+        background: #fed7aa;
+        color: #f59e0b;
+    }
+
+    .card-green .stat-icon {
+        background: #d1fae5;
+        color: #10b981;
+    }
+
+    .card-red .stat-icon {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-top: 0.25rem;
+    }
+
+    /* Applications Section */
+    .applications-section {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f1f5f9;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+    .filter-buttons {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.65rem 1.25rem;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+        .filter-btn:hover {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            transform: translateY(-1px);
+        }
+
+        .filter-btn.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+    /* Applications List */
+    .applications-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .application-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s;
+    }
+
+        .application-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-color: #cbd5e1;
+        }
+
+    .application-card-header {
+        padding: 1.5rem;
+        background: white;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .volunteer-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .avatar-badge {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .volunteer-details h4 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .volunteer-details p {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .volunteer-details .phone-number {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+    }
+
+        .volunteer-details .phone-number i {
+            font-size: 0.75rem;
+        }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .badge-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-warning {
+        background: #fed7aa;
+        color: #92400e;
+    }
+
+    .badge-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .application-card-body {
+        padding: 1.5rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .info-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+        .info-label i {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+
+    .info-value {
+        color: #1e293b;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    .info-meta {
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    .description-section {
+        padding: 1.25rem;
+        background: white;
+        border-radius: 10px;
+        border-left: 4px solid #3b82f6;
+    }
+
+    .description-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .description-text {
+        color: #475569;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .application-card-footer {
+        padding: 1.25rem 1.5rem;
+        background: white;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .btn-approve {
+        background: #10b981;
+        color: white;
+    }
+
+        .btn-approve:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(16, 185, 129, 0.3);
+        }
+
+    .btn-reject {
+        background: #ef4444;
+        color: white;
+    }
+
+        .btn-reject:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(239, 68, 68, 0.3);
+        }
+
+    .btn-revoke {
+        background: #f59e0b;
+        color: white;
+    }
+
+        .btn-revoke:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(245, 158, 11, 0.3);
+        }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 2rem;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.75rem;
+    }
+
+    .empty-state p {
+        color: #64748b;
+        font-size: 1.05rem;
+        margin-bottom: 2rem;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .applications-container
+
+    {
+        padding: 1rem;
+    }
+
+    .page-header {
+        padding: 1.5rem;
+    }
+
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .icon-badge {
+        width: 56px;
+        height: 56px;
+        font-size: 1.5rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .applications-section {
+        padding: 1.5rem;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .filter-buttons {
+        width: 100%;
+    }
+
+    .filter-btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .application-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .application-card-footer {
+        padding: 1rem 1.5rem;
+        flex-direction: column;
+    }
+
+    .btn-action {
+        width: 100%;
+        justify-content: center;
+    }
+
+    }
+
+    @@media (max-width: 480px) {
+        .stat-card
+
+    {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+    }
+
+    }
+</style>
