@@ -11,9 +11,6 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="~/css/landing-page.css" asp-append-version="true" />
-
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +21,7 @@
     <header class="public-header">
         <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
             <div class="container-fluid px-4">
-                <!-- Logo - Far Left -->
+                <!-- Logo -->
                 <a class="navbar-brand" href="@Url.Action("Index", "Home")">
                     <i class="fas fa-hands-helping"></i>
                     <span class="brand-name">CharityMain</span>
@@ -180,24 +177,30 @@
 </html>
 
 <style>
+    /* ============================================
+           PUBLIC LAYOUT STYLES
+           ============================================ */
+
     body {
         font-family: 'Inter', sans-serif;
+        margin: 0;
+        padding: 0;
     }
 
-    /* Header Styles */
+    /* ===== HEADER STYLES ===== */
     .public-header .navbar {
         padding: 16px 0;
         transition: all 0.3s ease;
     }
 
-    /* Logo - Far Left */
+    /* Logo */
     .navbar-brand {
         display: flex;
         align-items: center;
         gap: 12px;
         font-size: 24px;
         font-weight: 800;
-        color: #667eea;
+        color: #007bff;
         text-decoration: none;
         margin-right: 0 !important;
     }
@@ -207,22 +210,22 @@
         }
 
     .brand-name {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
     }
 
-    /* Navigation Links - Shifted More to the Right with Spacing */
+    /* Navigation Links */
     .nav-center {
-        gap: 3rem; /* Increased spacing between links */
+        gap: 3rem;
         margin-left: auto !important;
-        margin-right: 15% !important; /* Shifts nav links significantly to the right */
+        margin-right: 15% !important;
     }
 
     .nav-link {
         font-weight: 600;
-        color: #4a5568 !important;
+        color: #24292f !important;
         padding: 8px 0 !important;
         border-radius: 8px;
         transition: all 0.2s ease;
@@ -230,7 +233,7 @@
     }
 
         .nav-link:hover {
-            color: #667eea !important;
+            color: #007bff !important;
         }
 
         .nav-link::after {
@@ -240,7 +243,7 @@
             left: 0;
             width: 0;
             height: 2px;
-            background: #667eea;
+            background: #007bff;
             transition: width 0.3s ease;
         }
 
@@ -248,15 +251,16 @@
             width: 100%;
         }
 
-    /* Auth Buttons - Far Right */
+    /* Auth Buttons */
     .nav-auth {
         gap: 0.75rem;
         margin-left: 0 !important;
     }
 
     .btn-outline-primary {
-        border: 2px solid #667eea;
-        color: #667eea;
+        border: 2px solid #007bff;
+        color: #007bff;
+        background: transparent;
         font-weight: 600;
         padding: 10px 24px;
         border-radius: 10px;
@@ -268,13 +272,14 @@
     }
 
         .btn-outline-primary:hover {
-            background: #667eea;
+            background: #007bff;
             color: white !important;
             transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
         }
 
     .btn-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         border: none;
         color: white !important;
         font-weight: 600;
@@ -289,11 +294,11 @@
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.4);
             color: white !important;
         }
 
-    /* Footer Styles */
+    /* ===== FOOTER STYLES ===== */
     .public-footer {
         background: #1a202c;
         color: #a0aec0;
@@ -319,6 +324,7 @@
         font-size: 15px;
         line-height: 1.8;
         margin-bottom: 24px;
+        color: #a0aec0;
     }
 
     .footer-heading {
@@ -343,16 +349,18 @@
             text-decoration: none;
             font-size: 15px;
             transition: all 0.2s ease;
+            display: inline-block;
         }
 
             .footer-links a:hover {
-                color: #667eea;
+                color: #007bff;
                 padding-left: 8px;
             }
 
     .social-links {
         display: flex;
         gap: 12px;
+        margin-top: 20px;
     }
 
     .social-link {
@@ -369,7 +377,7 @@
     }
 
         .social-link:hover {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
             color: white;
             transform: translateY(-3px);
         }
@@ -383,6 +391,7 @@
     .copyright-text {
         font-size: 14px;
         margin: 0;
+        color: #a0aec0;
     }
 
     .footer-legal-links {
@@ -402,10 +411,10 @@
         }
 
             .footer-legal-links a:hover {
-                color: #667eea;
+                color: #007bff;
             }
 
-    /* Mobile Responsive */
+    /* ===== RESPONSIVE DESIGN ===== */
     @@media (max-width: 991px) {
         .navbar-collapse
 
@@ -420,6 +429,8 @@
     .nav-center,
     .nav-auth {
         gap: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
     }
 
         .nav-center .nav-item,
@@ -430,10 +441,14 @@
 
     .nav-link {
         padding: 12px 16px !important;
-        background: #f8fafc;
+        background: #f6f8fa;
         border-radius: 8px;
         margin-bottom: 0.5rem;
     }
+
+        .nav-link::after {
+            display: none;
+        }
 
     .btn-outline-primary,
     .btn-primary {
@@ -451,10 +466,81 @@
         font-size: 20px;
     }
 
+    .navbar-brand i {
+        font-size: 24px;
+    }
+
     .footer-legal-links {
         justify-content: flex-start;
         margin-top: 16px;
+        flex-wrap: wrap;
     }
 
+    .public-footer {
+        padding: 40px 0 20px;
+        margin-top: 60px;
+    }
+
+    .footer-section {
+        margin-bottom: 30px;
+    }
+
+    }
+
+    @@media (max-width: 576px) {
+        .nav-center
+
+    {
+        gap: 0 !important;
+    }
+
+    .social-links {
+        justify-content: flex-start;
+    }
+
+    .footer-legal-links {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    }
+
+    /* ===== UTILITY CLASSES ===== */
+    .navbar-spacer {
+        display: none;
+    }
+
+    @@media (min-width: 992px) {
+        .navbar-spacer
+
+    {
+        display: block;
+        flex: 1;
+    }
+
+    }
+
+    /* Fix for Bootstrap navbar toggle */
+    .navbar-toggler {
+        border: 2px solid #007bff;
+        padding: 8px 12px;
+    }
+
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+        }
+
+    .navbar-toggler-icon {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23007bff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+
+    /* Smooth scroll behavior */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Remove default margins */
+    main {
+        min-height: calc(100vh - 200px);
     }
 </style>

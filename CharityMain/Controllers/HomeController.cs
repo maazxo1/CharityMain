@@ -30,9 +30,15 @@ namespace CharityMain.Controllers
             return View();
         }
 
-        // About Page
-        public IActionResult About()
+        // About Page - UPDATED TO INCLUDE STATISTICS
+        public async Task<IActionResult> About()
         {
+            // Get statistics for the About page
+            ViewBag.TotalNGOs = await _context.NGOs.Where(n => n.IsApproved).CountAsync();
+            ViewBag.TotalVolunteers = await _context.Users.CountAsync(u => u.Applications.Any());
+            ViewBag.TotalOpportunities = await _context.Opportunities.CountAsync(o => o.Status == OpportunityStatus.Active);
+            ViewBag.TotalHours = await _context.VolunteerHours.Where(vh => vh.IsVerified).SumAsync(vh => (decimal?)vh.HoursLogged) ?? 0;
+
             return View();
         }
 

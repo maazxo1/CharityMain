@@ -39,7 +39,7 @@
                                 <h4 class="item-title">Email</h4>
                                 <p class="item-text">support@charitymain.com</p>
                                 <a href="mailto:support@charitymain.com" class="item-link">
-                                    Send us an email →
+                                    Send us an email <i class="fas fa-arrow-right"></i>
                                 </a>
                             </div>
                         </div>
@@ -53,7 +53,7 @@
                                 <h4 class="item-title">Phone</h4>
                                 <p class="item-text">+92 (300) 123-4567</p>
                                 <a href="tel:+923001234567" class="item-link">
-                                    Give us a call →
+                                    Give us a call <i class="fas fa-arrow-right"></i>
                                 </a>
                             </div>
                         </div>
@@ -70,7 +70,7 @@
                                     Islamabad, Pakistan
                                 </p>
                                 <a href="#" class="item-link">
-                                    Get directions →
+                                    Get directions <i class="fas fa-arrow-right"></i>
                                 </a>
                             </div>
                         </div>
@@ -280,16 +280,54 @@
     </div>
 </section>
 
+@section Scripts {
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for contacting us. We\'ll get back to you soon!');
+            this.reset();
+        });
+    </script>
+}
+
 <style>
+    /* ============================================
+           CONTACT PAGE STYLES
+           ============================================ */
+
+    /* Contact Hero */
     .contact-hero {
         padding: 80px 0 60px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         color: white;
     }
 
+    .hero-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        backdrop-filter: blur(10px);
+    }
+
+    .page-title {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .page-description {
+        font-size: 1.25rem;
+        opacity: 0.95;
+    }
+
+    /* Contact Section */
     .contact-section {
         padding: 80px 0;
-        background: #f8f9fa;
+        background: #f6f8fa;
     }
 
     .contact-info-wrapper {
@@ -303,13 +341,13 @@
     .info-title {
         font-size: 32px;
         font-weight: 800;
-        color: #1a202c;
+        color: #24292f;
         margin-bottom: 16px;
     }
 
     .info-description {
         font-size: 16px;
-        color: #718096;
+        color: #57606a;
         margin-bottom: 40px;
     }
 
@@ -327,7 +365,7 @@
     .item-icon {
         width: 56px;
         height: 56px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         border-radius: 14px;
         display: flex;
         align-items: center;
@@ -344,27 +382,30 @@
     .item-title {
         font-size: 18px;
         font-weight: 700;
-        color: #1a202c;
+        color: #24292f;
         margin-bottom: 8px;
     }
 
     .item-text {
         font-size: 15px;
-        color: #4a5568;
+        color: #57606a;
         margin-bottom: 8px;
     }
 
     .item-link {
         font-size: 14px;
-        color: #667eea;
+        color: #007bff;
         font-weight: 600;
         text-decoration: none;
         transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
     }
 
         .item-link:hover {
-            color: #764ba2;
-            text-decoration: underline;
+            color: #0056b3;
+            gap: 8px;
         }
 
     .social-links {
@@ -376,22 +417,23 @@
     .social-link {
         width: 40px;
         height: 40px;
-        background: #f8f9fa;
+        background: #f6f8fa;
         border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #667eea;
+        color: #007bff;
         text-decoration: none;
         transition: all 0.3s ease;
     }
 
         .social-link:hover {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
             color: white;
             transform: translateY(-3px);
         }
 
+    /* Contact Form */
     .contact-form-wrapper {
         background: white;
         padding: 50px;
@@ -402,79 +444,141 @@
     .form-title {
         font-size: 32px;
         font-weight: 800;
-        color: #1a202c;
+        color: #24292f;
         margin-bottom: 16px;
     }
 
     .form-description {
         font-size: 16px;
-        color: #718096;
+        color: #57606a;
         margin-bottom: 32px;
     }
 
     .form-label {
         font-size: 14px;
         font-weight: 600;
-        color: #4a5568;
+        color: #24292f;
         margin-bottom: 8px;
         display: block;
     }
 
     .form-control, .form-select {
         padding: 14px 16px;
-        border: 2px solid #e2e8f0;
+        border: 2px solid #d0d7de;
         border-radius: 10px;
         font-size: 15px;
         transition: all 0.2s ease;
+        width: 100%;
     }
 
         .form-control:focus, .form-select:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            border-color: #007bff;
+            box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+            outline: none;
         }
 
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    /* FAQ Section */
     .faq-section {
         padding: 100px 0;
         background: white;
     }
 
+    .section-header {
+        margin-bottom: 60px;
+    }
+
+    .section-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #24292f;
+        margin-bottom: 15px;
+    }
+
+    .section-subtitle {
+        font-size: 1.25rem;
+        color: #57606a;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
     .accordion-item {
-        border: 2px solid #e2e8f0;
+        border: 2px solid #d0d7de;
         border-radius: 16px;
         margin-bottom: 16px;
         overflow: hidden;
+        background: white;
     }
 
     .accordion-button {
         font-size: 18px;
         font-weight: 600;
-        color: #1a202c;
+        color: #24292f;
         padding: 24px 28px;
         background: white;
+        border: none;
     }
 
         .accordion-button:not(.collapsed) {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
             color: white;
         }
 
         .accordion-button:focus {
             box-shadow: none;
-            border-color: #667eea;
+            border-color: #007bff;
+        }
+
+        .accordion-button::after {
+            background-size: 1.25rem;
+        }
+
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1);
         }
 
     .accordion-body {
         padding: 24px 28px;
         font-size: 16px;
-        color: #4a5568;
+        color: #57606a;
         line-height: 1.8;
-        background: #f8f9fa;
+        background: #f6f8fa;
     }
 
-    @@media (max-width: 768px) {
-        .contact-info-wrapper, .contact-form-wrapper
+    /* Responsive Design */
+   @@media (max-width: 768px) {
+        .contact-hero
 
     {
+        padding: 60px 0 40px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+    }
+
+    .page-description {
+        font-size: 1.1rem;
+    }
+
+    .contact-info-wrapper,
+    .contact-form-wrapper {
         padding: 30px;
     }
 
@@ -487,22 +591,33 @@
         flex-direction: column;
     }
 
+    .section-title {
+        font-size: 2rem;
+    }
+
+    .accordion-button {
+        font-size: 16px;
+        padding: 18px 20px;
+    }
+
+    .accordion-body {
+        padding: 18px 20px;
+        font-size: 15px;
+    }
+
+    }
+
+    @@media (max-width: 576px) {
+        .faq-section
+
+    {
+        padding: 60px 0;
+    }
+
+    .contact-info-wrapper,
+    .contact-form-wrapper {
+        padding: 24px;
+    }
+
     }
 </style>
-
-<script>
-    document.getElementById('contactForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-
-        // Show success message
-        Swal.fire({
-            icon: 'success',
-            title: 'Message Sent!',
-            text: 'Thank you for contacting us. We\'ll get back to you soon!',
-            confirmButtonColor: '#667eea'
-        });
-
-        // Reset form
-        this.reset();
-    });
-</script>

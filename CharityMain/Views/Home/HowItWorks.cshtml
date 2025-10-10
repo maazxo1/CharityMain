@@ -28,7 +28,7 @@
                     <h3 class="type-title">I Want to Volunteer</h3>
                     <p class="type-description">Find meaningful opportunities to give back</p>
                     <button class="type-button" onclick="showVolunteerSteps()">
-                        Learn More →
+                        Learn More <i class="fas fa-arrow-right"></i>
                     </button>
                 </div>
             </div>
@@ -40,7 +40,7 @@
                     <h3 class="type-title">I'm an NGO/Organization</h3>
                     <p class="type-description">Connect with passionate volunteers</p>
                     <button class="type-button" onclick="showNGOSteps()">
-                        Learn More →
+                        Learn More <i class="fas fa-arrow-right"></i>
                     </button>
                 </div>
             </div>
@@ -499,16 +499,72 @@
     </div>
 </section>
 
+@section Scripts {
+    <script>
+        function showVolunteerSteps() {
+            document.getElementById('volunteerCard').classList.add('active');
+            document.getElementById('ngoCard').classList.remove('active');
+            document.getElementById('volunteerJourney').style.display = 'block';
+            document.getElementById('ngoJourney').style.display = 'none';
+
+            document.getElementById('volunteerJourney').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        function showNGOSteps() {
+            document.getElementById('ngoCard').classList.add('active');
+            document.getElementById('volunteerCard').classList.remove('active');
+            document.getElementById('ngoJourney').style.display = 'block';
+            document.getElementById('volunteerJourney').style.display = 'none';
+
+            document.getElementById('ngoJourney').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    </script>
+}
+
 <style>
+    /* ============================================
+           HOW IT WORKS PAGE STYLES
+           ============================================ */
+
+    /* Hero Section */
     .how-hero {
         padding: 80px 0 60px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         color: white;
     }
 
+    .hero-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        backdrop-filter: blur(10px);
+    }
+
+    .page-title {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .page-description {
+        font-size: 1.25rem;
+        opacity: 0.95;
+    }
+
+    /* User Type Section */
     .user-type-section {
         padding: 60px 0;
-        background: #f8f9fa;
+        background: #f6f8fa;
         margin-top: -40px;
         position: relative;
         z-index: 10;
@@ -531,14 +587,14 @@
         }
 
         .user-type-card.active {
-            border-color: #667eea;
-            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.2);
+            border-color: #007bff;
+            box-shadow: 0 10px 40px rgba(0, 123, 255, 0.2);
         }
 
     .type-icon {
         width: 100px;
         height: 100px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         border-radius: 24px;
         display: flex;
         align-items: center;
@@ -551,36 +607,73 @@
     .type-title {
         font-size: 26px;
         font-weight: 800;
-        color: #1a202c;
+        color: #24292f;
         margin-bottom: 12px;
     }
 
     .type-description {
         font-size: 16px;
-        color: #718096;
+        color: #57606a;
         margin-bottom: 24px;
     }
 
     .type-button {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         color: white;
         border: none;
         padding: 12px 32px;
         border-radius: 10px;
         font-weight: 600;
         transition: all 0.3s ease;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
     }
 
         .type-button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.4);
         }
 
+    /* Journey Section */
     .journey-section {
         padding: 100px 0;
         background: white;
     }
 
+    .section-header {
+        margin-bottom: 60px;
+    }
+
+    .section-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #24292f;
+        margin-bottom: 15px;
+    }
+
+    .section-subtitle {
+        font-size: 1.25rem;
+        color: #57606a;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Timeline */
     .timeline {
         position: relative;
         padding: 40px 0;
@@ -593,7 +686,7 @@
             top: 0;
             bottom: 0;
             width: 3px;
-            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(180deg, #007bff 0%, #0056b3 100%);
             transform: translateX(-50%);
         }
 
@@ -609,7 +702,7 @@
         width: 80px;
         height: 80px;
         background: white;
-        border: 4px solid #667eea;
+        border: 4px solid #007bff;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -620,7 +713,7 @@
     .marker-number {
         font-size: 32px;
         font-weight: 800;
-        color: #667eea;
+        color: #007bff;
     }
 
     .timeline-content {
@@ -628,19 +721,23 @@
         padding: 60px 40px 40px;
         border-radius: 20px;
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
-        border: 2px solid #e2e8f0;
+        border: 2px solid #d0d7de;
+    }
+
+    .step-info {
+        padding: 20px 0;
     }
 
     .step-title {
         font-size: 28px;
         font-weight: 800;
-        color: #1a202c;
+        color: #24292f;
         margin-bottom: 16px;
     }
 
     .step-description {
         font-size: 18px;
-        color: #4a5568;
+        color: #57606a;
         line-height: 1.8;
         margin-bottom: 24px;
     }
@@ -657,11 +754,11 @@
             gap: 12px;
             padding: 12px 0;
             font-size: 16px;
-            color: #4a5568;
+            color: #57606a;
         }
 
         .step-features i {
-            color: #10b981;
+            color: #28a745;
             font-size: 18px;
         }
 
@@ -675,14 +772,14 @@
     .visual-box {
         width: 280px;
         height: 280px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         border-radius: 24px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         color: white;
-        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        box-shadow: 0 20px 60px rgba(0, 123, 255, 0.3);
         animation: float 3s ease-in-out infinite;
     }
 
@@ -696,9 +793,23 @@
             font-weight: 700;
         }
 
+    @@keyframes float {
+        0%, 100%
+
+    {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
+
+    }
+
+    /* Benefits Section */
     .benefits-section {
         padding: 80px 0;
-        background: #f8f9fa;
+        background: #f6f8fa;
     }
 
     .benefit-card {
@@ -707,17 +818,20 @@
         background: white;
         border-radius: 16px;
         transition: all 0.3s ease;
+        border: 2px solid transparent;
+        height: 100%;
     }
 
         .benefit-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border-color: #007bff;
+            box-shadow: 0 10px 40px rgba(0, 123, 255, 0.15);
         }
 
     .benefit-icon {
         width: 72px;
         height: 72px;
-        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         border-radius: 18px;
         display: flex;
         align-items: center;
@@ -730,30 +844,54 @@
     .benefit-title {
         font-size: 20px;
         font-weight: 700;
-        color: #1a202c;
+        color: #24292f;
         margin-bottom: 12px;
     }
 
     .benefit-text {
         font-size: 15px;
-        color: #718096;
+        color: #57606a;
         margin: 0;
     }
 
+    /* Final CTA Section */
     .final-cta-section {
         padding: 100px 0;
-        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        background: linear-gradient(135deg, #28a745 0%, #218838 100%);
         color: white;
+    }
+
+    .cta-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .cta-description {
+        font-size: 1.25rem;
+        opacity: 0.95;
+        margin-bottom: 40px;
     }
 
     .cta-buttons {
         display: flex;
         gap: 20px;
         justify-content: center;
-        margin-top: 32px;
         flex-wrap: wrap;
     }
 
+    .btn-outline-light {
+        border: 2px solid white;
+        background: transparent;
+        color: white;
+    }
+
+        .btn-outline-light:hover {
+            background: white;
+            color: #28a745;
+        }
+
+    /* Responsive Design */
     @@media (max-width: 992px) {
         .timeline::before
 
@@ -776,9 +914,21 @@
     }
 
     @@media (max-width: 768px) {
-        .type-title
+        .how-hero
 
     {
+        padding: 60px 0 40px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+    }
+
+    .page-description {
+        font-size: 1.1rem;
+    }
+
+    .type-title {
         font-size: 22px;
     }
 
@@ -804,6 +954,10 @@
         font-size: 22px;
     }
 
+    .step-description {
+        font-size: 16px;
+    }
+
     .visual-box {
         width: 200px;
         height: 200px;
@@ -817,6 +971,14 @@
             font-size: 16px;
         }
 
+    .section-title {
+        font-size: 2rem;
+    }
+
+    .cta-title {
+        font-size: 1.75rem;
+    }
+
     .cta-buttons {
         flex-direction: column;
     }
@@ -826,32 +988,23 @@
         }
 
     }
+
+   @@media (max-width: 576px) {
+        .journey-section, .benefits-section
+
+    {
+        padding: 60px 0;
+    }
+
+    .user-type-card {
+        padding: 30px 20px;
+    }
+
+    .type-icon {
+        width: 80px;
+        height: 80px;
+        font-size: 36px;
+    }
+
+    }
 </style>
-
-<script>
-    function showVolunteerSteps() {
-        document.getElementById('volunteerCard').classList.add('active');
-        document.getElementById('ngoCard').classList.remove('active');
-        document.getElementById('volunteerJourney').style.display = 'block';
-        document.getElementById('ngoJourney').style.display = 'none';
-
-        // Smooth scroll
-        document.getElementById('volunteerJourney').scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-        });
-    }
-
-    function showNGOSteps() {
-        document.getElementById('ngoCard').classList.add('active');
-        document.getElementById('volunteerCard').classList.remove('active');
-        document.getElementById('ngoJourney').style.display = 'block';
-        document.getElementById('volunteerJourney').style.display = 'none';
-
-        // Smooth scroll
-        document.getElementById('ngoJourney').scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
-        });
-    }
-</script>
