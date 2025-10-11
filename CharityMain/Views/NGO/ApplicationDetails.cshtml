@@ -1,0 +1,1351 @@
+﻿@model CharityMain.Models.Entities.Application
+@{
+    ViewData["Title"] = "Application Details";
+    Layout = "_Layout";
+}
+
+<div class="application-details-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="icon-badge">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div>
+                    <h1>Application Review</h1>
+                    <p>Complete volunteer application details</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="@Url.Action("OpportunityApplications", new { id = Model.OpportunityId })" class="btn btn-secondary-custom">
+                    <i class="fas fa-arrow-left"></i> Back to Applications
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success-custom">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger-custom">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>@TempData["ErrorMessage"]</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    }
+
+    <div class="details-grid">
+        <!-- Left Column: Application Details -->
+        <div class="details-main">
+
+            <!-- 1. PERSONAL INFORMATION -->
+            <div class="detail-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-user-circle"></i> Personal Information</h2>
+                </div>
+                <div class="card-body">
+                    <div class="info-grid-3">
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-user"></i> Full Name</div>
+                            <div class="info-value">@Model.Volunteer.FirstName @Model.Volunteer.LastName</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-envelope"></i> Email</div>
+                            <div class="info-value">@Model.Volunteer.Email</div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                        {
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-phone"></i> Phone</div>
+                                <div class="info-value">@Model.PhoneNumber</div>
+                            </div>
+                        }
+                        @if (Model.DateOfBirth.HasValue)
+                        {
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-birthday-cake"></i> Date of Birth</div>
+                                <div class="info-value">@Model.DateOfBirth.Value.ToString("MMM dd, yyyy") (@((DateTime.Now.Year - Model.DateOfBirth.Value.Year)) years old)</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Gender))
+                        {
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-venus-mars"></i> Gender</div>
+                                <div class="info-value">@Model.Gender</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Nationality))
+                        {
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-flag"></i> Nationality</div>
+                                <div class="info-value">@Model.Nationality</div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Address) || !string.IsNullOrEmpty(Model.City))
+                    {
+                        <div class="section-divider"></div>
+                        <h4><i class="fas fa-map-marker-alt"></i> Address</h4>
+                        <div class="address-block">
+                            @if (!string.IsNullOrEmpty(Model.Address))
+                            {
+                                <p>@Model.Address</p>
+                            }
+                            <p>
+                                @if (!string.IsNullOrEmpty(Model.City))
+                                {
+                                    <span>@Model.City</span>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.PostalCode))
+                                {
+                                    <span>, @Model.PostalCode</span>
+                                }
+                            </p>
+                            @if (!string.IsNullOrEmpty(Model.Country))
+                            {
+                                <p>@Model.Country</p>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- 2. EMERGENCY CONTACT -->
+            @if (!string.IsNullOrEmpty(Model.EmergencyContactName))
+            {
+                <div class="detail-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-phone-square-alt"></i> Emergency Contact</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid-3">
+                            <div class="info-item">
+                                <div class="info-label"><i class="fas fa-user"></i> Name</div>
+                                <div class="info-value">@Model.EmergencyContactName</div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.EmergencyContactPhone))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label"><i class="fas fa-phone"></i> Phone</div>
+                                    <div class="info-value">@Model.EmergencyContactPhone</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.EmergencyContactRelation))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label"><i class="fas fa-heart"></i> Relationship</div>
+                                    <div class="info-value">@Model.EmergencyContactRelation</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- 3. EDUCATION & WORK EXPERIENCE -->
+            @if (!string.IsNullOrEmpty(Model.EducationLevel) || !string.IsNullOrEmpty(Model.WorkExperience))
+            {
+                <div class="detail-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-graduation-cap"></i> Education & Work Experience</h2>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(Model.EducationLevel))
+                        {
+                            <div class="info-grid-3">
+                                <div class="info-item">
+                                    <div class="info-label"><i class="fas fa-user-graduate"></i> Education Level</div>
+                                    <div class="info-value">@Model.EducationLevel</div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(Model.EducationField))
+                                {
+                                    <div class="info-item">
+                                        <div class="info-label"><i class="fas fa-book"></i> Field of Study</div>
+                                        <div class="info-value">@Model.EducationField</div>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.Institution))
+                                {
+                                    <div class="info-item">
+                                        <div class="info-label"><i class="fas fa-school"></i> Institution</div>
+                                        <div class="info-value">@Model.Institution</div>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.WorkExperience))
+                        {
+                            <div class="section-divider"></div>
+                            <h4><i class="fas fa-briefcase"></i> Work Experience</h4>
+                            <div class="text-content">
+                                <p>@Model.WorkExperience</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- 4. SKILLS & LANGUAGES -->
+            @if (!string.IsNullOrEmpty(Model.LanguagesSpoken) || !string.IsNullOrEmpty(Model.SpecialSkills) || !string.IsNullOrEmpty(Model.TechnicalSkills))
+            {
+                <div class="detail-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-tools"></i> Skills & Languages</h2>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(Model.LanguagesSpoken))
+                        {
+                            <div class="skill-section">
+                                <h4><i class="fas fa-language"></i> Languages Spoken</h4>
+                                <div class="skill-tags">
+                                    @foreach (var lang in Model.LanguagesSpoken.Split(','))
+                                    {
+                                        <span class="skill-tag">@lang.Trim()</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.SpecialSkills))
+                        {
+                            <div class="skill-section">
+                                <h4><i class="fas fa-star"></i> Special Skills</h4>
+                                <div class="text-content">
+                                    <p>@Model.SpecialSkills</p>
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.TechnicalSkills))
+                        {
+                            <div class="skill-section">
+                                <h4><i class="fas fa-laptop-code"></i> Technical Skills</h4>
+                                <div class="text-content">
+                                    <p>@Model.TechnicalSkills</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- 5. VOLUNTEER EXPERIENCE -->
+            @if (!string.IsNullOrEmpty(Model.VolunteerExperience))
+            {
+                <div class="detail-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-hands-helping"></i> Previous Volunteer Experience</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-content">
+                            <p>@Model.VolunteerExperience</p>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- 6. MOTIVATION & INTERESTS -->
+            @if (!string.IsNullOrEmpty(Model.WhyInterested) || !string.IsNullOrEmpty(Model.WhatHopeToGain) || !string.IsNullOrEmpty(Model.AreasOfInterest))
+            {
+                <div class="detail-card highlight-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-lightbulb"></i> Motivation & Interests</h2>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(Model.WhyInterested))
+                        {
+                            <div class="motivation-section">
+                                <h4><i class="fas fa-question-circle"></i> Why Interested in This Opportunity?</h4>
+                                <div class="text-content">
+                                    <p>@Model.WhyInterested</p>
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.WhatHopeToGain))
+                        {
+                            <div class="motivation-section">
+                                <h4><i class="fas fa-bullseye"></i> What They Hope to Gain</h4>
+                                <div class="text-content">
+                                    <p>@Model.WhatHopeToGain</p>
+                                </div>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.AreasOfInterest))
+                        {
+                            <div class="motivation-section">
+                                <h4><i class="fas fa-heart"></i> Areas of Interest</h4>
+                                <div class="text-content">
+                                    <p>@Model.AreasOfInterest</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- 7. AVAILABILITY -->
+            @if (!string.IsNullOrEmpty(Model.AvailabilityDays) || !string.IsNullOrEmpty(Model.CommitmentDuration))
+            {
+                <div class="detail-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calendar-check"></i> Availability & Commitment</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid-3">
+                            @if (!string.IsNullOrEmpty(Model.AvailabilityDays))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label"><i class="fas fa-calendar-day"></i> Available Days</div>
+                                    <div class="info-value">@Model.AvailabilityDays</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.AvailabilityTimes))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label"><i class="fas fa-clock"></i> Available Times</div>
+                                    <div class="info-value">@Model.AvailabilityTimes</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.CommitmentDuration))
+                            {
+                                <div class="info-item">
+                                    <div class="info-label"><i class="fas fa-hourglass-half"></i> Commitment Duration</div>
+                                    <div class="info-value">@Model.CommitmentDuration</div>
+                                </div>
+                            }
+                            @if (Model.PreferredStartDate.HasValue)
+                            {
+                                <div class="info-item">
+                                    <div class="info-label"><i class="fas fa-calendar-alt"></i> Preferred Start Date</div>
+                                    <div class="info-value">@Model.PreferredStartDate.Value.ToString("MMM dd, yyyy")</div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="section-divider"></div>
+                        <div class="checkbox-grid">
+                            <div class="checkbox-item @(Model.CanTravel ? "checked" : "")">
+                                <i class="fas @(Model.CanTravel ? "fa-check-circle" : "fa-times-circle")"></i>
+                                <span>Can Travel</span>
+                            </div>
+                            <div class="checkbox-item @(Model.HasDriversLicense ? "checked" : "")">
+                                <i class="fas @(Model.HasDriversLicense ? "fa-check-circle" : "fa-times-circle")"></i>
+                                <span>Has Driver's License</span>
+                            </div>
+                            <div class="checkbox-item @(Model.HasVehicle ? "checked" : "")">
+                                <i class="fas @(Model.HasVehicle ? "fa-check-circle" : "fa-times-circle")"></i>
+                                <span>Has Vehicle</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- 8. BACKGROUND & LEGAL -->
+            @if (Model.BackgroundCheckConsent || !string.IsNullOrEmpty(Model.CriminalHistoryDisclosure) || !string.IsNullOrEmpty(Model.HealthInformation))
+            {
+                <div class="detail-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-shield-alt"></i> Background & Legal Information</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="checkbox-item @(Model.BackgroundCheckConsent ? "checked" : "")">
+                            <i class="fas @(Model.BackgroundCheckConsent ? "fa-check-circle" : "fa-times-circle")"></i>
+                            <span>Background Check Consent Given</span>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.CriminalHistoryDisclosure))
+                        {
+                            <div class="section-divider"></div>
+                            <h4><i class="fas fa-file-alt"></i> Criminal History Disclosure</h4>
+                            <div class="text-content">
+                                <p>@Model.CriminalHistoryDisclosure</p>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.HealthInformation))
+                        {
+                            <div class="section-divider"></div>
+                            <h4><i class="fas fa-notes-medical"></i> Health Information</h4>
+                            <div class="text-content">
+                                <p>@Model.HealthInformation</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- 9. ADDITIONAL DOCUMENTS & FILES -->
+            @if (!string.IsNullOrEmpty(Model.ResumeFilePath) || !string.IsNullOrEmpty(Model.CoverLetter) || !string.IsNullOrEmpty(Model.SocialMediaLinks))
+            {
+                <div class="detail-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-paperclip"></i> Documents & Links</h2>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(Model.ResumeFilePath))
+                        {
+                            <div class="document-item">
+                                <i class="fas fa-file-pdf"></i>
+                                <a href="@Model.ResumeFilePath" target="_blank">View Resume/CV</a>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.CoverLetter))
+                        {
+                            <div class="section-divider"></div>
+                            <h4><i class="fas fa-envelope-open-text"></i> Cover Letter</h4>
+                            <div class="text-content">
+                                <p>@Model.CoverLetter</p>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.SocialMediaLinks))
+                        {
+                            <div class="section-divider"></div>
+                            <h4><i class="fas fa-share-alt"></i> Social Media Links</h4>
+                            <div class="text-content">
+                                <p>@Model.SocialMediaLinks</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- 10. APPLICATION COMMENTS -->
+            @if (!string.IsNullOrEmpty(Model.Comments))
+            {
+                <div class="detail-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-comment-dots"></i> Additional Comments</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-content">
+                            <p>@Model.Comments</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="details-sidebar">
+            <!-- Status Card -->
+            <div class="detail-card status-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-info-circle"></i> Application Status</h2>
+                </div>
+                <div class="card-body">
+                    @{
+                        var statusClass = Model.Status switch
+                        {
+                            CharityMain.Models.Entities.ApplicationStatus.Pending => "warning",
+                            CharityMain.Models.Entities.ApplicationStatus.Approved => "success",
+                            CharityMain.Models.Entities.ApplicationStatus.Rejected => "danger",
+                            _ => "secondary"
+                        };
+
+                        var statusIcon = Model.Status switch
+                        {
+                            CharityMain.Models.Entities.ApplicationStatus.Pending => "fa-clock",
+                            CharityMain.Models.Entities.ApplicationStatus.Approved => "fa-check-circle",
+                            CharityMain.Models.Entities.ApplicationStatus.Rejected => "fa-times-circle",
+                            _ => "fa-question-circle"
+                        };
+                    }
+
+                    <div class="status-display status-@statusClass">
+                        <i class="fas @statusIcon"></i>
+                        <span>@Model.Status</span>
+                    </div>
+
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-icon">
+                                <i class="fas fa-paper-plane"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-label">Application Submitted</div>
+                                <div class="timeline-date">@Model.ApplicationDate.ToString("MMM dd, yyyy")</div>
+                                <div class="timeline-time">@Model.ApplicationDate.ToString("hh:mm tt")</div>
+                            </div>
+                        </div>
+
+                        @if (Model.ApprovedAt.HasValue)
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-icon timeline-icon-success">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-label">Application @Model.Status</div>
+                                    <div class="timeline-date">@Model.ApprovedAt.Value.ToString("MMM dd, yyyy")</div>
+                                    <div class="timeline-time">@Model.ApprovedAt.Value.ToString("hh:mm tt")</div>
+                                    @if (!string.IsNullOrEmpty(Model.ApprovedBy))
+                                    {
+                                        <div class="timeline-meta">By: @Model.ApprovedBy</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Opportunity Info Card -->
+            <div class="detail-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-hands-helping"></i> Opportunity</h2>
+                </div>
+                <div class="card-body">
+                    <h4>@Model.Opportunity.Title</h4>
+                    <div class="opportunity-meta-sidebar">
+                        <div class="meta-item-small">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>@Model.Opportunity.Location</span>
+                        </div>
+                        <div class="meta-item-small">
+                            <i class="fas fa-calendar"></i>
+                            <span>@Model.Opportunity.StartDate.ToString("MMM dd") - @Model.Opportunity.EndDate.ToString("MMM dd, yyyy")</span>
+                        </div>
+                        <div class="meta-item-small">
+                            <i class="fas fa-tag"></i>
+                            <span>@Model.Opportunity.Category</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons Card -->
+            <div class="detail-card actions-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-tasks"></i> Actions</h2>
+                </div>
+                <div class="card-body">
+                    <div class="action-buttons">
+                        @if (Model.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)
+                        {
+                            <button class="btn-full btn-approve" onclick="updateApplicationStatus(@Model.Id, 'Approved', @Model.OpportunityId)">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Approve Application</span>
+                            </button>
+                            <button class="btn-full btn-reject" onclick="updateApplicationStatus(@Model.Id, 'Rejected', @Model.OpportunityId)">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Reject Application</span>
+                            </button>
+                        }
+                        else if (Model.Status == CharityMain.Models.Entities.ApplicationStatus.Approved)
+                        {
+                            <button class="btn-full btn-revoke" onclick="updateApplicationStatus(@Model.Id, 'Rejected', @Model.OpportunityId)">
+                                <i class="fas fa-ban"></i>
+                                <span>Revoke Approval</span>
+                            </button>
+                        }
+                        else if (Model.Status == CharityMain.Models.Entities.ApplicationStatus.Rejected)
+                        {
+                            <button class="btn-full btn-approve" onclick="updateApplicationStatus(@Model.Id, 'Approved', @Model.OpportunityId)">
+                                <i class="fas fa-undo"></i>
+                                <span>Approve Application</span>
+                            </button>
+                        }
+
+                        <a href="mailto:@Model.Volunteer.Email" class="btn-full btn-contact">
+                            <i class="fas fa-envelope"></i>
+                            <span>Contact Volunteer</span>
+                        </a>
+
+                        @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                        {
+                            <a href="tel:@Model.PhoneNumber" class="btn-full btn-contact">
+                                <i class="fas fa-phone"></i>
+                                <span>Call Volunteer</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Card -->
+            <div class="detail-card stats-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-chart-line"></i> Volunteer Stats</h2>
+                </div>
+                <div class="card-body">
+                    <div class="quick-stats">
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-paper-plane"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value">@ViewBag.TotalApplications</div>
+                                <div class="stat-label">Total Applications</div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value">@ViewBag.ApprovedApplications</div>
+                                <div class="stat-label">Approved</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateApplicationStatus(applicationId, status, opportunityId) {
+        const action = status.toLowerCase();
+        const actionText = action === 'approved' ? 'approve' : 'reject';
+
+        if (confirm(`Are you sure you want to ${actionText} this application?`)) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("UpdateApplicationStatus")';
+
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '__RequestVerificationToken';
+            tokenInput.value = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+            const appIdInput = document.createElement('input');
+            appIdInput.type = 'hidden';
+            appIdInput.name = 'applicationId';
+            appIdInput.value = applicationId;
+
+            const statusInput = document.createElement('input');
+            statusInput.type = 'hidden';
+            statusInput.name = 'status';
+            statusInput.value = status;
+
+            const oppIdInput = document.createElement('input');
+            oppIdInput.type = 'hidden';
+            oppIdInput.name = 'opportunityId';
+            oppIdInput.value = opportunityId;
+
+            form.appendChild(tokenInput);
+            form.appendChild(appIdInput);
+            form.appendChild(statusInput);
+            form.appendChild(oppIdInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    // Auto-hide alerts
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert-success-custom, .alert-danger-custom');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-20px)';
+                setTimeout(() => alert.remove(), 300);
+            }, 5000);
+        });
+    });
+</script>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .application-details-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        background: #f8fafc;
+        min-height: 100vh;
+    }
+
+    /* Header Section */
+    .page-header {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .icon-badge {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.75rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .header-left p {
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .btn-secondary-custom {
+        background: #64748b;
+        color: white;
+    }
+
+        .btn-secondary-custom:hover {
+            background: #475569;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(100, 116, 139, 0.3);
+        }
+
+    /* Alerts */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+        .alert i {
+            font-size: 1.25rem;
+        }
+
+    .alert-success-custom {
+        background: #d1fae5;
+        color: #065f46;
+        border-left: 4px solid #10b981;
+    }
+
+    .alert-danger-custom {
+        background: #fee2e2;
+        color: #991b1b;
+        border-left: 4px solid #ef4444;
+    }
+
+    .alert-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: inherit;
+        opacity: 0.6;
+        transition: opacity 0.3s;
+    }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+    /* Details Grid */
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 2rem;
+    }
+
+    /* Detail Cards */
+    .detail-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        background: #f8fafc;
+    }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+            .card-header h2 i {
+                color: #6366f1;
+            }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+        .card-body h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .card-body h4 i {
+                color: #94a3b8;
+                font-size: 0.9rem;
+            }
+
+    /* Info Grids */
+    .info-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .info-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+        .info-label i {
+            color: #94a3b8;
+            width: 16px;
+            font-size: 0.875rem;
+        }
+
+    .info-value {
+        color: #1e293b;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    /* Section Divider */
+    .section-divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 1.5rem 0;
+    }
+
+    /* Address Block */
+    .address-block {
+        background: #f8fafc;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 3px solid #6366f1;
+    }
+
+        .address-block p {
+            color: #475569;
+            line-height: 1.6;
+            margin: 0.25rem 0;
+        }
+
+    /* Text Content */
+    .text-content {
+        background: #f8fafc;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 3px solid #6366f1;
+    }
+
+        .text-content p {
+            color: #475569;
+            line-height: 1.7;
+            margin: 0;
+            white-space: pre-line;
+        }
+
+    /* Skills */
+    .skill-section {
+        margin-bottom: 1.5rem;
+    }
+
+        .skill-section:last-child {
+            margin-bottom: 0;
+        }
+
+    .skill-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+    }
+
+    .skill-tag {
+        background: #e0e7ff;
+        color: #4338ca;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    /* Motivation Section */
+    .motivation-section {
+        margin-bottom: 1.5rem;
+    }
+
+        .motivation-section:last-child {
+            margin-bottom: 0;
+        }
+
+    .highlight-card {
+        border: 2px solid #e0e7ff;
+    }
+
+        .highlight-card .card-header {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f0f4ff 100%);
+        }
+
+    /* Checkbox Items */
+    .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background: #f8fafc;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+    }
+
+        .checkbox-item i {
+            font-size: 1.25rem;
+            color: #94a3b8;
+        }
+
+        .checkbox-item.checked {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+            .checkbox-item.checked i {
+                color: #10b981;
+            }
+
+        .checkbox-item span {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+    /* Document Item */
+    .document-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s;
+    }
+
+        .document-item:hover {
+            border-color: #6366f1;
+            background: #e0e7ff;
+        }
+
+        .document-item i {
+            font-size: 1.5rem;
+            color: #ef4444;
+        }
+
+        .document-item a {
+            color: #6366f1;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+            .document-item a:hover {
+                text-decoration: underline;
+            }
+
+    /* Status Display */
+    .status-display {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+    }
+
+        .status-display i {
+            font-size: 1.5rem;
+        }
+
+    .status-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-warning {
+        background: #fed7aa;
+        color: #92400e;
+    }
+
+    .status-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* Timeline */
+    .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .timeline-item {
+        display: flex;
+        gap: 1rem;
+        position: relative;
+        padding-left: 2.5rem;
+    }
+
+        .timeline-item:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            left: 1rem;
+            top: 2.5rem;
+            bottom: -1rem;
+            width: 2px;
+            background: #e2e8f0;
+        }
+
+    .timeline-icon {
+        position: absolute;
+        left: 0;
+        width: 32px;
+        height: 32px;
+        background: #e0e7ff;
+        color: #6366f1;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+    }
+
+    .timeline-icon-success {
+        background: #d1fae5;
+        color: #10b981;
+    }
+
+    .timeline-label {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .timeline-date {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .timeline-time {
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    .timeline-meta {
+        color: #6366f1;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+        font-weight: 600;
+    }
+
+    /* Opportunity Meta Sidebar */
+    .opportunity-meta-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .meta-item-small {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+        font-size: 0.875rem;
+    }
+
+        .meta-item-small i {
+            color: #6366f1;
+            width: 16px;
+        }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-full {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
+
+    .btn-approve {
+        background: #10b981;
+        color: white;
+    }
+
+        .btn-approve:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(16, 185, 129, 0.3);
+        }
+
+    .btn-reject {
+        background: #ef4444;
+        color: white;
+    }
+
+        .btn-reject:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(239, 68, 68, 0.3);
+        }
+
+    .btn-revoke {
+        background: #f59e0b;
+        color: white;
+    }
+
+        .btn-revoke:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(245, 158, 11, 0.3);
+        }
+
+    .btn-contact {
+        background: #6366f1;
+        color: white;
+    }
+
+        .btn-contact:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(99, 102, 241, 0.3);
+        }
+
+    /* Quick Stats */
+    .quick-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        background: #e0e7ff;
+        color: #6366f1;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-top: 0.25rem;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 1024px) {
+        .details-grid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .details-sidebar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+        .details-sidebar .detail-card {
+            margin-bottom: 0;
+        }
+
+    }
+
+    @@media (max-width: 768px) {
+        .application-details-container
+
+    {
+        padding: 1rem;
+    }
+
+    .page-header {
+        padding: 1.5rem;
+    }
+
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .icon-badge {
+        width: 56px;
+        height: 56px;
+        font-size: 1.5rem;
+    }
+
+    .header-left h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .info-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .details-sidebar {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    @@media (max-width: 480px) {
+        .skill-tags
+
+    {
+        flex-direction: column;
+    }
+
+    .skill-tag {
+        text-align: center;
+    }
+
+    }
+</style>

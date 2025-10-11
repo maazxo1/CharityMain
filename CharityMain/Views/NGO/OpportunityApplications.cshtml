@@ -215,15 +215,21 @@
                         </div>
 
                         <div class="application-card-footer">
+                            <!-- Add Review Button -->
+                            <a href="@Url.Action("ApplicationDetails", new { id = application.Id })" class="btn-action btn-review">
+                                <i class="fas fa-eye"></i>
+                                <span>Review Details</span>
+                            </a>
+
                             @if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Pending)
                             {
                                 <button class="btn-action btn-approve" onclick="updateApplicationStatus(@application.Id, 'Approved', @ViewBag.OpportunityId)">
                                     <i class="fas fa-check"></i>
-                                    <span>Approve Application</span>
+                                    <span>Approve</span>
                                 </button>
                                 <button class="btn-action btn-reject" onclick="updateApplicationStatus(@application.Id, 'Rejected', @ViewBag.OpportunityId)">
                                     <i class="fas fa-times"></i>
-                                    <span>Reject Application</span>
+                                    <span>Reject</span>
                                 </button>
                             }
                             else if (application.Status == CharityMain.Models.Entities.ApplicationStatus.Approved)
@@ -830,6 +836,17 @@
         background: #f59e0b;
         color: white;
     }
+
+    .btn-review {
+        background: #6366f1;
+        color: white;
+    }
+
+        .btn-review:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(99, 102, 241, 0.3);
+        }
 
         .btn-revoke:hover {
             background: #d97706;

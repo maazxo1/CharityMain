@@ -29,9 +29,9 @@ namespace CharityMain.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Login", "Account");
 
-            // Get basic statistics for the dashboard
             var userId = user.Id;
 
+            // Get basic statistics for the dashboard
             var totalApplications = await _context.Applications
                 .CountAsync(a => a.VolunteerId == userId);
 
@@ -41,11 +41,14 @@ namespace CharityMain.Controllers
             var pendingApplications = await _context.Applications
                 .CountAsync(a => a.VolunteerId == userId && a.Status == ApplicationStatus.Pending);
 
+            // FIX: Count completed opportunities correctly - approved apps where opportunity has ended
             var completedOpportunities = await _context.Applications
+                .Include(a => a.Opportunity)
                 .CountAsync(a => a.VolunteerId == userId &&
                            a.Status == ApplicationStatus.Approved &&
-                           a.Opportunity.Status == OpportunityStatus.Completed);
+                           a.Opportunity.EndDate < DateTime.Now);
 
+            // Calculate total verified hours
             var totalHoursLogged = await _context.VolunteerHours
                 .Where(vh => vh.Application.VolunteerId == userId && vh.IsVerified)
                 .SumAsync(vh => (decimal?)vh.HoursLogged) ?? 0;
@@ -59,13 +62,14 @@ namespace CharityMain.Controllers
                 .Take(5)
                 .ToListAsync();
 
-            // Get upcoming opportunities (approved applications with future dates)
+            // FIX: Get upcoming opportunities - approved applications with future start dates AND active status
+            // FIX: Get upcoming opportunities - approved applications that are active or starting soon
             var upcomingOpportunities = await _context.Applications
                 .Include(a => a.Opportunity)
                     .ThenInclude(o => o.NGO)
                 .Where(a => a.VolunteerId == userId &&
                        a.Status == ApplicationStatus.Approved &&
-                       a.Opportunity.StartDate > DateTime.Now)
+                       a.Opportunity.EndDate > DateTime.Now) // Changed: Check EndDate instead of StartDate
                 .OrderBy(a => a.Opportunity.StartDate)
                 .Take(3)
                 .Select(a => a.Opportunity)
@@ -219,6 +223,7 @@ namespace CharityMain.Controllers
         }
 
         // ===== OPPORTUNITY DETAILS =====
+        // ===== OPPORTUNITY DETAILS =====
         public async Task<IActionResult> OpportunityDetails(int id)
         {
             var user = await _userManager.GetUserAsync(User);
@@ -255,6 +260,65 @@ namespace CharityMain.Controllers
             return View(opportunity);
         }
 
+        // Add this method to your VolunteerController.cs
+
+       
+
+        // ===== APPLY FORM =====
+        public async Task<IActionResult> ApplyForm(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var opportunity = await _context.Opportunities
+                .Include(o => o.NGO)
+                .Include(o => o.Applications)
+                .FirstOrDefaultAsync(o => o.Id == id &&
+                                   o.Status == OpportunityStatus.Active &&
+                                   o.NGO.IsApproved);
+
+            if (opportunity == null)
+            {
+                TempData["ErrorMessage"] = "Opportunity not found or no longer available.";
+                return RedirectToAction("BrowseOpportunities");
+            }
+
+            // Check if user has already applied
+            var existingApplication = await _context.Applications
+                .FirstOrDefaultAsync(a => a.OpportunityId == id && a.VolunteerId == user.Id);
+
+            if (existingApplication != null)
+            {
+                // Allow reapplication only if previous application was rejected
+                if (existingApplication.Status == ApplicationStatus.Rejected)
+                {
+                    TempData["InfoMessage"] = "Your previous application was rejected. You can submit a new application.";
+                }
+                else if (existingApplication.Status == ApplicationStatus.Approved)
+                {
+                    TempData["ErrorMessage"] = "You have already been approved for this opportunity.";
+                    return RedirectToAction("OpportunityDetails", new { id });
+                }
+                else if (existingApplication.Status == ApplicationStatus.Pending)
+                {
+                    TempData["ErrorMessage"] = "You already have a pending application for this opportunity.";
+                    return RedirectToAction("OpportunityDetails", new { id });
+                }
+            }
+
+            // Check if spots available
+            var currentVolunteers = opportunity.Applications?.Count(a => a.Status == ApplicationStatus.Approved) ?? 0;
+            var spotsLeft = opportunity.MaxVolunteers - currentVolunteers;
+
+            if (spotsLeft <= 0)
+            {
+                TempData["ErrorMessage"] = "Sorry, this opportunity is now full.";
+                return RedirectToAction("OpportunityDetails", new { id });
+            }
+
+            return View(opportunity);
+        }
+
         // ===== APPLY FOR OPPORTUNITY =====
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -265,7 +329,6 @@ namespace CharityMain.Controllers
 
             try
             {
-                // Check if opportunity exists and is still available
                 var opportunity = await _context.Opportunities
                     .Include(o => o.NGO)
                     .Include(o => o.Applications)
@@ -279,14 +342,29 @@ namespace CharityMain.Controllers
                     return RedirectToAction("BrowseOpportunities");
                 }
 
-                // Check if user has already applied
+                // Check if user has an existing application
                 var existingApplication = await _context.Applications
                     .FirstOrDefaultAsync(a => a.OpportunityId == application.OpportunityId && a.VolunteerId == user.Id);
 
                 if (existingApplication != null)
                 {
-                    TempData["ErrorMessage"] = "You have already applied for this opportunity.";
-                    return RedirectToAction("OpportunityDetails", new { id = application.OpportunityId });
+                    // If rejected, delete the old application and allow new one
+                    if (existingApplication.Status == ApplicationStatus.Rejected)
+                    {
+                        _context.Applications.Remove(existingApplication);
+                        await _context.SaveChangesAsync();
+                    }
+                    // If approved or pending, don't allow reapplication
+                    else if (existingApplication.Status == ApplicationStatus.Approved)
+                    {
+                        TempData["ErrorMessage"] = "You have already been approved for this opportunity.";
+                        return RedirectToAction("OpportunityDetails", new { id = application.OpportunityId });
+                    }
+                    else if (existingApplication.Status == ApplicationStatus.Pending)
+                    {
+                        TempData["ErrorMessage"] = "You already have a pending application for this opportunity.";
+                        return RedirectToAction("OpportunityDetails", new { id = application.OpportunityId });
+                    }
                 }
 
                 // Check if there are spots available
@@ -309,12 +387,12 @@ namespace CharityMain.Controllers
                 await _context.SaveChangesAsync();
 
                 TempData["SuccessMessage"] = $"Your application for '{opportunity.Title}' has been submitted successfully! The NGO will review it soon.";
-                return RedirectToAction("OpportunityDetails", new { id = application.OpportunityId });
+                return RedirectToAction("MyApplications");
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"An error occurred while submitting your application: {ex.Message}";
-                return RedirectToAction("OpportunityDetails", new { id = application.OpportunityId });
+                TempData["ErrorMessage"] = "An error occurred while submitting your application. Please try again.";
+                return RedirectToAction("ApplyForm", new { id = application.OpportunityId });
             }
         }
 
@@ -379,24 +457,34 @@ namespace CharityMain.Controllers
             }
         }
 
-        // ===== VIEW APPLICATION DETAILS =====
+        // ===== APPLICATION DETAILS =====
         public async Task<IActionResult> ApplicationDetails(int id)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return RedirectToAction("Login", "Account");
 
-            var application = await _context.Applications
-                .Include(a => a.Opportunity)
-                    .ThenInclude(o => o.NGO)
-                .FirstOrDefaultAsync(a => a.Id == id && a.VolunteerId == user.Id);
-
-            if (application == null)
+            try
             {
-                TempData["ErrorMessage"] = "Application not found.";
+                // Get application with all related data including NGO details
+                var application = await _context.Applications
+                    .Include(a => a.Opportunity)
+                        .ThenInclude(o => o.NGO)
+                    .Include(a => a.Volunteer) // Include volunteer details
+                    .FirstOrDefaultAsync(a => a.Id == id && a.VolunteerId == user.Id);
+
+                if (application == null)
+                {
+                    TempData["ErrorMessage"] = "Application not found or you don't have access to view it.";
+                    return RedirectToAction("MyApplications");
+                }
+
+                return View(application);
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error loading application details: {ex.Message}";
                 return RedirectToAction("MyApplications");
             }
-
-            return View(application);
         }
 
         // ===== MY HOURS =====
@@ -424,7 +512,7 @@ namespace CharityMain.Controllers
             ViewBag.TotalSessions = totalSessions;
             ViewBag.VerifiedSessions = verifiedSessions;
 
-            // Get approved applications for logging new hours AND certificate download
+            // Get approved applications for logging new hours
             var approvedApplications = await _context.Applications
                 .Include(a => a.Opportunity)
                     .ThenInclude(o => o.NGO)
@@ -621,6 +709,7 @@ namespace CharityMain.Controllers
         // ===== HELPER METHOD =====
         private int CalculateImpactScore(decimal totalHours, int approvedApplications)
         {
+            // Formula: (hours * 2) + (approved apps * 10), capped at 1000
             var score = (int)((totalHours * 2) + (approvedApplications * 10));
             return Math.Min(score, 1000);
         }

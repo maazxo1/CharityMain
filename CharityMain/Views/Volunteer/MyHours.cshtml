@@ -1,4 +1,5 @@
 ﻿@model List<CharityMain.Models.Entities.VolunteerHour>
+@using CharityMain.Models.Entities
 @{
     ViewData["Title"] = "My Volunteer Hours";
     Layout = "_Layout";
@@ -107,31 +108,57 @@
         </div>
     </div>
 
-    <!-- Certificate Section -->
-    @if (ViewBag.TotalHours > 0 && ViewBag.ApprovedApplications != null)
+    <!-- Certificate Section - UPDATED LOGIC ONLY -->
+    @if (ViewBag.ApprovedApplications != null)
     {
         var approvedApps = ViewBag.ApprovedApplications as List<CharityMain.Models.Entities.Application>;
         if (approvedApps != null && approvedApps.Any())
         {
-            <div class="certificate-section">
-                <div class="certificate-card">
-                    <div class="certificate-icon">
-                        <i class="fas fa-certificate"></i>
-                    </div>
-                    <div class="certificate-content">
-                        <h3>Congratulations on Your Achievement!</h3>
-                        <p>You have completed <strong>@ViewBag.TotalHours verified volunteer hours</strong>. Download your official certificate to showcase your contribution.</p>
-                    </div>
-                    <div class="certificate-action">
-                        @foreach (var app in approvedApps.Take(1))
-                        {
-                            <a href="@Url.Action("GenerateCertificate", new { applicationId = app.Id })" class="btn btn-success-custom btn-large">
-                                <i class="fas fa-download"></i> Download Certificate
-                            </a>
-                        }
-                    </div>
+            // UPDATED: Check if any opportunities are completed
+            var completedApps = approvedApps.Where(app =>
+            {
+                var totalVerifiedHours = app.VolunteerHours.Where(vh => vh.IsVerified).Sum(vh => vh.HoursLogged);
+
+                // Parse TimeCommitment to get required hours
+                decimal requiredHours = 0;
+                if (!string.IsNullOrEmpty(app.Opportunity.TimeCommitment))
+                {
+                    var timeCommitment = app.Opportunity.TimeCommitment.ToLower();
+                    var numbers = System.Text.RegularExpressions.Regex.Match(timeCommitment, @"\d+");
+                    if (numbers.Success)
+                    {
+                        requiredHours = decimal.Parse(numbers.Value);
+                    }
+                }
+
+                return totalVerifiedHours >= requiredHours && requiredHours > 0;
+            }).ToList();
+
+            // UPDATED: Only show certificate section if there are completed opportunities
+            if (completedApps.Any())
+            {
+                <div class="certificate-section">
+                    @foreach (var app in completedApps)
+                    {
+                        var totalVerifiedHours = app.VolunteerHours.Where(vh => vh.IsVerified).Sum(vh => vh.HoursLogged);
+
+                        <div class="certificate-card">
+                            <div class="certificate-icon">
+                                <i class="fas fa-certificate"></i>
+                            </div>
+                            <div class="certificate-content">
+                                <h3>Congratulations on Your Achievement!</h3>
+                                <p>You have completed <strong>@totalVerifiedHours verified volunteer hours</strong> for <strong>@app.Opportunity.Title</strong>. Download your official certificate to showcase your contribution.</p>
+                            </div>
+                            <div class="certificate-action">
+                                <a href="@Url.Action("GenerateCertificate", new { applicationId = app.Id })" class="btn btn-success-custom btn-large">
+                                    <i class="fas fa-download"></i> Download Certificate
+                                </a>
+                            </div>
+                        </div>
+                    }
                 </div>
-            </div>
+            }
         }
     }
 

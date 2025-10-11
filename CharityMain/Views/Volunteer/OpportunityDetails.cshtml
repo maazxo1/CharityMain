@@ -7,46 +7,80 @@
     var isApproved = existingApp?.Status == ApplicationStatus.Approved;
 }
 
-<div class="opportunity-details-page">
-    <!-- Header Section -->
-    <div class="details-header">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <div class="breadcrumb-nav">
-                        <a href="@Url.Action("Index", "Volunteer")">Dashboard</a>
-                        <i class="fas fa-chevron-right"></i>
-                        <a href="@Url.Action("BrowseOpportunities")">Opportunities</a>
-                        <i class="fas fa-chevron-right"></i>
-                        <span>@Model.Title</span>
+<div class="opportunity-page">
+    <!-- Hero Header with Blue Gradient -->
+    <div class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="hero-container">
+            <div class="breadcrumb-trail">
+                <a href="@Url.Action("Index", "Volunteer")">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <i class="fas fa-chevron-right"></i>
+                <a href="@Url.Action("BrowseOpportunities", "Volunteer")">
+                    Opportunities
+                </a>
+                <i class="fas fa-chevron-right"></i>
+                <span>@Model.Title</span>
+            </div>
+
+            <div class="hero-main">
+                @if (!string.IsNullOrEmpty(Model.Category))
+                {
+                    <div class="category-pill">
+                        <i class="fas fa-tag"></i>
+                        @Model.Category
                     </div>
-                    <h1 class="page-title-main">@Model.Title</h1>
-                    <div class="org-badge">
-                        <i class="fas fa-building"></i>
-                        <span>@Model.NGO.OrganizationName</span>
-                    </div>
-                </div>
-                <div class="col-md-4 text-end">
-                    @if (Model.IsRemote)
+                }
+                <h1 class="hero-title">@Model.Title</h1>
+
+                <div class="ngo-header-card">
+                    @if (!string.IsNullOrEmpty(Model.NGO.LogoPath))
                     {
-                        <span class="remote-badge">
-                            <i class="fas fa-laptop-house"></i> Remote
-                        </span>
+                        <img src="@Model.NGO.LogoPath" alt="@Model.NGO.OrganizationName" class="ngo-logo">
                     }
+                    else
+                    {
+                        <div class="ngo-logo ngo-logo-placeholder">
+                            @Model.NGO.OrganizationName.Substring(0, 1).ToUpper()
+                        </div>
+                    }
+                    <div class="ngo-info">
+                        <h3>@Model.NGO.OrganizationName</h3>
+                        <p><i class="fas fa-map-marker-alt"></i> @Model.NGO.City, @Model.NGO.Country</p>
+                    </div>
+                    <a href="@Url.Action("PublicProfile", "NGO", new { id = Model.NGO.Id })"
+                       class="btn-ngo-profile" target="_blank">
+                        <i class="fas fa-building"></i>
+                        View NGO Profile
+                    </a>
                 </div>
             </div>
+
+            @if (Model.IsRemote)
+            {
+                <div class="remote-tag">
+                    <i class="fas fa-laptop-house"></i>
+                    <span>Remote</span>
+                </div>
+            }
         </div>
     </div>
 
-    <div class="container-fluid mt-4">
-        <div class="row">
-            <!-- Main Content -->
-            <div class="col-lg-8">
-                <!-- Application Status Card (if exists) -->
+    <!-- Main Content -->
+    <div class="content-container">
+        <div class="content-grid">
+            <!-- Left Column -->
+            <div class="content-main">
+                <!-- Application Status -->
                 @if (existingApp != null)
                 {
-                    <div class="status-alert-card @(isApproved ? "status-approved" : existingApp.Status == ApplicationStatus.Pending ? "status-pending" : "status-rejected")">
-                        <div class="status-alert-icon">
+                    var statusClass = existingApp.Status == ApplicationStatus.Approved ? "status-success" :
+                    existingApp.Status == ApplicationStatus.Pending ? "status-warning" :
+                    "status-danger";
+
+                    <div class="status-alert @statusClass">
+                        <div class="status-icon">
                             @if (isApproved)
                             {
                                 <i class="fas fa-check-circle"></i>
@@ -60,11 +94,11 @@
                                 <i class="fas fa-times-circle"></i>
                             }
                         </div>
-                        <div class="status-alert-content">
+                        <div class="status-text">
                             <h4>
                                 @if (isApproved)
                                 {
-                                    <text>Application Approved! 🎉</text>
+                                    <text>🎉 Application Approved!</text>
                                 }
                                 else if (existingApp.Status == ApplicationStatus.Pending)
                                 {
@@ -82,11 +116,11 @@
                             <p>
                                 @if (isApproved)
                                 {
-                                    <text>Congratulations! Your application has been approved. You can now start volunteering and logging your hours.</text>
+                                    <text>Congratulations! You can now start volunteering and logging your hours.</text>
                                 }
                                 else if (existingApp.Status == ApplicationStatus.Pending)
                                 {
-                                    <text>Your application is being reviewed by @Model.NGO.OrganizationName. We'll notify you once a decision is made.</text>
+                                    <text>Your application is being reviewed by @Model.NGO.OrganizationName.</text>
                                 }
                                 else
                                 {
@@ -96,40 +130,45 @@
                         </div>
                         @if (isApproved)
                         {
-                            <div class="status-alert-action">
-                                <a href="@Url.Action("MyHours", "Volunteer")" class="btn-log-hours-primary">
-                                    <i class="fas fa-clock"></i>
-                                    Log Your Hours
-                                </a>
-                            </div>
+                            <a href="@Url.Action("MyHours", "Volunteer")" class="btn-status-action">
+                                <i class="fas fa-clock"></i>
+                                Log Your Hours
+                            </a>
                         }
                     </div>
                 }
 
-                <!-- Description Card -->
-                <div class="content-card">
-                    <div class="card-header-pro">
-                        <i class="fas fa-align-left"></i>
-                        <h3>Description</h3>
+                <!-- About Section -->
+                <div class="info-card">
+                    <div class="card-header">
+                        <div class="header-icon">
+                            <i class="fas fa-align-left"></i>
+                        </div>
+                        <h2>About This Opportunity</h2>
                     </div>
-                    <div class="card-body-pro">
+                    <div class="card-content">
                         <p>@Model.FullDescription</p>
                     </div>
                 </div>
 
-                <!-- Required Skills Card -->
+                <!-- Required Skills -->
                 @if (!string.IsNullOrEmpty(Model.RequiredSkills))
                 {
-                    <div class="content-card">
-                        <div class="card-header-pro">
-                            <i class="fas fa-tools"></i>
-                            <h3>Required Skills</h3>
+                    <div class="info-card">
+                        <div class="card-header">
+                            <div class="header-icon icon-blue">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <h2>Required Skills</h2>
                         </div>
-                        <div class="card-body-pro">
-                            <div class="skills-list">
+                        <div class="card-content">
+                            <div class="skills-container">
                                 @foreach (var skill in Model.RequiredSkills.Split(','))
                                 {
-                                    <span class="skill-tag">@skill.Trim()</span>
+                                    <span class="skill-tag">
+                                        <i class="fas fa-check"></i>
+                                        @skill.Trim()
+                                    </span>
                                 }
                             </div>
                         </div>
@@ -139,12 +178,14 @@
                 <!-- Requirements -->
                 @if (!string.IsNullOrEmpty(Model.Requirements))
                 {
-                    <div class="content-card">
-                        <div class="card-header-pro">
-                            <i class="fas fa-list-check"></i>
-                            <h3>Requirements</h3>
+                    <div class="info-card">
+                        <div class="card-header">
+                            <div class="header-icon icon-orange">
+                                <i class="fas fa-list-check"></i>
+                            </div>
+                            <h2>Requirements</h2>
                         </div>
-                        <div class="card-body-pro">
+                        <div class="card-content">
                             <p>@Model.Requirements</p>
                         </div>
                     </div>
@@ -153,134 +194,166 @@
                 <!-- Benefits -->
                 @if (!string.IsNullOrEmpty(Model.Benefits))
                 {
-                    <div class="content-card">
-                        <div class="card-header-pro">
-                            <i class="fas fa-star"></i>
-                            <h3>Benefits</h3>
+                    <div class="info-card">
+                        <div class="card-header">
+                            <div class="header-icon icon-green">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <h2>Benefits</h2>
                         </div>
-                        <div class="card-body-pro">
+                        <div class="card-content">
                             <p>@Model.Benefits</p>
                         </div>
                     </div>
                 }
 
                 <!-- About Organization -->
-                <div class="content-card">
-                    <div class="card-header-pro">
-                        <i class="fas fa-building"></i>
-                        <h3>About the Organization</h3>
+                <div class="info-card org-card">
+                    <div class="card-header">
+                        <div class="header-icon icon-purple">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h2>About the Organization</h2>
                     </div>
-                    <div class="card-body-pro">
-                        <h5>@Model.NGO.OrganizationName</h5>
-                        <p class="text-muted">@Model.NGO.Description</p>
-                        @if (!string.IsNullOrEmpty(Model.NGO.Mission))
-                        {
-                            <div class="mt-3">
-                                <strong>Mission:</strong>
-                                <p>@Model.NGO.Mission</p>
+                    <div class="card-content">
+                        <div class="org-profile">
+                            @if (!string.IsNullOrEmpty(Model.NGO.LogoPath))
+                            {
+                                <img src="@Model.NGO.LogoPath" alt="@Model.NGO.OrganizationName" class="org-logo">
+                            }
+                            else
+                            {
+                                <div class="org-logo org-logo-placeholder">
+                                    @Model.NGO.OrganizationName.Substring(0, 1).ToUpper()
+                                </div>
+                            }
+                            <div class="org-details">
+                                <h3>@Model.NGO.OrganizationName</h3>
+                                <p class="org-desc">@Model.NGO.Description</p>
+
+                                @if (!string.IsNullOrEmpty(Model.NGO.Mission))
+                                {
+                                    <div class="mission-box">
+                                        <strong><i class="fas fa-bullseye"></i> Mission</strong>
+                                        <p>@Model.NGO.Mission</p>
+                                    </div>
+                                }
+
+                                <div class="org-buttons">
+                                    @if (!string.IsNullOrEmpty(Model.NGO.Website))
+                                    {
+                                        <a href="@Model.NGO.Website" target="_blank" class="btn-secondary">
+                                            <i class="fas fa-external-link-alt"></i>
+                                            Visit Website
+                                        </a>
+                                    }
+                                    <a href="@Url.Action("PublicProfile", "NGO", new { id = Model.NGO.Id })"
+                                       class="btn-primary" target="_blank">
+                                        <i class="fas fa-building"></i>
+                                        View Full Profile
+                                    </a>
+                                </div>
                             </div>
-                        }
-                        @if (!string.IsNullOrEmpty(Model.NGO.Website))
-                        {
-                            <a href="@Model.NGO.Website" target="_blank" class="org-website-link">
-                                <i class="fas fa-external-link-alt"></i> Visit Website
-                            </a>
-                        }
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Sidebar -->
-            <div class="col-lg-4">
+            <!-- Right Sidebar -->
+            <div class="content-sidebar">
                 <!-- Quick Info Card -->
-                <div class="sidebar-card sidebar-primary">
-                    <h4 class="sidebar-title">Quick Info</h4>
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-info-circle"></i>
+                        Quick Information
+                    </h3>
 
-                    <div class="info-item">
-                        <div class="info-icon">
-                            <i class="fas fa-map-marker-alt"></i>
-                        </div>
-                        <div class="info-content">
-                            <label>Location</label>
-                            <span>@Model.Location</span>
-                        </div>
-                    </div>
-
-                    <div class="info-item">
-                        <div class="info-icon">
-                            <i class="fas fa-calendar"></i>
-                        </div>
-                        <div class="info-content">
-                            <label>Start Date</label>
-                            <span>@Model.StartDate.ToString("MMM dd, yyyy")</span>
-                        </div>
-                    </div>
-
-                    <div class="info-item">
-                        <div class="info-icon">
-                            <i class="fas fa-calendar-check"></i>
-                        </div>
-                        <div class="info-content">
-                            <label>End Date</label>
-                            <span>@Model.EndDate.ToString("MMM dd, yyyy")</span>
-                        </div>
-                    </div>
-
-                    @if (!string.IsNullOrEmpty(Model.TimeCommitment))
-                    {
-                        <div class="info-item">
-                            <div class="info-icon">
-                                <i class="fas fa-clock"></i>
+                    <div class="info-items">
+                        <div class="info-row">
+                            <div class="info-icon-box">
+                                <i class="fas fa-map-marker-alt"></i>
                             </div>
-                            <div class="info-content">
-                                <label>Time Commitment</label>
-                                <span>@Model.TimeCommitment</span>
+                            <div class="info-data">
+                                <label>Location</label>
+                                <span>@Model.Location</span>
                             </div>
                         </div>
-                    }
 
-                    @if (!string.IsNullOrEmpty(Model.Category))
-                    {
-                        <div class="info-item">
-                            <div class="info-icon">
-                                <i class="fas fa-tag"></i>
+                        <div class="info-row">
+                            <div class="info-icon-box">
+                                <i class="fas fa-calendar-alt"></i>
                             </div>
-                            <div class="info-content">
-                                <label>Category</label>
-                                <span class="category-badge">@Model.Category</span>
+                            <div class="info-data">
+                                <label>Start Date</label>
+                                <span>@Model.StartDate.ToString("MMM dd, yyyy")</span>
                             </div>
                         </div>
-                    }
 
-                    <div class="info-item">
-                        <div class="info-icon">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <div class="info-content">
-                            <label>Volunteers</label>
-                            <div class="volunteers-bar">
-                                <div class="volunteers-progress" style="width: @((Model.MaxVolunteers > 0 ? (double)ViewBag.CurrentVolunteers / Model.MaxVolunteers * 100 : 0).ToString("F0"))%"></div>
+                        <div class="info-row">
+                            <div class="info-icon-box">
+                                <i class="fas fa-calendar-check"></i>
                             </div>
-                            <span class="volunteers-text">@ViewBag.CurrentVolunteers / @Model.MaxVolunteers spots filled</span>
+                            <div class="info-data">
+                                <label>End Date</label>
+                                <span>@Model.EndDate.ToString("MMM dd, yyyy")</span>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Model.TimeCommitment))
+                        {
+                            <div class="info-row">
+                                <div class="info-icon-box">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="info-data">
+                                    <label>Time Commitment</label>
+                                    <span>@Model.TimeCommitment</span>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="info-row">
+                            <div class="info-icon-box">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="info-data">
+                                <label>Volunteers</label>
+                                <div class="progress-wrapper">
+                                    <div class="progress-bar-custom">
+                                        <div class="progress-fill" style="width: @((Model.MaxVolunteers > 0 ? (double)ViewBag.CurrentVolunteers / Model.MaxVolunteers * 100 : 0).ToString("F0"))%"></div>
+                                    </div>
+                                    <span class="progress-text">@ViewBag.CurrentVolunteers / @Model.MaxVolunteers enrolled</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-row">
+                            <div class="info-icon-box">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <div class="info-data">
+                                <label>Duration</label>
+                                <span>@((Model.EndDate - Model.StartDate).Days) days</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Action Card -->
-                <div class="sidebar-card">
+                <div class="sidebar-card action-sidebar">
                     @if (isApproved)
                     {
-                        <div class="approved-action-card">
-                            <div class="approved-icon">
+                        <div class="action-enrolled">
+                            <div class="action-icon-large">
                                 <i class="fas fa-check-circle"></i>
                             </div>
-                            <h5>You're In!</h5>
-                            <p>Start contributing and tracking your volunteer hours</p>
-                            <a href="@Url.Action("MyHours", "Volunteer")" class="btn-action-full btn-success-full">
+                            <h4>You're Enrolled!</h4>
+                            <p>Start making an impact today</p>
+                            <a href="@Url.Action("MyHours", "Volunteer")" class="btn-action-full btn-success">
                                 <i class="fas fa-clock"></i>
                                 Log Your Hours
                             </a>
-                            <a href="@Url.Action("MyApplications")" class="btn-action-full btn-outline-full">
+                            <a href="@Url.Action("MyApplications", "Volunteer")" class="btn-action-full btn-outline">
                                 <i class="fas fa-file-alt"></i>
                                 View Application
                             </a>
@@ -288,206 +361,385 @@
                     }
                     else if (existingApp != null && existingApp.Status == ApplicationStatus.Pending)
                     {
-                        <div class="pending-action-card">
-                            <div class="pending-icon">
+                        <div class="action-pending">
+                            <div class="action-icon-large icon-warning">
                                 <i class="fas fa-hourglass-half"></i>
                             </div>
-                            <h5>Application Pending</h5>
-                            <p>Your application is under review</p>
-                            <span class="applied-date">Applied on @existingApp.ApplicationDate.ToString("MMM dd, yyyy")</span>
+                            <h4>Application Pending</h4>
+                            <p>Under review by @Model.NGO.OrganizationName</p>
+                            <span class="date-applied">
+                                <i class="fas fa-calendar"></i>
+                                Applied: @existingApp.ApplicationDate.ToString("MMM dd, yyyy")
+                            </span>
+                        </div>
+                    }
+                    else if (existingApp != null && existingApp.Status == ApplicationStatus.Rejected)
+                    {
+                        <div class="action-apply">
+                            <h4>Reapply Available</h4>
+                            <p>Submit a new application</p>
+                            <a href="@Url.Action("ApplyForm", "Volunteer", new { id = Model.Id })" class="btn-action-full btn-primary">
+                                <i class="fas fa-redo"></i>
+                                Reapply Now
+                            </a>
                         </div>
                     }
                     else if (ViewBag.CanApply)
                     {
-                        <div class="apply-action-card">
-                            <h5>Ready to Volunteer?</h5>
-                            <p>@ViewBag.SpotsLeft spots remaining</p>
-                            <button type="button" class="btn-action-full btn-primary-full" data-bs-toggle="modal" data-bs-target="#applyModal">
-                                <i class="fas fa-hand-paper"></i>
-                                Apply Now
-                            </button>
+                        <div class="action-apply">
+                            <div class="spots-display">
+                                <div class="spots-number">@ViewBag.SpotsLeft</div>
+                                <div class="spots-label">Spots Available</div>
+                            </div>
+                            <a href="@Url.Action("ApplyForm", "Volunteer", new { id = Model.Id })" class="btn-action-full btn-primary btn-large">
+                                <i class="fas fa-paper-plane"></i>
+                                Apply for This Opportunity
+                            </a>
+                            <p class="apply-note">
+                                <i class="fas fa-info-circle"></i>
+                                Join @ViewBag.CurrentVolunteers other volunteers
+                            </p>
                         </div>
                     }
                     else if (ViewBag.SpotsLeft <= 0)
                     {
-                        <div class="full-action-card">
-                            <div class="full-icon">
+                        <div class="action-full">
+                            <div class="action-icon-large icon-danger">
                                 <i class="fas fa-users-slash"></i>
                             </div>
-                            <h5>Opportunity Full</h5>
+                            <h4>Opportunity Full</h4>
                             <p>All volunteer spots have been filled</p>
                         </div>
                     }
-                </div>
-
-                <!-- Share Card -->
-                <div class="sidebar-card">
-                    <h5 class="sidebar-sub-title">Share This Opportunity</h5>
-                    <div class="share-buttons">
-                        <button class="share-btn share-facebook" title="Share on Facebook">
-                            <i class="fab fa-facebook-f"></i>
-                        </button>
-                        <button class="share-btn share-twitter" title="Share on Twitter">
-                            <i class="fab fa-twitter"></i>
-                        </button>
-                        <button class="share-btn share-linkedin" title="Share on LinkedIn">
-                            <i class="fab fa-linkedin-in"></i>
-                        </button>
-                        <button class="share-btn share-email" title="Share via Email">
-                            <i class="fas fa-envelope"></i>
-                        </button>
-                    </div>
+                    else
+                    {
+                        <div class="action-closed">
+                            <div class="action-icon-large icon-danger">
+                                <i class="fas fa-calendar-times"></i>
+                            </div>
+                            <h4>Registration Closed</h4>
+                            <p>This opportunity is no longer accepting applications</p>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Apply Modal (existing form code) -->
-<!-- Keep your existing application modal here -->
-
 <style>
-    .opportunity-details-page {
-        background: #f8f9fa;
+    :root {
+        --gradient-primary: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        --color-primary: #007bff;
+        --color-primary-dark: #0056b3;
+        --color-success: #28a745;
+        --color-warning: #ffc107;
+        --color-danger: #dc3545;
+        --color-text: #1e293b;
+        --color-text-light: #64748b;
+        --color-bg: #ffffff;
+        --color-bg-light: #f8f9fa;
+        --color-border: #e2e8f0;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--color-bg-light);
+        color: var(--color-text);
+        line-height: 1.6;
+    }
+
+    .opportunity-page {
         min-height: 100vh;
-        padding-bottom: 40px;
+        background: var(--color-bg-light);
     }
 
-    .details-header {
-        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-        padding: 24px 0;
-        color: white;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    /* Hero Section - Blue Theme */
+    .hero-section {
+        background: var(--gradient-primary);
+        padding: 40px 0 60px;
+        position: relative;
+        overflow: hidden;
     }
 
-    .breadcrumb-nav {
-        font-size: 13px;
-        margin-bottom: 12px;
-        color: rgba(255,255,255,0.85);
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,96L48,112C96,128,192,160,288,165.3C384,171,480,149,576,133.3C672,117,768,107,864,112C960,117,1056,139,1152,144C1248,149,1344,139,1392,133.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') bottom center no-repeat;
+        background-size: cover;
+        opacity: 0.3;
     }
 
-        .breadcrumb-nav a {
-            color: rgba(255,255,255,0.85);
+    .hero-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .breadcrumb-trail {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        color: rgba(255,255,255,0.9);
+        flex-wrap: wrap;
+    }
+
+        .breadcrumb-trail a {
+            color: rgba(255,255,255,0.9);
             text-decoration: none;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
 
-            .breadcrumb-nav a:hover {
+            .breadcrumb-trail a:hover {
                 color: white;
             }
 
-        .breadcrumb-nav i {
-            margin: 0 6px;
-            font-size: 9px;
+        .breadcrumb-trail i {
+            font-size: 10px;
         }
 
-    .page-title-main {
-        font-size: 26px;
-        font-weight: 700;
-        color: white;
-        margin: 0 0 10px 0;
+        .breadcrumb-trail span {
+            color: white;
+            font-weight: 600;
+        }
+
+    .hero-main {
+        position: relative;
     }
 
-    .org-badge {
+    .category-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(255,255,255,0.15);
-        padding: 6px 12px;
-        border-radius: 16px;
-        font-size: 13px;
-    }
-
-    .remote-badge {
         background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
         color: white;
         padding: 6px 14px;
-        border-radius: 6px;
-        font-weight: 600;
+        border-radius: 20px;
         font-size: 13px;
-        display: inline-block;
+        font-weight: 600;
+        margin-bottom: 16px;
     }
 
-    .container-fluid {
-        max-width: 1200px;
+    .hero-title {
+        font-size: clamp(24px, 5vw, 36px);
+        font-weight: 700;
+        color: white;
+        margin-bottom: 24px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        line-height: 1.2;
     }
 
-    /* Compact Status Alert */
-    .status-alert-card {
+    .ngo-header-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: rgba(255,255,255,0.15);
+        backdrop-filter: blur(10px);
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.2);
+        flex-wrap: wrap;
+    }
+
+    .ngo-logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid white;
+        flex-shrink: 0;
+    }
+
+    .ngo-logo-placeholder {
         background: white;
+        color: var(--color-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .ngo-info {
+        flex: 1;
+        min-width: 200px;
+    }
+
+        .ngo-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .ngo-info p {
+            font-size: 13px;
+            color: rgba(255,255,255,0.9);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+    .btn-ngo-profile {
+        background: white;
+        color: var(--color-primary);
+        padding: 10px 20px;
         border-radius: 8px;
-        padding: 18px 20px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        white-space: nowrap;
+    }
+
+        .btn-ngo-profile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+            color: var(--color-primary);
+        }
+
+    .remote-tag {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        color: white;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Content Container - Fixed Background */
+    .content-container {
+        max-width: 1200px;
+        margin: -32px auto 0;
+        padding: 0 24px 48px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .content-main {
+        min-width: 0;
+    }
+
+    .content-sidebar {
+        position: sticky;
+        top: 24px;
+    }
+
+    /* Status Alert */
+    .status-alert {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
         margin-bottom: 20px;
         display: flex;
         align-items: center;
         gap: 16px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         border-left: 4px solid;
+        flex-wrap: wrap;
     }
 
-    .status-approved {
-        border-color: #28a745;
-        background: #f0f9f4;
+    .status-success {
+        border-color: var(--color-success);
+        background: white;
     }
 
-    .status-pending {
-        border-color: #ffc107;
-        background: #fffbf0;
+    .status-warning {
+        border-color: var(--color-warning);
+        background: white;
     }
 
-    .status-rejected {
-        border-color: #dc3545;
-        background: #fef5f5;
+    .status-danger {
+        border-color: var(--color-danger);
+        background: white;
     }
 
-    .status-alert-icon {
+    .status-icon {
         width: 48px;
         height: 48px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 22px;
+        font-size: 24px;
         flex-shrink: 0;
     }
 
-    .status-approved .status-alert-icon {
-        background: #28a745;
+    .status-success .status-icon {
+        background: var(--color-success);
         color: white;
     }
 
-    .status-pending .status-alert-icon {
-        background: #ffc107;
+    .status-warning .status-icon {
+        background: var(--color-warning);
         color: white;
     }
 
-    .status-rejected .status-alert-icon {
-        background: #dc3545;
+    .status-danger .status-icon {
+        background: var(--color-danger);
         color: white;
     }
 
-    .status-alert-content {
+    .status-text {
         flex: 1;
+        min-width: 0;
     }
 
-        .status-alert-content h4 {
+        .status-text h4 {
             font-size: 17px;
             font-weight: 700;
-            margin: 0 0 4px 0;
-            color: #212529;
+            margin-bottom: 4px;
+            color: var(--color-text);
         }
 
-        .status-alert-content p {
-            margin: 0;
-            color: #6c757d;
+        .status-text p {
             font-size: 14px;
+            color: var(--color-text-light);
+            margin: 0;
             line-height: 1.5;
         }
 
-    .btn-log-hours-primary {
-        background: #28a745;
+    .btn-status-action {
+        background: var(--color-success);
         color: white;
         padding: 10px 20px;
-        border-radius: 6px;
+        border-radius: 8px;
         text-decoration: none;
         font-weight: 600;
         font-size: 14px;
@@ -496,371 +748,624 @@
         gap: 8px;
         transition: all 0.2s;
         white-space: nowrap;
-    }
-
-        .btn-log-hours-primary:hover {
-            background: #218838;
-            color: white;
-            transform: translateY(-1px);
-        }
-
-    /* Compact Content Cards */
-    .content-card {
-        background: white;
-        border-radius: 8px;
-        margin-bottom: 16px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-
-    .card-header-pro {
-        padding: 14px 18px;
-        border-bottom: 1px solid #e9ecef;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-        .card-header-pro i {
-            color: #1e3c72;
-            font-size: 16px;
-        }
-
-        .card-header-pro h3 {
-            font-size: 16px;
-            font-weight: 700;
-            margin: 0;
-            color: #212529;
-        }
-
-    .card-body-pro {
-        padding: 18px;
-        font-size: 14px;
-        line-height: 1.6;
-        color: #495057;
-    }
-
-    .skills-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .skill-tag {
-        background: #e7f3ff;
-        color: #0056b3;
-        padding: 5px 12px;
-        border-radius: 14px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .org-website-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: #007bff;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 14px;
-        margin-top: 10px;
-    }
-
-    /* Compact Sidebar */
-    .sidebar-card {
-        background: white;
-        border-radius: 8px;
-        padding: 18px;
-        margin-bottom: 16px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-
-    .sidebar-primary {
-        border-top: 3px solid #1e3c72;
-    }
-
-    .sidebar-title {
-        font-size: 16px;
-        font-weight: 700;
-        margin: 0 0 16px 0;
-        color: #212529;
-    }
-
-    .info-item {
-        display: flex;
-        gap: 12px;
-        padding: 12px 0;
-        border-bottom: 1px solid #f1f3f5;
-    }
-
-        .info-item:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-    .info-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 6px;
-        background: #e7f3ff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #0056b3;
         flex-shrink: 0;
-        font-size: 14px;
     }
 
-    .info-content {
-        flex: 1;
-    }
-
-        .info-content label {
-            display: block;
-            font-size: 11px;
-            font-weight: 600;
-            color: #868e96;
-            text-transform: uppercase;
-            margin-bottom: 4px;
-            letter-spacing: 0.3px;
+        .btn-status-action:hover {
+            background: #218838;
+            transform: translateY(-1px);
+            color: white;
         }
 
-        .info-content span {
-            display: block;
-            font-size: 14px;
-            color: #212529;
-            font-weight: 600;
-        }
-
-    .volunteers-bar {
-        height: 6px;
-        background: #e9ecef;
-        border-radius: 3px;
-        margin: 6px 0;
+    /* Info Cards */
+    .info-card {
+        background: white;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        border: 1px solid #e5e7eb;
         overflow: hidden;
     }
 
-    .volunteers-progress {
+    .card-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--color-border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: white;
+    }
+
+    .header-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: var(--gradient-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .icon-blue {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+    }
+
+    .icon-orange {
+        background: linear-gradient(135deg, #fd7e14, #e8590c);
+    }
+
+    .icon-green {
+        background: linear-gradient(135deg, #28a745, #218838);
+    }
+
+    .icon-purple {
+        background: linear-gradient(135deg, #6f42c1, #5a32a3);
+    }
+
+    .card-header h2 {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+        color: var(--color-text);
+    }
+
+    .card-content {
+        padding: 20px;
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--color-text-light);
+        background: white;
+    }
+
+    /* Skills */
+    .skills-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .skill-tag {
+        background: linear-gradient(135deg, #e7f3ff, #cfe2ff);
+        color: #004085;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Organization Card */
+    .org-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+    }
+
+    .org-profile {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .org-logo {
+        width: 100px;
+        height: 100px;
+        border-radius: 12px;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 3px solid white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .org-logo-placeholder {
+        background: var(--gradient-primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        font-weight: 700;
+    }
+
+    .org-details {
+        flex: 1;
+        min-width: 250px;
+    }
+
+        .org-details h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+    .org-desc {
+        margin-bottom: 16px;
+        color: var(--color-text-light);
+    }
+
+    .mission-box {
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        border-left: 3px solid var(--color-primary);
+    }
+
+        .mission-box strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .mission-box p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--color-text-light);
+        }
+
+    .org-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+            color: white;
+        }
+
+    .btn-secondary {
+        background: white;
+        color: var(--color-primary);
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+        border: 2px solid var(--color-primary);
+        white-space: nowrap;
+    }
+
+        .btn-secondary:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--color-text);
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+        border: 2px solid var(--color-border);
+    }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+    /* Sidebar */
+    .sidebar-card {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        border: 1px solid #e5e7eb;
+    }
+
+    .sidebar-title {
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--color-text);
+        padding-bottom: 12px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+        .sidebar-title i {
+            color: var(--color-primary);
+        }
+
+    .info-items {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .info-row {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+    }
+
+    .info-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #e7f3ff, #cfe2ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-primary);
+        flex-shrink: 0;
+        font-size: 18px;
+    }
+
+    .info-data {
+        flex: 1;
+        min-width: 0;
+        padding-top: 2px;
+    }
+
+        .info-data label {
+            display: block;
+            font-size: 11px;
+            color: var(--color-text-light);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+        }
+
+        .info-data span {
+            display: block;
+            font-size: 15px;
+            color: var(--color-text);
+            font-weight: 600;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+    .progress-wrapper {
+        margin-top: 8px;
+    }
+
+    .progress-bar-custom {
+        width: 100%;
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 6px;
+    }
+
+    .progress-fill {
         height: 100%;
-        background: linear-gradient(90deg, #007bff, #28a745);
-        border-radius: 3px;
+        background: var(--gradient-primary);
+        transition: width 0.5s ease;
+        border-radius: 4px;
     }
 
-    .volunteers-text {
-        font-size: 12px !important;
-        color: #868e96 !important;
+    .progress-text {
+        font-size: 13px;
+        color: var(--color-text-light);
+        font-weight: 500;
     }
 
-    .category-badge {
-        background: #6f42c1 !important;
-        color: white !important;
-        padding: 4px 10px !important;
-        border-radius: 10px !important;
-        font-size: 12px !important;
+    /* Action Sidebar */
+    .action-sidebar {
+        background: linear-gradient(135deg, #f8f9fa, #ffffff);
     }
 
-    /* Compact Action Cards */
-    .approved-action-card {
+    .action-enrolled,
+    .action-pending,
+    .action-apply,
+    .action-full,
+    .action-closed {
         text-align: center;
-        padding: 16px 0;
     }
 
-    .approved-icon {
+    .action-icon-large {
         width: 64px;
         height: 64px;
         border-radius: 50%;
-        background: #28a745;
+        background: var(--color-success);
         color: white;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 32px;
-        margin: 0 auto 14px;
+        margin: 0 auto 16px;
     }
 
-    .approved-action-card h5 {
+    .icon-warning {
+        background: var(--color-warning);
+    }
+
+    .icon-danger {
+        background: var(--color-danger);
+    }
+
+    .action-enrolled h4,
+    .action-pending h4,
+    .action-apply h4,
+    .action-full h4,
+    .action-closed h4 {
         font-size: 18px;
         font-weight: 700;
-        color: #212529;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
+        color: var(--color-text);
     }
 
-    .approved-action-card p {
-        color: #6c757d;
-        font-size: 13px;
+    .action-enrolled p,
+    .action-pending p,
+    .action-apply p,
+    .action-full p,
+    .action-closed p {
+        font-size: 14px;
+        color: var(--color-text-light);
         margin-bottom: 16px;
+    }
+
+    .spots-display {
+        margin-bottom: 20px;
+    }
+
+    .spots-number {
+        font-size: 48px;
+        font-weight: 700;
+        color: var(--color-primary);
+        line-height: 1;
+    }
+
+    .spots-label {
+        font-size: 14px;
+        color: var(--color-text-light);
+        margin-top: 4px;
+        font-weight: 500;
     }
 
     .btn-action-full {
         width: 100%;
-        padding: 11px;
-        border-radius: 6px;
-        font-weight: 600;
-        font-size: 14px;
+        padding: 14px 24px;
+        border-radius: 8px;
         text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 10px;
-        transition: all 0.2s;
-        border: none;
-        cursor: pointer;
-    }
-
-    .btn-success-full {
-        background: #28a745;
-        color: white;
-    }
-
-        .btn-success-full:hover {
-            background: #218838;
-            color: white;
-        }
-
-    .btn-outline-full {
-        background: white;
-        color: #007bff;
-        border: 2px solid #007bff;
-    }
-
-        .btn-outline-full:hover {
-            background: #007bff;
-            color: white;
-        }
-
-    .btn-primary-full {
-        background: #007bff;
-        color: white;
-    }
-
-        .btn-primary-full:hover {
-            background: #0056b3;
-        }
-
-    /* Compact Pending/Full Cards */
-    .pending-action-card, .full-action-card, .apply-action-card {
-        text-align: center;
-        padding: 16px 0;
-    }
-
-    .pending-icon, .full-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 50%;
+        font-weight: 600;
+        font-size: 15px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 24px;
-        margin: 0 auto 12px;
-    }
-
-    .pending-icon {
-        background: #fff3cd;
-        color: #856404;
-    }
-
-    .full-icon {
-        background: #f8d7da;
-        color: #721c24;
-    }
-
-    .apply-action-card h5,
-    .pending-action-card h5,
-    .full-action-card h5 {
-        font-size: 16px;
-        font-weight: 700;
-        margin-bottom: 6px;
-        color: #212529;
-    }
-
-    .apply-action-card p,
-    .pending-action-card p,
-    .full-action-card p {
-        font-size: 13px;
-        color: #6c757d;
-        margin-bottom: 14px;
-    }
-
-    .applied-date {
-        display: block;
-        font-size: 13px;
-        color: #868e96;
-        margin-top: 10px;
-    }
-
-    /* Compact Share Buttons */
-    .sidebar-sub-title {
-        font-size: 15px;
-        font-weight: 700;
-        margin-bottom: 12px;
-        color: #212529;
-    }
-
-    .share-buttons {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
         gap: 8px;
+        transition: all 0.3s;
+        margin-bottom: 10px;
     }
 
-    .share-btn {
-        height: 38px;
-        border-radius: 6px;
-        border: none;
+    .btn-success {
+        background: var(--color-success);
         color: white;
-        cursor: pointer;
-        transition: all 0.2s;
-        font-size: 14px;
+        border: none;
     }
 
-    .share-facebook {
-        background: #3b5998;
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+            color: white;
+        }
+
+    .btn-large {
+        padding: 16px 24px;
+        font-size: 16px;
     }
 
-    .share-twitter {
-        background: #1da1f2;
+    .apply-note {
+        font-size: 13px;
+        color: var(--color-text-light);
+        margin: 12px 0 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
     }
 
-    .share-linkedin {
-        background: #0077b5;
+    .date-applied {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--color-text-light);
+        margin-top: 12px;
     }
 
-    .share-email {
-        background: #6c757d;
-    }
-
-    .share-btn:hover {
-        transform: translateY(-2px);
-        opacity: 0.9;
-    }
-
-    /* Responsive */
+    /* Responsive Design */
     @@media (max-width: 992px) {
-        .status-alert-card {
-            flex-direction: column;
-            text-align: center;
-        }
+        .content-grid
 
-        .status-alert-action {
-            width: 100%;
-        }
+    {
+        grid-template-columns: 1fr;
+    }
 
-        .btn-log-hours-primary {
-            width: 100%;
+    .content-sidebar {
+        position: static;
+    }
+
+    .hero-title {
+        font-size: 28px;
+    }
+
+    .ngo-header-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .ngo-info {
+        text-align: center;
+    }
+
+        .ngo-info p {
             justify-content: center;
         }
+
+    .btn-ngo-profile {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .org-profile {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .org-buttons {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .remote-tag {
+        position: static;
+        margin-top: 16px;
+        justify-content: center;
+    }
+
     }
 
     @@media (max-width: 768px) {
-        .details-header {
-            padding: 20px 0;
+        .hero-section
+
+    {
+        padding: 24px 0 40px;
+    }
+
+    .hero-title {
+        font-size: 24px;
+    }
+
+    .content-container {
+        padding: 0 16px 32px;
+    }
+
+    .card-header {
+        padding: 16px;
+    }
+
+        .card-header h2 {
+            font-size: 16px;
         }
 
-        .page-title-main {
-            font-size: 22px;
-        }
+    .card-content {
+        padding: 16px;
+    }
 
-        .container-fluid {
-            padding: 0 16px;
-        }
+    .status-alert {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px;
+    }
+
+    .status-icon {
+        align-self: center;
+    }
+
+    .status-text {
+        text-align: center;
+    }
+
+    .btn-status-action {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .sidebar-card {
+        padding: 20px;
+    }
+
+    .info-row {
+        gap: 12px;
+    }
+
+    .info-icon-box {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .org-buttons {
+        flex-direction: column;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+
+    }
+
+    @@media (max-width: 480px) {
+        .hero-container
+
+    {
+        padding: 0 16px;
+    }
+
+    .category-pill {
+        font-size: 12px;
+        padding: 5px 12px;
+    }
+
+    .btn-ngo-profile {
+        font-size: 13px;
+        padding: 8px 16px;
+    }
+
+    .ngo-header-card {
+        padding: 12px;
+    }
+
+    .hero-title {
+        font-size: 20px;
+    }
+
+    .spots-number {
+        font-size: 36px;
+    }
+
+    .action-icon-large {
+        width: 56px;
+        height: 56px;
+        font-size: 28px;
+    }
+
     }
 </style>

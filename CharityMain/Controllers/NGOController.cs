@@ -355,6 +355,7 @@ namespace CharityMain.Controllers
             }
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> PublicProfile(int id)
         {
             var ngo = await _context.NGOs
@@ -795,6 +796,12 @@ namespace CharityMain.Controllers
             if (application == null)
             {
                 TempData["ErrorMessage"] = "Application not found.";
+                // Check if we came from details page
+                var referer = Request.Headers["Referer"].ToString();
+                if (referer.Contains("ApplicationDetails"))
+                {
+                    return RedirectToAction("ApplicationDetails", new { id = applicationId });
+                }
                 return RedirectToAction("OpportunityApplications", new { id = opportunityId });
             }
 
@@ -1506,6 +1513,47 @@ namespace CharityMain.Controllers
             ViewBag.CampaignTitle = campaign.Title;
 
             return View(campaign.Donations.OrderByDescending(d => d.DonatedAt).ToList());
+        }
+
+
+
+        // ===== APPLICATION DETAILS VIEW =====
+        public async Task<IActionResult> ApplicationDetails(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var ngo = await _context.NGOs.FirstOrDefaultAsync(n => n.UserId == user.Id);
+            if (ngo == null || !ngo.IsApproved) return RedirectToAction("Index");
+
+            // Get the application with all related data
+            var application = await _context.Applications
+                .Include(a => a.Volunteer)
+                .Include(a => a.Opportunity)
+                    .ThenInclude(o => o.NGO)
+                .FirstOrDefaultAsync(a => a.Id == id && a.Opportunity.NGOId == ngo.Id);
+
+            if (application == null)
+            {
+                TempData["ErrorMessage"] = "Application not found.";
+                return RedirectToAction("MyOpportunities");
+            }
+
+            // Get volunteer statistics
+            var volunteerStats = await _context.Applications
+                .Where(a => a.VolunteerId == application.VolunteerId)
+                .GroupBy(a => a.VolunteerId)
+                .Select(g => new
+                {
+                    TotalApplications = g.Count(),
+                    ApprovedApplications = g.Count(a => a.Status == ApplicationStatus.Approved)
+                })
+                .FirstOrDefaultAsync();
+
+            ViewBag.TotalApplications = volunteerStats?.TotalApplications ?? 0;
+            ViewBag.ApprovedApplications = volunteerStats?.ApprovedApplications ?? 0;
+
+            return View(application);
         }
 
 

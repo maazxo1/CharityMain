@@ -183,7 +183,7 @@
                                     <p><i class="fas fa-map-marker-alt"></i> @opp.Location</p>
                                 </div>
                                 <div class="opportunity-action">
-                                    <a href="@Url.Action("OpportunityDetails", "NGO", new { id = opp.Id })" class="btn-view">
+                                    <a href="@Url.Action("OpportunityDetails", "Volunteer", new { id = opp.Id })" class="btn-view">
                                         View Details
                                     </a>
                                 </div>
@@ -1201,7 +1201,7 @@
         alerts.forEach(alert => {
             setTimeout(() => {
                 alert.style.opacity = '0';
-                alert.style.transform = 'translateY(-20px)';
+                alert.style.transform = 'translateY(-20px)';a
                 setTimeout(() => alert.remove(), 300);
             }, 5000);
         });
