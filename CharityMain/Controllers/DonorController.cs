@@ -1,9 +1,20 @@
 ﻿using CharityMain.Data;
 using CharityMain.Models.Entities;
+using CharityMain.Settings;
+using iText.IO.Font.Constants;
+using iText.Kernel.Colors;
+using iText.Kernel.Font;
+using iText.Kernel.Pdf;
+using iText.Layout.Properties;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Stripe;
+using iText.Layout;
+using iText.Layout.Element;
+
 
 namespace CharityMain.Controllers
 {
@@ -12,11 +23,16 @@ namespace CharityMain.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IOptions<StripeSettings> _stripeSettings;
 
-        public DonorController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public DonorController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            IOptions<StripeSettings> stripeSettings)
         {
             _context = context;
             _userManager = userManager;
+            _stripeSettings = stripeSettings;
         }
 
         // ===== DASHBOARD =====
@@ -37,10 +53,8 @@ namespace CharityMain.Controllers
             ViewBag.ActiveRecurring = donations.Count(d => d.IsRecurring);
             ViewBag.CampaignsSupported = donations.Select(d => d.CampaignId).Distinct().Count();
 
-            // Recent donations
             ViewBag.RecentDonations = donations.OrderByDescending(d => d.DonatedAt).Take(5).ToList();
 
-            // Get featured campaigns
             var featuredCampaigns = await _context.Campaigns
                 .Include(c => c.NGO)
                 .Where(c => c.IsActive && c.EndDate > DateTime.Now)
@@ -49,6 +63,11 @@ namespace CharityMain.Controllers
                 .ToListAsync();
 
             ViewBag.FeaturedCampaigns = featuredCampaigns;
+
+            // ADD THESE LINES FOR USER NAME
+            ViewBag.UserFirstName = user.FirstName;
+            ViewBag.UserLastName = user.LastName;
+            ViewBag.UserProfilePicture = user.ProfilePicture;
 
             return View();
         }
@@ -104,51 +123,114 @@ namespace CharityMain.Controllers
                 : 0;
 
             ViewBag.DaysRemaining = (campaign.EndDate - DateTime.Now).Days;
+            ViewBag.StripePublishableKey = _stripeSettings.Value.PublishableKey;
 
             return View(campaign);
         }
 
-        // ===== DONATE =====
+        // ===== DONATE WITH STRIPE =====
         [HttpPost]
-        public async Task<IActionResult> MakeDonation(int campaignId, decimal amount, string message, bool isAnonymous, bool isRecurring, string recurringFrequency)
+        public async Task<IActionResult> MakeDonation([FromBody] DonationRequest request)
         {
             try
             {
                 var user = await _userManager.GetUserAsync(User);
-                if (user == null) return Json(new { success = false, message = "User not found" });
+                if (user == null)
+                    return Json(new { success = false, message = "User not found" });
 
-                var campaign = await _context.Campaigns.FindAsync(campaignId);
-                if (campaign == null) return Json(new { success = false, message = "Campaign not found" });
+                var campaign = await _context.Campaigns.FindAsync(request.CampaignId);
+                if (campaign == null)
+                    return Json(new { success = false, message = "Campaign not found" });
 
-                if (amount <= 0) return Json(new { success = false, message = "Invalid donation amount" });
+                if (request.Amount <= 0)
+                    return Json(new { success = false, message = "Invalid donation amount" });
+
+                var paymentIntentOptions = new PaymentIntentCreateOptions
+                {
+                    Amount = (long)(request.Amount * 100),
+                    Currency = "usd",
+                    PaymentMethod = request.PaymentMethodId,
+                    Confirm = true,
+                    Description = $"Donation to {campaign.Title}",
+                    ReceiptEmail = user.Email,
+                    Metadata = new Dictionary<string, string>
+                    {
+                        { "campaign_id", request.CampaignId.ToString() },
+                        { "campaign_title", campaign.Title },
+                        { "donor_id", user.Id },
+                        { "donor_name", $"{user.FirstName} {user.LastName}" },
+                        { "donor_email", user.Email }
+                    },
+                    AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
+                    {
+                        Enabled = true,
+                        AllowRedirects = "never"
+                    },
+                    Expand = new List<string> { "latest_charge" }
+                };
+
+                var paymentIntentService = new PaymentIntentService();
+                PaymentIntent paymentIntent = await paymentIntentService.CreateAsync(paymentIntentOptions);
+
+                if (paymentIntent.Status != "succeeded")
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Payment was not completed. Please try again."
+                    });
+                }
 
                 var donation = new Donation
                 {
                     DonorId = user.Id,
-                    CampaignId = campaignId,
-                    Amount = amount,
-                    Message = message,
-                    IsAnonymous = isAnonymous,
-                    IsRecurring = isRecurring,
-                    RecurringFrequency = isRecurring ? recurringFrequency : null,
-                    PaymentMethod = "Card",
-                    TransactionId = $"TXN{DateTime.Now.Ticks}",
+                    CampaignId = request.CampaignId,
+                    Amount = request.Amount,
+                    Message = request.Message,
+                    IsAnonymous = request.IsAnonymous,
+                    IsRecurring = request.IsRecurring,
+                    RecurringFrequency = request.IsRecurring ? request.RecurringFrequency : null,
+                    PaymentMethod = "Stripe",
+                    TransactionId = paymentIntent.Id,
                     PaymentStatus = "Completed",
-                    DonatedAt = DateTime.Now
+                    DonatedAt = DateTime.Now,
+                    ReceiptSent = false
                 };
 
                 _context.Donations.Add(donation);
-
-                // Update campaign amount
-                campaign.CurrentAmount += amount;
-
+                campaign.CurrentAmount += request.Amount;
                 await _context.SaveChangesAsync();
 
-                return Json(new { success = true, message = "Thank you for your generous donation!" });
+                string receiptUrl = null;
+                if (paymentIntent.LatestCharge != null)
+                {
+                    var charge = paymentIntent.LatestCharge as Charge;
+                    receiptUrl = charge?.ReceiptUrl;
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Thank you for your generous donation!",
+                    transactionId = paymentIntent.Id,
+                    receiptUrl = receiptUrl
+                });
+            }
+            catch (StripeException stripeEx)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = $"Payment error: {stripeEx.StripeError?.Message ?? stripeEx.Message}"
+                });
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Error processing donation: " + ex.Message });
+                return Json(new
+                {
+                    success = false,
+                    message = "Error processing donation: " + ex.Message
+                });
             }
         }
 
@@ -171,6 +253,75 @@ namespace CharityMain.Controllers
             return View(donations);
         }
 
+        // ===== DOWNLOAD RECEIPT =====
+        [HttpGet]
+        public async Task<IActionResult> DownloadReceipt(int id)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null) return RedirectToAction("Login", "Account");
+
+                var donation = await _context.Donations
+                    .Include(d => d.Campaign)
+                    .ThenInclude(c => c.NGO)
+                    .FirstOrDefaultAsync(d => d.Id == id && d.DonorId == user.Id);
+
+                if (donation == null)
+                {
+                    TempData["ErrorMessage"] = "Donation not found.";
+                    return RedirectToAction(nameof(MyDonations));
+                }
+
+                if (!string.IsNullOrEmpty(donation.TransactionId) && donation.TransactionId.StartsWith("pi_"))
+                {
+                    try
+                    {
+                        var paymentIntentService = new PaymentIntentService();
+                        var options = new PaymentIntentGetOptions
+                        {
+                            Expand = new List<string> { "latest_charge" }
+                        };
+
+                        var paymentIntent = await paymentIntentService.GetAsync(donation.TransactionId, options);
+
+                        if (paymentIntent.LatestCharge != null)
+                        {
+                            var charge = paymentIntent.LatestCharge as Charge;
+                            var receiptUrl = charge?.ReceiptUrl;
+
+                            if (!string.IsNullOrEmpty(receiptUrl))
+                            {
+                                return Redirect(receiptUrl);
+                            }
+                        }
+                    }
+                    catch (StripeException)
+                    {
+                        // Continue to JSON response
+                    }
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    donation = new
+                    {
+                        amount = donation.Amount,
+                        date = donation.DonatedAt.ToString("MMMM dd, yyyy"),
+                        campaign = donation.Campaign.Title,
+                        ngo = donation.Campaign.NGO.OrganizationName,
+                        transactionId = donation.TransactionId
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = "Error retrieving receipt: " + ex.Message;
+                return RedirectToAction(nameof(MyDonations));
+            }
+        }
+
         // ===== IMPACT REPORT =====
         public async Task<IActionResult> ImpactReport()
         {
@@ -190,6 +341,166 @@ namespace CharityMain.Controllers
             ViewBag.Donations = donations;
 
             return View();
+        }
+
+
+        // ===== DOWNLOAD IMPACT REPORT PDF =====
+        [HttpGet]
+        public async Task<IActionResult> DownloadImpactReportPDF()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            var donations = await _context.Donations
+                .Include(d => d.Campaign)
+                .ThenInclude(c => c.NGO)
+                .Where(d => d.DonorId == user.Id)
+                .OrderByDescending(d => d.DonatedAt)
+                .ToListAsync();
+
+            var totalDonated = donations.Sum(d => d.Amount);
+            var totalDonations = donations.Count;
+            var campaignsSupported = donations.Select(d => d.CampaignId).Distinct().Count();
+            var ngosHelped = donations.Select(d => d.Campaign.NGOId).Distinct().Count();
+
+            using (var memoryStream = new MemoryStream())
+            {
+                var writer = new PdfWriter(memoryStream);
+                var pdf = new PdfDocument(writer);
+                var document = new Document(pdf);
+
+                // Create fonts
+                var boldFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD);
+                var normalFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA);
+
+                // Title
+                document.Add(new Paragraph("Impact Report")
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetFont(boldFont)
+                    .SetFontSize(24)
+                    .SetMarginBottom(10));
+
+                document.Add(new Paragraph($"{user.FirstName} {user.LastName}")
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetFont(normalFont)
+                    .SetFontSize(14)
+                    .SetMarginBottom(5));
+
+                document.Add(new Paragraph($"Generated: {DateTime.Now:MMMM dd, yyyy}")
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetFont(normalFont)
+                    .SetFontSize(12)
+                    .SetMarginBottom(30));
+
+                // Summary Statistics Section
+                document.Add(new Paragraph("Your Giving Summary")
+                    .SetFont(boldFont)
+                    .SetFontSize(16)
+                    .SetMarginBottom(15));
+
+                var statsTable = new Table(4);
+                statsTable.SetWidth(UnitValue.CreatePercentValue(100));
+
+                // Headers
+                statsTable.AddHeaderCell(new Cell().Add(new Paragraph("Total Donated").SetFont(boldFont))
+                    .SetBackgroundColor(new DeviceRgb(37, 99, 235))
+                    .SetFontColor(ColorConstants.WHITE));
+                statsTable.AddHeaderCell(new Cell().Add(new Paragraph("Total Donations").SetFont(boldFont))
+                    .SetBackgroundColor(new DeviceRgb(16, 185, 129))
+                    .SetFontColor(ColorConstants.WHITE));
+                statsTable.AddHeaderCell(new Cell().Add(new Paragraph("Campaigns Supported").SetFont(boldFont))
+                    .SetBackgroundColor(new DeviceRgb(139, 92, 246))
+                    .SetFontColor(ColorConstants.WHITE));
+                statsTable.AddHeaderCell(new Cell().Add(new Paragraph("NGOs Helped").SetFont(boldFont))
+                    .SetBackgroundColor(new DeviceRgb(245, 158, 11))
+                    .SetFontColor(ColorConstants.WHITE));
+
+                // Data
+                statsTable.AddCell($"${totalDonated:N2}");
+                statsTable.AddCell(totalDonations.ToString());
+                statsTable.AddCell(campaignsSupported.ToString());
+                statsTable.AddCell(ngosHelped.ToString());
+
+                document.Add(statsTable);
+                document.Add(new Paragraph("\n"));
+
+                // Category Breakdown
+                var categoryGroups = donations
+                    .GroupBy(d => d.Campaign.Category)
+                    .Select(g => new { Category = g.Key, Amount = g.Sum(d => d.Amount) })
+                    .OrderByDescending(x => x.Amount)
+                    .ToList();
+
+                if (categoryGroups.Any())
+                {
+                    document.Add(new Paragraph("Donations by Category")
+                        .SetFont(boldFont)
+                        .SetFontSize(16)
+                        .SetMarginBottom(15));
+
+                    var categoryTable = new Table(2);
+                    categoryTable.SetWidth(UnitValue.CreatePercentValue(100));
+
+                    categoryTable.AddHeaderCell(new Cell().Add(new Paragraph("Category").SetFont(boldFont))
+                        .SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                    categoryTable.AddHeaderCell(new Cell().Add(new Paragraph("Amount").SetFont(boldFont))
+                        .SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+
+                    foreach (var cat in categoryGroups)
+                    {
+                        categoryTable.AddCell(cat.Category ?? "Other");
+                        categoryTable.AddCell($"${cat.Amount:N2}");
+                    }
+
+                    document.Add(categoryTable);
+                    document.Add(new Paragraph("\n"));
+                }
+
+                // Donation History
+                document.Add(new Paragraph("Recent Donation History")
+                    .SetFont(boldFont)
+                    .SetFontSize(16)
+                    .SetMarginBottom(15));
+
+                var donationTable = new Table(5);
+                donationTable.SetWidth(UnitValue.CreatePercentValue(100));
+
+                // Headers
+                donationTable.AddHeaderCell(new Cell().Add(new Paragraph("Date").SetFont(boldFont))
+                    .SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                donationTable.AddHeaderCell(new Cell().Add(new Paragraph("Campaign").SetFont(boldFont))
+                    .SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                donationTable.AddHeaderCell(new Cell().Add(new Paragraph("NGO").SetFont(boldFont))
+                    .SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                donationTable.AddHeaderCell(new Cell().Add(new Paragraph("Category").SetFont(boldFont))
+                    .SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+                donationTable.AddHeaderCell(new Cell().Add(new Paragraph("Amount").SetFont(boldFont))
+                    .SetBackgroundColor(ColorConstants.LIGHT_GRAY));
+
+                // Data (showing last 20 donations)
+                foreach (var donation in donations.Take(20))
+                {
+                    donationTable.AddCell(donation.DonatedAt.ToString("MMM dd, yyyy"));
+                    donationTable.AddCell(donation.Campaign.Title ?? "N/A");
+                    donationTable.AddCell(donation.Campaign.NGO.OrganizationName ?? "N/A");
+                    donationTable.AddCell(donation.Campaign.Category ?? "N/A");
+                    donationTable.AddCell($"${donation.Amount:N2}");
+                }
+
+                document.Add(donationTable);
+
+                // Footer
+                document.Add(new Paragraph("\n\nThank you for your generosity!")
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetFont(boldFont)
+                    .SetFontSize(14)
+                    .SetFontColor(new DeviceRgb(16, 185, 129)));
+
+                document.Close();
+
+                return File(memoryStream.ToArray(), "application/pdf",
+                    $"Impact_Report_{user.FirstName}_{DateTime.Now:yyyyMMdd}.pdf");
+            }
         }
 
         // ===== PROFILE =====
@@ -274,9 +585,6 @@ namespace CharityMain.Controllers
                 var user = await _userManager.GetUserAsync(User);
                 if (user == null) return Json(new { success = false, message = "User not found" });
 
-                // Note: You can add these fields to ApplicationUser if needed
-                // For now, we'll just update what's available
-
                 var result = await _userManager.UpdateAsync(user);
 
                 if (result.Succeeded)
@@ -299,8 +607,6 @@ namespace CharityMain.Controllers
             {
                 var user = await _userManager.GetUserAsync(User);
                 if (user == null) return Json(new { success = false, message = "User not found" });
-
-                // Note: You can add these fields to ApplicationUser if needed
 
                 var result = await _userManager.UpdateAsync(user);
 
@@ -351,7 +657,6 @@ namespace CharityMain.Controllers
 
                 if (profileImage != null && profileImage.Length > 0)
                 {
-                    // Validate file type
                     var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
                     var extension = Path.GetExtension(profileImage.FileName).ToLowerInvariant();
 
@@ -360,13 +665,11 @@ namespace CharityMain.Controllers
                         return Json(new { success = false, message = "Invalid file type. Only JPG, PNG, and GIF are allowed." });
                     }
 
-                    // Validate file size (max 5MB)
                     if (profileImage.Length > 5 * 1024 * 1024)
                     {
                         return Json(new { success = false, message = "File size must be less than 5MB" });
                     }
 
-                    // Convert to base64 and store in ProfilePicture field
                     using (var memoryStream = new MemoryStream())
                     {
                         await profileImage.CopyToAsync(memoryStream);
@@ -436,5 +739,16 @@ namespace CharityMain.Controllers
 
             return Json(new { success = true, data = categoryData });
         }
+    }
+
+    public class DonationRequest
+    {
+        public int CampaignId { get; set; }
+        public decimal Amount { get; set; }
+        public string Message { get; set; }
+        public bool IsAnonymous { get; set; }
+        public bool IsRecurring { get; set; }
+        public string RecurringFrequency { get; set; }
+        public string PaymentMethodId { get; set; }
     }
 }

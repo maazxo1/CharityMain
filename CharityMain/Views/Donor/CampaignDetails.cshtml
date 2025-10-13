@@ -4,6 +4,9 @@
     Layout = "_Layout";
 }
 
+<!-- Add Stripe.js library -->
+<script src="https://js.stripe.com/v3/"></script>
+
 <div class="campaign-container">
     <!-- Header Section -->
     <div class="page-header">
@@ -199,59 +202,72 @@
                     <div class="donation-form">
                         <h3>Make a Donation</h3>
 
-                        <!-- Quick Amount Buttons -->
-                        <div class="quick-amounts">
-                            <button class="amount-btn" onclick="selectAmount(25)">$25</button>
-                            <button class="amount-btn" onclick="selectAmount(50)">$50</button>
-                            <button class="amount-btn" onclick="selectAmount(100)">$100</button>
-                            <button class="amount-btn" onclick="selectAmount(250)">$250</button>
-                        </div>
+                        <form id="donationForm">
+                            @Html.AntiForgeryToken()
 
-                        <!-- Custom Amount Input -->
-                        <div class="form-group">
-                            <label>Custom Amount</label>
-                            <div class="amount-input-wrapper">
-                                <span class="currency-symbol">$</span>
-                                <input type="number" id="donationAmount" class="amount-input" placeholder="0.00" min="1" step="0.01">
+                            <!-- Quick Amount Buttons -->
+                            <div class="quick-amounts">
+                                <button type="button" class="amount-btn" onclick="selectAmount(25)">$25</button>
+                                <button type="button" class="amount-btn" onclick="selectAmount(50)">$50</button>
+                                <button type="button" class="amount-btn" onclick="selectAmount(100)">$100</button>
+                                <button type="button" class="amount-btn" onclick="selectAmount(250)">$250</button>
                             </div>
-                        </div>
 
-                        <!-- Message -->
-                        <div class="form-group">
-                            <label>Message (Optional)</label>
-                            <textarea id="donationMessage" class="form-textarea" rows="3" placeholder="Leave a message of support..."></textarea>
-                        </div>
+                            <!-- Custom Amount Input -->
+                            <div class="form-group">
+                                <label>Custom Amount</label>
+                                <div class="amount-input-wrapper">
+                                    <span class="currency-symbol">$</span>
+                                    <input type="number" id="donationAmount" class="amount-input" placeholder="0.00" min="1" step="0.01" required>
+                                </div>
+                            </div>
 
-                        <!-- Checkboxes -->
-                        <div class="form-checkboxes">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="isAnonymous">
-                                <span>Make donation anonymous</span>
-                            </label>
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="isRecurring">
-                                <span>Make this monthly</span>
-                            </label>
-                        </div>
+                            <!-- Message -->
+                            <div class="form-group">
+                                <label>Message (Optional)</label>
+                                <textarea id="donationMessage" class="form-textarea" rows="3" placeholder="Leave a message of support..."></textarea>
+                            </div>
 
-                        <!-- Recurring Options -->
-                        <div id="recurringOptions" class="recurring-options" style="display: none;">
-                            <label>Frequency</label>
-                            <select id="recurringFrequency" class="form-select">
-                                <option value="Monthly">Monthly</option>
-                                <option value="Quarterly">Quarterly</option>
-                                <option value="Yearly">Yearly</option>
-                            </select>
-                        </div>
+                            <!-- Checkboxes -->
+                            <div class="form-checkboxes">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="isAnonymous">
+                                    <span>Make donation anonymous</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="isRecurring">
+                                    <span>Make this monthly</span>
+                                </label>
+                            </div>
 
-                        <!-- Donate Button -->
-                        <button class="btn-donate" onclick="processDonation()">
-                            <i class="fas fa-heart"></i> Donate Now
-                        </button>
+                            <!-- Recurring Options -->
+                            <div id="recurringOptions" class="recurring-options" style="display: none;">
+                                <label>Frequency</label>
+                                <select id="recurringFrequency" class="form-select">
+                                    <option value="Monthly">Monthly</option>
+                                    <option value="Quarterly">Quarterly</option>
+                                    <option value="Yearly">Yearly</option>
+                                </select>
+                            </div>
 
-                        <p class="security-note">
-                            <i class="fas fa-lock"></i> Your donation is secure and tax-deductible
-                        </p>
+                            <!-- Stripe Card Element -->
+                            <div class="form-group">
+                                <label><i class="fas fa-credit-card"></i> Card Information</label>
+                                <div id="card-element" class="stripe-card-element">
+                                    <!-- Stripe injects card input here -->
+                                </div>
+                                <div id="card-errors" role="alert"></div>
+                            </div>
+
+                            <!-- Donate Button -->
+                            <button type="submit" class="btn-donate" id="donateBtn">
+                                <i class="fas fa-heart"></i> <span id="btnText">Donate Now</span>
+                            </button>
+
+                            <p class="security-note">
+                                <i class="fas fa-lock"></i> Secured by Stripe. Your donation is tax-deductible
+                            </p>
+                        </form>
                     </div>
                 </div>
 
@@ -275,60 +291,130 @@
     </div>
 </div>
 
-<script>
-    function selectAmount(amount) {
-        document.getElementById('donationAmount').value = amount;
-        document.querySelectorAll('.amount-btn').forEach(btn => btn.classList.remove('active'));
-        event.target.classList.add('active');
-    }
+@section Scripts {
+    <script>
+        // Initialize Stripe
+        var stripe = Stripe('@ViewBag.StripePublishableKey');
+        var elements = stripe.elements();
 
-    document.getElementById('isRecurring').addEventListener('change', function() {
-        document.getElementById('recurringOptions').style.display = this.checked ? 'block' : 'none';
-    });
-
-    function processDonation() {
-        const amount = parseFloat(document.getElementById('donationAmount').value);
-        const message = document.getElementById('donationMessage').value;
-        const isAnonymous = document.getElementById('isAnonymous').checked;
-        const isRecurring = document.getElementById('isRecurring').checked;
-        const recurringFrequency = document.getElementById('recurringFrequency').value;
-
-        if (!amount || amount <= 0) {
-            alert('Please enter a valid donation amount');
-            return;
-        }
-
-        if (confirm(`Confirm donation of $${amount.toFixed(2)}?`)) {
-            fetch('@Url.Action("MakeDonation")', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: new URLSearchParams({
-                    campaignId: '@Model.Id',
-                    amount: amount,
-                    message: message,
-                    isAnonymous: isAnonymous,
-                    isRecurring: isRecurring,
-                    recurringFrequency: recurringFrequency
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert(data.message);
-                    window.location.reload();
-                } else {
-                    alert('Error: ' + data.message);
+        // Create card element with styling
+        var style = {
+            base: {
+                color: '#32325d',
+                fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+                fontSmoothing: 'antialiased',
+                fontSize: '16px',
+                '::placeholder': {
+                    color: '#aab7c4'
                 }
-            })
-            .catch(error => {
-                alert('Error processing donation');
-                console.error(error);
-            });
+            },
+            invalid: {
+                color: '#fa755a',
+                iconColor: '#fa755a'
+            }
+        };
+
+        var cardElement = elements.create('card', { style: style });
+        cardElement.mount('#card-element');
+
+        // Handle real-time validation errors
+        cardElement.on('change', function (event) {
+            var displayError = document.getElementById('card-errors');
+            if (event.error) {
+                displayError.textContent = event.error.message;
+                displayError.style.display = 'block';
+            } else {
+                displayError.textContent = '';
+                displayError.style.display = 'none';
+            }
+        });
+
+        // Quick amount selection
+        function selectAmount(amount) {
+            document.getElementById('donationAmount').value = amount;
+            document.querySelectorAll('.amount-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
         }
-    }
-</script>
+
+        // Toggle recurring options
+        document.getElementById('isRecurring').addEventListener('change', function () {
+            document.getElementById('recurringOptions').style.display = this.checked ? 'block' : 'none';
+        });
+
+        // Handle form submission
+        document.getElementById('donationForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            var amount = parseFloat(document.getElementById('donationAmount').value);
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid donation amount');
+                return;
+            }
+
+            // Disable button and show loading
+            var donateBtn = document.getElementById('donateBtn');
+            var btnText = document.getElementById('btnText');
+            donateBtn.disabled = true;
+            btnText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            try {
+                // Create payment method with Stripe
+                const { paymentMethod, error } = await stripe.createPaymentMethod({
+                    type: 'card',
+                    card: cardElement,
+                });
+
+                if (error) {
+                    document.getElementById('card-errors').textContent = error.message;
+                    document.getElementById('card-errors').style.display = 'block';
+                    donateBtn.disabled = false;
+                    btnText.innerHTML = 'Donate Now';
+                    return;
+                }
+
+                // Get anti-forgery token
+                var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                // Send to your server
+                const response = await fetch('@Url.Action("MakeDonation", "Donor")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({
+                        campaignId: @Model.Id,
+                        amount: amount,
+                        message: document.getElementById('donationMessage').value,
+                        isAnonymous: document.getElementById('isAnonymous').checked,
+                        isRecurring: document.getElementById('isRecurring').checked,
+                        recurringFrequency: document.getElementById('recurringFrequency').value,
+                        paymentMethodId: paymentMethod.id
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Show success message
+                    alert('✅ ' + result.message + '\n\nTransaction ID: ' + result.transactionId);
+
+                    // Redirect to donations page
+                    window.location.href = '@Url.Action("MyDonations", "Donor")';
+                } else {
+                    alert('❌ Error: ' + result.message);
+                    donateBtn.disabled = false;
+                    btnText.innerHTML = 'Donate Now';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error processing payment: ' + error.message);
+                donateBtn.disabled = false;
+                btnText.innerHTML = 'Donate Now';
+            }
+        });
+    </script>
+}
 
 <style>
     * {
@@ -899,6 +985,27 @@
             border-color: #3b82f6;
         }
 
+    /* Stripe Card Element */
+    .stripe-card-element {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.875rem 1rem;
+        background: white;
+        transition: all 0.2s;
+    }
+
+        .stripe-card-element:focus-within {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+    #card-errors {
+        color: #ef4444;
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        display: none;
+    }
+
     .btn-donate {
         width: 100%;
         padding: 1rem 2rem;
@@ -917,10 +1024,15 @@
         box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
     }
 
-        .btn-donate:hover {
+        .btn-donate:hover:not(:disabled) {
             background: linear-gradient(135deg, #059669 0%, #10b981 100%);
             transform: translateY(-2px);
             box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-donate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
     .security-note {

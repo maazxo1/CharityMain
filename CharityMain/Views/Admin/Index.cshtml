@@ -59,6 +59,15 @@
                     <span>Reports</span>
                 </a>
             </div>
+
+            <!-- System Section with Settings -->
+            <div class="nav-section">
+                <span class="nav-section-title">System</span>
+                <a href="#" class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
         </nav>
 
         <div class="sidebar-footer">
@@ -332,6 +341,38 @@
                     </a>
                 </div>
             </div>
+
+            <!-- Settings Section -->
+            <div class="dashboard-section" id="settings-section">
+                <div class="module-card">
+                    <div class="module-icon-wrapper purple">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <h3 class="module-title">System Settings</h3>
+                    <p class="module-description">
+                        Configure system preferences, email notifications, security policies, and maintenance options.
+                    </p>
+                    <div class="module-stats-grid">
+                        <div class="mini-stat">
+                            <span class="mini-stat-value"><i class="fas fa-envelope"></i></span>
+                            <span class="mini-stat-label">Email Config</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-value"><i class="fas fa-bell"></i></span>
+                            <span class="mini-stat-label">Notifications</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-value"><i class="fas fa-shield-alt"></i></span>
+                            <span class="mini-stat-label">Security</span>
+                        </div>
+                    </div>
+                    <a href="@Url.Action("Settings")" class="module-button">
+                        Open Settings
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
         </div>
     </main>
 </div>

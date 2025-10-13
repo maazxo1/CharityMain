@@ -204,10 +204,20 @@
         }
 
         function downloadReceipt(donationId) {
-            // You can implement actual PDF generation here
-            alert('Receipt download feature - Donation #' + donationId);
-            // TODO: Implement actual PDF receipt generation
-            // window.location.href = '/Donor/DownloadReceipt/' + donationId;
+            // Show loading state
+            const button = event.target.closest('.btn-receipt');
+            const originalText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+
+            // Call the controller endpoint
+            window.location.href = '/Donor/DownloadReceipt/' + donationId;
+
+            // Reset button after a delay (whether success or fail)
+            setTimeout(() => {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }, 2000);
         }
     </script>
 }

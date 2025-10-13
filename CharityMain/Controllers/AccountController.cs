@@ -204,10 +204,11 @@ namespace CharityMain.Controllers
 
             var user = await _userManager.FindByEmailAsync(model.Email);
 
+            // ✅ NEW: Check if user exists - if not, show error
             if (user == null)
             {
-                TempData["SuccessMessage"] = "If your email exists in our system, you will receive a password reset link shortly.";
-                return RedirectToAction(nameof(ForgotPasswordConfirmation));
+                ModelState.AddModelError("Email", "This email address is not registered in our system.");
+                return View(model);
             }
 
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
@@ -228,6 +229,8 @@ namespace CharityMain.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Failed to send email to {user.Email}");
+                ModelState.AddModelError(string.Empty, "Failed to send reset email. Please try again later.");
+                return View(model);
             }
 
             TempData["SuccessMessage"] = "Password reset link has been sent to your email.";

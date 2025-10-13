@@ -379,9 +379,9 @@
 
         loadChartData();
 
-        function downloadReport() {
-            alert('PDF report download would be implemented here');
-            // TODO: Implement PDF generation
+                function downloadReport() {
+            // Redirect to download endpoint
+            window.location.href = '@Url.Action("DownloadImpactReportPDF", "Donor")';
         }
     </script>
 }
