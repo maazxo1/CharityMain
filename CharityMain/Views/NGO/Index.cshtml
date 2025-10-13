@@ -4,48 +4,132 @@
     Layout = "_Layout";
 }
 
-<div class="dashboard-wrapper">
-    <!-- Top Navigation -->
-    <header class="top-header">
-        <div class="header-container">
-            <div class="header-left">
-                <div class="org-logo">
+<div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                @if (!string.IsNullOrEmpty(Model.LogoPath))
+                {
+                    <img src="@Model.LogoPath" alt="@Model.OrganizationName" class="org-logo-img">
+                }
+                else
+                {
+                    <div class="org-logo-placeholder">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                }
+                <div class="org-name">
+                    <h3>@Model.OrganizationName</h3>
+                    <span class="org-badge">@(Model.IsApproved ? "Verified" : "Pending")</span>
+                </div>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-section-title">Main</span>
+                <a href="@Url.Action("Index")" class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="@Url.Action("PublicProfile", new { id = Model.Id })" class="nav-item">
+                    <i class="fas fa-eye"></i>
+                    <span>Public Profile</span>
+                </a>
+            </div>
+
+            @if (Model.IsApproved)
+            {
+                <div class="nav-section">
+                    <span class="nav-section-title">Management</span>
+                    <a href="@Url.Action("MyOpportunities")" class="nav-item">
+                        <i class="fas fa-briefcase"></i>
+                        <span>Opportunities</span>
+                        <span class="nav-badge">@ViewBag.ActiveOpportunities</span>
+                    </a>
+                    <a href="@Url.Action("Campaigns")" class="nav-item">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>Campaigns</span>
+                        <span class="nav-badge">@(ViewBag.ActiveCampaigns ?? 0)</span>
+                    </a>
+                    <a href="@Url.Action("VolunteerHours")" class="nav-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Volunteer Hours</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">Analytics</span>
+                    <a href="@Url.Action("Reports")" class="nav-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Reports</span>
+                    </a>
+                </div>
+            }
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">
                     @if (!string.IsNullOrEmpty(Model.LogoPath))
                     {
-                        <img src="@Model.LogoPath" alt="@Model.OrganizationName">
+                        <img src="@Model.LogoPath" alt="@Model.OrganizationName" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
                     }
                     else
                     {
                         <i class="fas fa-building"></i>
                     }
                 </div>
-                <div class="org-info">
-                    <h1>@Model.OrganizationName</h1>
-                    <p>NGO Management Dashboard</p>
+                <div class="user-info">
+                    <span class="user-name">@Model.OrganizationName</span>
+                    <span class="user-role">Organization</span>
                 </div>
             </div>
-            <div class="header-right">
-                <button class="icon-button">
-                    <i class="fas fa-bell"></i>
-                </button>
-                <a href="@Url.Action("PublicProfile", new { id = Model.Id })" class="profile-button">
-                    <i class="fas fa-eye"></i>
-                    <span>View Profile</span>
-                </a>
-            </div>
         </div>
-    </header>
+    </aside>
 
-    <!-- Main Content -->
-    <main class="dashboard-main">
-        <div class="container">
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="top-bar-container">
+                <div class="top-bar-left">
+                    <button class="mobile-menu-btn" id="mobileSidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="page-title">
+                        <h1>Dashboard</h1>
+                        <p>Welcome back! Here's what's happening with your organization</p>
+                    </div>
+                </div>
+                <div class="top-bar-right">
+                    <button class="icon-btn notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <button class="icon-btn">
+                        <i class="fas fa-envelope"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div class="content-wrapper">
             <!-- Alerts -->
             @if (TempData["SuccessMessage"] != null)
             {
-                <div class="alert success">
+                <div class="alert alert-success">
                     <i class="fas fa-check-circle"></i>
-                    <span>@TempData["SuccessMessage"]</span>
-                    <button class="close-btn" onclick="this.parentElement.remove()">
+                    <div class="alert-content">
+                        <strong>Success!</strong>
+                        <p>@TempData["SuccessMessage"]</p>
+                    </div>
+                    <button class="alert-close" onclick="this.parentElement.remove()">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -53,192 +137,246 @@
 
             @if (TempData["ErrorMessage"] != null)
             {
-                <div class="alert error">
+                <div class="alert alert-error">
                     <i class="fas fa-exclamation-circle"></i>
-                    <span>@TempData["ErrorMessage"]</span>
-                    <button class="close-btn" onclick="this.parentElement.remove()">
+                    <div class="alert-content">
+                        <strong>Error!</strong>
+                        <p>@TempData["ErrorMessage"]</p>
+                    </div>
+                    <button class="alert-close" onclick="this.parentElement.remove()">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
             }
 
-            <!-- Verification Status -->
+            <!-- Verification Banner -->
             @if (!Model.IsApproved)
             {
-                <div class="status-banner warning">
-                    <div class="status-icon">
+                <div class="verification-banner">
+                    <div class="banner-icon">
                         <i class="fas fa-clock"></i>
                     </div>
-                    <div class="status-content">
-                        <h3>Profile Under Review</h3>
-                        <p>Your organization is currently being verified by our team. This typically takes 1-2 business days.</p>
+                    <div class="banner-content">
+                        <h3>Account Under Review</h3>
+                        <p>Your organization profile is being verified by our team. This process typically takes 1-2 business days. You'll receive an email notification once approved.</p>
+                    </div>
+                    <div class="banner-action">
+                        <span class="status-badge pending">Pending Approval</span>
                     </div>
                 </div>
             }
 
-            <!-- Welcome Section -->
-            <section class="welcome-section">
-                <div class="welcome-content">
-                    <h2>Welcome Back</h2>
-                    <p>Manage your organization's opportunities and campaigns</p>
-                </div>
-                @if (Model.IsApproved)
-                {
-                    <div class="welcome-badge">
-                        <i class="fas fa-check-circle"></i>
-                        <span>Verified Organization</span>
-                    </div>
-                }
-            </section>
-
-            <!-- Statistics Cards -->
-            <section class="statistics">
-                <div class="stat-card primary">
-                    <div class="stat-icon">
+            <!-- Statistics Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
                         <i class="fas fa-briefcase"></i>
                     </div>
-                    <div class="stat-data">
-                        <h3>@ViewBag.ActiveOpportunities</h3>
-                        <p>Active Opportunities</p>
+                    <div class="stat-details">
+                        <span class="stat-label">Active Opportunities</span>
+                        <h2 class="stat-value">@ViewBag.ActiveOpportunities</h2>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 12% from last month
+                        </span>
                     </div>
                 </div>
 
-                <div class="stat-card success">
-                    <div class="stat-icon">
+                <div class="stat-card">
+                    <div class="stat-icon green">
                         <i class="fas fa-users"></i>
                     </div>
-                    <div class="stat-data">
-                        <h3>@ViewBag.TotalApplications</h3>
-                        <p>Applications Received</p>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Applications</span>
+                        <h2 class="stat-value">@ViewBag.TotalApplications</h2>
+                        <span class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 8% from last month
+                        </span>
                     </div>
                 </div>
 
-                <div class="stat-card warning">
-                    <div class="stat-icon">
+                <div class="stat-card">
+                    <div class="stat-icon orange">
                         <i class="fas fa-bullhorn"></i>
                     </div>
-                    <div class="stat-data">
-                        <h3>@(ViewBag.ActiveCampaigns ?? 0)</h3>
-                        <p>Active Campaigns</p>
+                    <div class="stat-details">
+                        <span class="stat-label">Active Campaigns</span>
+                        <h2 class="stat-value">@(ViewBag.ActiveCampaigns ?? 0)</h2>
+                        <span class="stat-change neutral">
+                            <i class="fas fa-minus"></i> No change
+                        </span>
                     </div>
                 </div>
 
-                <div class="stat-card info">
-                    <div class="stat-icon">
-                        <i class="fas fa-calendar"></i>
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-calendar-check"></i>
                     </div>
-                    <div class="stat-data">
-                        <h3>@((DateTime.UtcNow - Model.CreatedAt).Days)</h3>
-                        <p>Days Active</p>
+                    <div class="stat-details">
+                        <span class="stat-label">Days Active</span>
+                        <h2 class="stat-value">@((DateTime.UtcNow - Model.CreatedAt).Days)</h2>
+                        <span class="stat-meta">Member since @Model.CreatedAt.ToString("MMM yyyy")</span>
                     </div>
                 </div>
-            </section>
+            </div>
 
             @if (Model.IsApproved)
             {
                 <!-- Quick Actions -->
-                <section class="quick-actions">
-                    <h2 class="section-heading">Quick Actions</h2>
-                    <div class="action-grid">
-                        <a href="@Url.Action("CreateOpportunity")" class="action-item">
-                            <div class="action-icon primary">
-                                <i class="fas fa-plus"></i>
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2>Quick Actions</h2>
+                        <p>Manage your organization's activities</p>
+                    </div>
+                    <div class="quick-actions-grid">
+                        <a href="@Url.Action("CreateOpportunity")" class="action-card">
+                            <div class="action-icon blue">
+                                <i class="fas fa-plus-circle"></i>
                             </div>
-                            <h4>Create Opportunity</h4>
-                            <p>Post new volunteer positions</p>
+                            <h3>Create Opportunity</h3>
+                            <p>Post new volunteer positions and opportunities</p>
+                            <span class="action-arrow"><i class="fas fa-arrow-right"></i></span>
                         </a>
 
-                        <a href="@Url.Action("MyOpportunities")" class="action-item">
-                            <div class="action-icon info">
-                                <i class="fas fa-list"></i>
+                        <a href="@Url.Action("MyOpportunities")" class="action-card">
+                            <div class="action-icon green">
+                                <i class="fas fa-list-alt"></i>
                             </div>
-                            <h4>Manage Opportunities</h4>
-                            <p>View and edit opportunities</p>
+                            <h3>Manage Opportunities</h3>
+                            <p>View, edit, and close opportunities</p>
+                            <span class="action-arrow"><i class="fas fa-arrow-right"></i></span>
                         </a>
 
-                        <a href="@Url.Action("CreateCampaign")" class="action-item">
-                            <div class="action-icon success">
+                        <a href="@Url.Action("CreateCampaign")" class="action-card">
+                            <div class="action-icon orange">
                                 <i class="fas fa-rocket"></i>
                             </div>
-                            <h4>Create Campaign</h4>
-                            <p>Launch fundraising campaign</p>
+                            <h3>Launch Campaign</h3>
+                            <p>Start a new fundraising campaign</p>
+                            <span class="action-arrow"><i class="fas fa-arrow-right"></i></span>
                         </a>
 
-                        <a href="@Url.Action("Campaigns")" class="action-item">
-                            <div class="action-icon warning">
-                                <i class="fas fa-bullhorn"></i>
-                            </div>
-                            <h4>Manage Campaigns</h4>
-                            <p>Track campaign performance</p>
-                        </a>
-
-                        <a href="@Url.Action("VolunteerHours")" class="action-item">
-                            <div class="action-icon secondary">
-                                <i class="fas fa-clock"></i>
-                            </div>
-                            <h4>Volunteer Hours</h4>
-                            <p>Verify and track hours</p>
-                        </a>
-
-                        <a href="@Url.Action("Reports")" class="action-item">
+                        <a href="@Url.Action("Reports")" class="action-card">
                             <div class="action-icon purple">
                                 <i class="fas fa-chart-bar"></i>
                             </div>
-                            <h4>Reports & Analytics</h4>
-                            <p>View detailed insights</p>
+                            <h3>View Analytics</h3>
+                            <p>Track performance and insights</p>
+                            <span class="action-arrow"><i class="fas fa-arrow-right"></i></span>
                         </a>
                     </div>
-                </section>
+                </div>
 
-                <!-- Organization Info -->
-                <section class="org-details">
-                    <h2 class="section-heading">Organization Information</h2>
-                    <div class="details-card">
-                        <div class="detail-item">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <div class="detail-info">
-                                <span class="label">Location</span>
-                                <span class="value">@Model.City, @Model.Country</span>
-                            </div>
+                <!-- Recent Activity & Organization Info -->
+                <div class="two-column-grid">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2>Organization Information</h2>
                         </div>
-                        <div class="detail-item">
-                            <i class="fas fa-calendar-plus"></i>
-                            <div class="detail-info">
-                                <span class="label">Member Since</span>
-                                <span class="value">@Model.CreatedAt.ToString("MMMM yyyy")</span>
+                        <div class="info-list">
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="info-content">
+                                    <span class="info-label">Location</span>
+                                    <span class="info-value">@Model.City, @Model.Country</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="detail-item">
-                            <i class="fas fa-shield-alt"></i>
-                            <div class="detail-info">
-                                <span class="label">Status</span>
-                                <span class="value verified">
-                                    <i class="fas fa-check-circle"></i>
-                                    Verified
-                                </span>
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </div>
+                                <div class="info-content">
+                                    <span class="info-label">Established</span>
+                                    <span class="info-value">@Model.CreatedAt.ToString("MMMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-shield-check"></i>
+                                </div>
+                                <div class="info-content">
+                                    <span class="info-label">Verification Status</span>
+                                    <span class="info-value verified">
+                                        <i class="fas fa-check-circle"></i> Verified Organization
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </section>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <h2>Recent Activity</h2>
+                        </div>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon blue">
+                                    <i class="fas fa-plus"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p><strong>New opportunity</strong> posted</p>
+                                    <span class="activity-time">2 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon green">
+                                    <i class="fas fa-user-check"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p><strong>5 new applications</strong> received</p>
+                                    <span class="activity-time">5 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon orange">
+                                    <i class="fas fa-bullhorn"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p><strong>Campaign milestone</strong> reached</p>
+                                    <span class="activity-time">1 day ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             }
             else
             {
                 <!-- Locked Features -->
-                <section class="locked-section">
-                    <div class="locked-content">
-                        <div class="locked-icon">
-                            <i class="fas fa-lock"></i>
-                        </div>
-                        <h3>Unlock Full Access</h3>
-                        <p>Once verified, you'll be able to access all features:</p>
-                        <ul class="feature-list">
-                            <li><i class="fas fa-check"></i> Create volunteer opportunities</li>
-                            <li><i class="fas fa-check"></i> Launch fundraising campaigns</li>
-                            <li><i class="fas fa-check"></i> Manage applications</li>
-                            <li><i class="fas fa-check"></i> Access analytics and reports</li>
-                        </ul>
+                <div class="locked-card">
+                    <div class="locked-icon">
+                        <i class="fas fa-lock"></i>
                     </div>
-                </section>
+                    <h2>Full Access Pending Verification</h2>
+                    <p>Once your organization is verified, you'll unlock all these features:</p>
+                    <div class="features-grid">
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>Create volunteer opportunities</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>Launch fundraising campaigns</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>Manage volunteer applications</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>Access detailed analytics</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>Track volunteer hours</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>Generate impact reports</span>
+                        </div>
+                    </div>
+                </div>
             }
         </div>
     </main>
@@ -251,174 +389,445 @@
         box-sizing: border-box;
     }
 
-    body {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        background: #f8f9fa;
-        color: #1a202c;
+    :root {
+        --primary-blue: #4c6ef5;
+        --primary-blue-dark: #007bff;
+        --primary-blue-light: #748ffc;
+        --sidebar-bg: #007bff;
+        --sidebar-header: #007bff;
+        --sidebar-body: #ffffff;
+        --sidebar-hover: #e7f3ff;
+        --bg-light: #f8fafc;
+        --bg-white: #ffffff;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+        --success-green: #10b981;
+        --warning-orange: #f59e0b;
+        --error-red: #ef4444;
+        --purple: #8b5cf6;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+        --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+        --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .dashboard-wrapper {
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--bg-light);
+        color: var(--text-dark);
+        line-height: 1.6;
+    }
+
+    .dashboard-container {
+        display: flex;
         min-height: 100vh;
     }
 
-    /* Header */
-    .top-header {
-        background: white;
-        border-bottom: 1px solid #e2e8f0;
-        position: relative; /* CHANGED */
-        z-index: 10; /* CHANGED */
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+        width: 280px;
+        background: var(--sidebar-body);
+        color: var(--text-dark);
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        left: 0;
+        top: 0;
+        transition: var(--transition);
+        z-index: 1000;
+        overflow-y: auto;
+        border-right: 1px solid var(--border-color);
     }
 
-    .header-container {
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: 1.25rem 2rem;
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+
+    .sidebar-header {
+        padding: 1.5rem;
+        background: var(--sidebar-header);
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        align-items: center;
     }
 
-    .header-left {
+    .logo-container {
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: 0.75rem;
+        flex: 1;
     }
 
-    .org-logo {
-        width: 50px;
-        height: 50px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    .org-logo-img, .org-logo-placeholder {
+        width: 45px;
+        height: 45px;
         border-radius: 10px;
+        object-fit: cover;
+    }
+
+    .org-logo-placeholder {
+        background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
         display: flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-size: 1.5rem;
-        overflow: hidden;
-    }
-
-        .org-logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-    .org-info h1 {
         font-size: 1.25rem;
+    }
+
+    .org-name h3 {
+        font-size: 0.95rem;
         font-weight: 600;
-        color: #1a202c;
-        margin-bottom: 0.125rem;
+        margin-bottom: 0.25rem;
+        color: white;
     }
 
-    .org-info p {
-        font-size: 0.875rem;
-        color: #718096;
+    .org-badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+        border-radius: 4px;
+        display: inline-block;
     }
 
-    .header-right {
-        display: flex;
-        gap: 1rem;
-        align-items: center;
-    }
-
-    .icon-button {
-        width: 40px;
-        height: 40px;
+    .sidebar-toggle {
+        background: rgba(255,255,255,0.2);
+        border: none;
+        color: white;
+        width: 35px;
+        height: 35px;
         border-radius: 8px;
-        border: 1px solid #e2e8f0;
-        background: white;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.3s;
-        color: #4a5568;
+        transition: var(--transition);
     }
 
-        .icon-button:hover {
-            background: #f7fafc;
-            border-color: #cbd5e0;
+        .sidebar-toggle:hover {
+            background: rgba(255,255,255,0.3);
         }
 
-    .profile-button {
-        padding: 0.625rem 1.25rem;
-        background: #4c51bf;
-        color: white;
-        border-radius: 8px;
-        text-decoration: none;
-        font-weight: 500;
+    .sidebar-nav {
+        flex: 1;
+        padding: 1rem 0;
+        overflow-y: auto;
+    }
+
+    .nav-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .nav-section-title {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        padding: 0 1.5rem;
+        margin-bottom: 0.5rem;
+        display: block;
+        font-weight: 600;
+    }
+
+    .nav-item {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        transition: all 0.3s;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        color: var(--text-dark);
+        text-decoration: none;
+        transition: var(--transition);
+        position: relative;
     }
 
-        .profile-button:hover {
-            background: #434190;
-            transform: translateY(-1px);
+        .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: var(--primary-blue-dark);
         }
 
-    /* Main Content */
-    .dashboard-main {
-        padding: 2rem 0;
+        .nav-item.active {
+            background: var(--sidebar-hover);
+            color: var(--primary-blue-dark);
+            border-left: 3px solid var(--primary-blue-dark);
+            font-weight: 600;
+        }
+
+        .nav-item i {
+            width: 20px;
+            font-size: 1.1rem;
+        }
+
+        .nav-item span:not(.nav-badge) {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+    .nav-badge {
+        background: var(--primary-blue-dark);
+        color: white;
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        min-width: 22px;
+        text-align: center;
     }
 
-    .container {
+        .nav-badge.primary {
+            background: var(--success-green);
+        }
+
+    .sidebar-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid var(--border-color);
+        background: var(--sidebar-body);
+    }
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        background: var(--bg-light);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+        .user-profile:hover {
+            background: var(--sidebar-hover);
+        }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--primary-blue-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .user-info {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .user-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .user-role {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    /* ========== MAIN CONTENT ========== */
+    .main-content {
+        flex: 1;
+        margin-left: 280px;
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .top-bar {
+        background: var(--bg-white);
+        padding: 1.25rem 0;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .top-bar-container {
         max-width: 1400px;
         margin: 0 auto;
         padding: 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
     }
 
-    /* Alerts */
-    .alert {
-        padding: 1rem 1.5rem;
-        border-radius: 10px;
-        margin-bottom: 1.5rem;
+    .top-bar-left {
         display: flex;
         align-items: center;
         gap: 1rem;
     }
 
-        .alert.success {
-            background: #d1fae5;
-            color: #065f46;
-            border-left: 4px solid #10b981;
+    .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--text-dark);
+        cursor: pointer;
+    }
+
+    .page-title h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.25rem;
+    }
+
+    .page-title p {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+
+    .top-bar-right {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .icon-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-white);
+        color: var(--text-dark);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        position: relative;
+    }
+
+        .icon-btn:hover {
+            background: var(--bg-light);
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
         }
 
-        .alert.error {
-            background: #fee2e2;
-            color: #991b1b;
-            border-left: 4px solid #ef4444;
+    .notification-dot {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 8px;
+        height: 8px;
+        background: var(--error-red);
+        border-radius: 50%;
+        border: 2px solid var(--bg-white);
+    }
+
+    /* ========== CONTENT WRAPPER ========== */
+    .content-wrapper {
+        padding: 2rem;
+        flex: 1;
+        padding-top: 2.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    /* ========== ALERTS ========== */
+    .alert {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    @@keyframes slideIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .alert i {
+        font-size: 1.25rem;
+    }
+
+    .alert-content {
+        flex: 1;
+    }
+
+        .alert-content strong {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
         }
 
-    .close-btn {
-        margin-left: auto;
+        .alert-content p {
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+    .alert-close {
         background: none;
         border: none;
         cursor: pointer;
-        opacity: 0.6;
+        opacity: 0.7;
+        transition: var(--transition);
         color: inherit;
+        font-size: 1.1rem;
     }
 
-    /* Status Banner */
-    .status-banner {
-        background: white;
-        border-radius: 12px;
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+    .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        border-left: 4px solid var(--success-green);
+    }
+
+    .alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+        border-left: 4px solid var(--error-red);
+    }
+
+    /* ========== VERIFICATION BANNER ========== */
+    .verification-banner {
+        background: linear-gradient(135deg, #fff7ed, #ffedd5);
+        border: 1px solid #fed7aa;
+        border-radius: 16px;
         padding: 1.5rem;
         margin-bottom: 2rem;
         display: flex;
         gap: 1.25rem;
-        align-items: start;
-        border-left: 4px solid #f59e0b;
+        align-items: center;
     }
 
-    .status-icon {
+    .banner-icon {
         width: 50px;
         height: 50px;
-        background: #fef3c7;
-        color: #f59e0b;
-        border-radius: 10px;
+        background: var(--warning-orange);
+        color: white;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -426,339 +835,557 @@
         flex-shrink: 0;
     }
 
-    .status-content h3 {
-        font-size: 1.125rem;
-        color: #1a202c;
-        margin-bottom: 0.5rem;
+    .banner-content {
+        flex: 1;
     }
 
-    .status-content p {
-        color: #718096;
-        font-size: 0.9375rem;
+        .banner-content h3 {
+            font-size: 1.125rem;
+            color: #78350f;
+            margin-bottom: 0.5rem;
+        }
+
+        .banner-content p {
+            font-size: 0.875rem;
+            color: #92400e;
+            line-height: 1.5;
+        }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
     }
 
-    /* Welcome Section */
-    .welcome-section {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 16px;
-        padding: 2.5rem;
-        margin-bottom: 2rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        color: white;
-    }
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
 
-    .welcome-content h2 {
-        font-size: 2rem;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-    }
-
-    .welcome-content p {
-        font-size: 1.0625rem;
-        opacity: 0.95;
-    }
-
-    .welcome-badge {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        background: rgba(255,255,255,0.2);
-        padding: 0.75rem 1.25rem;
-        border-radius: 10px;
-        font-weight: 500;
-    }
-
-    /* Statistics */
-    .statistics {
+    /* ========== STATISTICS GRID ========== */
+    .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        grid-template-columns: repeat(4, 1fr);
         gap: 1.5rem;
-        margin-bottom: 2.5rem;
+        margin-bottom: 2rem;
     }
 
     .stat-card {
-        background: white;
-        border-radius: 12px;
+        background: var(--bg-white);
+        border-radius: 16px;
         padding: 1.75rem;
         display: flex;
         gap: 1.25rem;
         align-items: center;
-        transition: all 0.3s;
-        border: 1px solid #e2e8f0;
+        border: 1px solid var(--border-color);
+        transition: var(--transition);
+        min-height: 140px;
     }
 
         .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
         }
 
     .stat-icon {
-        width: 55px;
-        height: 55px;
-        border-radius: 10px;
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.5rem;
+        font-size: 1.75rem;
         flex-shrink: 0;
     }
 
-    .stat-card.primary .stat-icon {
-        background: #dbeafe;
-        color: #3b82f6;
+        .stat-icon.blue {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: var(--primary-blue);
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: var(--success-green);
+        }
+
+        .stat-icon.orange {
+            background: linear-gradient(135deg, #fed7aa, #fdba74);
+            color: var(--warning-orange);
+        }
+
+        .stat-icon.purple {
+            background: linear-gradient(135deg, #e9d5ff, #d8b4fe);
+            color: var(--purple);
+        }
+
+    .stat-details {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
 
-    .stat-card.success .stat-icon {
-        background: #d1fae5;
-        color: #10b981;
-    }
-
-    .stat-card.warning .stat-icon {
-        background: #fef3c7;
-        color: #f59e0b;
-    }
-
-    .stat-card.info .stat-icon {
-        background: #e0e7ff;
-        color: #6366f1;
-    }
-
-    .stat-data h3 {
-        font-size: 1.875rem;
-        font-weight: 700;
-        color: #1a202c;
-        margin-bottom: 0.25rem;
-    }
-
-    .stat-data p {
-        color: #718096;
+    .stat-label {
         font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+        font-weight: 500;
     }
 
-    /* Section Heading */
-    .section-heading {
-        font-size: 1.5rem;
-        font-weight: 600;
-        color: #1a202c;
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-change {
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 500;
+    }
+
+        .stat-change.positive {
+            color: var(--success-green);
+        }
+
+        .stat-change.negative {
+            color: var(--error-red);
+        }
+
+        .stat-change.neutral {
+            color: var(--text-muted);
+        }
+
+    .stat-meta {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    /* ========== SECTION CARD ========== */
+    .section-card {
+        background: var(--bg-white);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid var(--border-color);
+    }
+
+    .section-header {
         margin-bottom: 1.5rem;
     }
 
-    /* Quick Actions */
-    .quick-actions {
-        margin-bottom: 2.5rem;
-    }
+        .section-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+        }
 
-    .action-grid {
+        .section-header p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+    /* ========== QUICK ACTIONS GRID ========== */
+    .quick-actions-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        grid-template-columns: repeat(4, 1fr);
         gap: 1.5rem;
     }
 
-    .action-item {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
+    .action-card {
+        background: var(--bg-light);
+        border: 2px solid var(--border-color);
+        border-radius: 14px;
         padding: 1.75rem;
-        text-align: center;
         text-decoration: none;
-        transition: all 0.3s;
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+        min-height: 220px;
     }
 
-        .action-item:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-            border-color: #cbd5e0;
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--primary-blue-light));
+            transform: scaleX(0);
+            transition: var(--transition);
         }
+
+        .action-card:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+            .action-card:hover::before {
+                transform: scaleX(1);
+            }
 
     .action-icon {
         width: 55px;
         height: 55px;
-        border-radius: 10px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 1.5rem;
-        margin: 0 auto 1rem;
+        margin-bottom: 1rem;
         color: white;
     }
 
-        .action-icon.primary {
-            background: #3b82f6;
+        .action-icon.blue {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
         }
 
-        .action-icon.success {
-            background: #10b981;
+        .action-icon.green {
+            background: linear-gradient(135deg, #10b981, #059669);
         }
 
-        .action-icon.warning {
-            background: #f59e0b;
-        }
-
-        .action-icon.info {
-            background: #6366f1;
-        }
-
-        .action-icon.secondary {
-            background: #64748b;
+        .action-icon.orange {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
         }
 
         .action-icon.purple {
-            background: #8b5cf6;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
         }
 
-    .action-item h4 {
-        font-size: 1.0625rem;
+    .action-card h3 {
+        font-size: 1.125rem;
         font-weight: 600;
-        color: #1a202c;
+        color: var(--text-dark);
         margin-bottom: 0.5rem;
     }
 
-    .action-item p {
-        color: #718096;
+    .action-card p {
         font-size: 0.875rem;
+        color: var(--text-muted);
+        flex: 1;
+        line-height: 1.5;
     }
 
-    /* Organization Details */
-    .org-details {
-        margin-bottom: 2.5rem;
+    .action-arrow {
+        margin-top: 1rem;
+        color: var(--primary-blue);
+        font-size: 1.25rem;
+        align-self: flex-start;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: var(--transition);
     }
 
-    .details-card {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 2rem;
+    .action-card:hover .action-arrow {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* ========== TWO COLUMN GRID ========== */
+    .two-column-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 2rem;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
     }
 
-    .detail-item {
+    /* ========== INFO LIST ========== */
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .info-item {
         display: flex;
         gap: 1rem;
         align-items: center;
     }
 
-        .detail-item > i {
-            font-size: 1.5rem;
-            color: #667eea;
-        }
-
-    .detail-info {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-
-        .detail-info .label {
-            font-size: 0.8125rem;
-            color: #718096;
-        }
-
-        .detail-info .value {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #1a202c;
-        }
-
-    .value.verified {
-        color: #10b981;
+    .info-icon {
+        width: 45px;
+        height: 45px;
+        background: var(--bg-light);
+        border-radius: 10px;
         display: flex;
         align-items: center;
-        gap: 0.375rem;
+        justify-content: center;
+        color: var(--primary-blue);
+        font-size: 1.25rem;
+        flex-shrink: 0;
     }
 
-    /* Locked Section */
-    .locked-section {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
+    .info-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .info-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+        .info-value.verified {
+            color: var(--success-green);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+    /* ========== ACTIVITY LIST ========== */
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--bg-light);
+        border-radius: 10px;
+        transition: var(--transition);
+    }
+
+        .activity-item:hover {
+            background: #e0e7ff;
+        }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+        .activity-icon.blue {
+            background: var(--primary-blue);
+        }
+
+        .activity-icon.green {
+            background: var(--success-green);
+        }
+
+        .activity-icon.orange {
+            background: var(--warning-orange);
+        }
+
+    .activity-content {
+        flex: 1;
+    }
+
+        .activity-content p {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+        }
+
+    .activity-time {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    /* ========== LOCKED CARD ========== */
+    .locked-card {
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
         padding: 3rem 2rem;
         text-align: center;
     }
 
     .locked-icon {
-        width: 70px;
-        height: 70px;
-        background: #fef3c7;
-        color: #f59e0b;
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #fed7aa, #fdba74);
+        color: var(--warning-orange);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 2rem;
+        font-size: 2.5rem;
         margin: 0 auto 1.5rem;
     }
 
-    .locked-content h3 {
-        font-size: 1.5rem;
-        color: #1a202c;
+    .locked-card h2 {
+        font-size: 1.75rem;
+        color: var(--text-dark);
         margin-bottom: 1rem;
     }
 
-    .locked-content > p {
-        color: #718096;
-        margin-bottom: 1.5rem;
+    .locked-card > p {
+        color: var(--text-muted);
+        margin-bottom: 2rem;
+        font-size: 1rem;
     }
 
-    .feature-list {
-        list-style: none;
-        max-width: 400px;
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        max-width: 800px;
         margin: 0 auto;
     }
 
-        .feature-list li {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.75rem 0;
-            color: #4a5568;
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: var(--bg-light);
+        border-radius: 10px;
+        text-align: left;
+    }
+
+        .feature-item i {
+            color: var(--success-green);
+            font-size: 1.25rem;
         }
 
-        .feature-list i {
-            color: #10b981;
+        .feature-item span {
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            font-weight: 500;
         }
 
-    /* Responsive */
-    @@media (max-width: 768px) {
-        .header-container
+    /* ========== RESPONSIVE ========== */
+    @@media (max-width: 1024px) {
+        .sidebar
 
     {
-        flex-direction: column;
-        gap: 1rem;
+        width: 260px;
     }
 
-    .header-right {
-        width: 100%;
-        justify-content: space-between;
+    .main-content {
+        margin-left: 260px;
     }
 
-    .container {
-        padding: 0 1rem;
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    .welcome-section {
+    .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .sidebar
+
+    {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .mobile-menu-btn {
+        display: block;
+    }
+
+    .top-bar {
+        padding: 1rem 1.5rem;
+    }
+
+    .page-title h1 {
+        font-size: 1.25rem;
+    }
+
+    .page-title p {
+        display: none;
+    }
+
+    .content-wrapper {
+        padding: 1.5rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .two-column-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .verification-banner {
         flex-direction: column;
         text-align: center;
-        gap: 1.5rem;
     }
 
-    .welcome-content h2 {
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    }
+
+    @@media (max-width: 480px) {
+        .top-bar
+
+    {
+        padding: 1rem;
+    }
+
+    .content-wrapper {
+        padding: 1rem;
+    }
+
+    .section-card {
+        padding: 1.5rem;
+    }
+
+    .stat-card {
+        padding: 1.25rem;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+    }
+
+    .locked-card {
+        padding: 2rem 1.5rem;
+    }
+
+    .locked-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 2rem;
+    }
+
+    .locked-card h2 {
         font-size: 1.5rem;
-    }
-
-    .statistics {
-        grid-template-columns: 1fr;
-    }
-
-    .action-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .details-card {
-        grid-template-columns: 1fr;
     }
 
     }
@@ -766,13 +1393,59 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // Sidebar toggle for desktop
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('collapsed');
+            });
+        }
+
+        // Mobile sidebar toggle
+        const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
+
+        if (mobileSidebarToggle) {
+            mobileSidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+            });
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth <= 768) {
+                const isClickInsideSidebar = sidebar.contains(event.target);
+                const isClickOnToggle = mobileSidebarToggle.contains(event.target);
+
+                if (!isClickInsideSidebar && !isClickOnToggle && sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+
+        // Auto-dismiss alerts
         const alerts = document.querySelectorAll('.alert');
         alerts.forEach(alert => {
             setTimeout(() => {
                 alert.style.opacity = '0';
-                alert.style.transition = 'opacity 0.3s';
-                setTimeout(() => alert.remove(), 300);
+                alert.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => alert.remove(), 500);
             }, 5000);
+        });
+
+        // Add smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
         });
     });
 </script>

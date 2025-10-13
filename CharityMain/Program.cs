@@ -2,11 +2,17 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using CharityMain.Data;
 using CharityMain.Models.Entities;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// CRITICAL: Persist Data Protection keys so cookies survive app restart
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(Directory.GetCurrentDirectory(), "Keys")))
+    .SetApplicationName("CharityMain");
 
 // Add Database Connection
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -24,29 +30,38 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 
     // User settings
     options.User.RequireUniqueEmail = true;
-    options.SignIn.RequireConfirmedEmail = false;   
+    options.SignIn.RequireConfirmedEmail = false;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
 builder.Services.AddScoped<RoleManager<IdentityRole>>();
+
 // Add Certificate Service
 builder.Services.AddScoped<CharityMain.Services.CertificateService>();
 
-//Roll Manager
-builder.Services.AddScoped<RoleManager<IdentityRole>>();
-
-// Add this line after your other service registrations (around line 33-35)
+// Add PDF Report Service
 builder.Services.AddScoped<CharityMain.Services.PdfReportService>();
 
-// Configure cookie settings
+// Configure cookie settings - UPDATED WITH PERSISTENT COOKIE SUPPORT
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.LogoutPath = "/Account/Logout";
     options.AccessDeniedPath = "/Account/AccessDenied";
+
+    // Cookie expiration settings
     options.ExpireTimeSpan = TimeSpan.FromDays(30);
     options.SlidingExpiration = true;
+
+    // CRITICAL: Set cookie to persist across browser sessions
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+
+    // THIS IS THE KEY SETTING - Makes cookie persistent for Remember Me
+    options.Cookie.MaxAge = TimeSpan.FromDays(30);
 });
 
 var app = builder.Build();
@@ -71,10 +86,9 @@ app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
-// Default route - Login page first
-// Change this line at the bottom of Program.cs:
+// Default route
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");  // Changed from Account/Login
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

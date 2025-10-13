@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Authentication Test";
+}
+
+<div style="padding: 40px;">
+    <h1>Authentication Debug Info</h1>
+
+    <div style="background: #f0f0f0; padding: 20px; margin: 20px 0; border-radius: 8px;">
+        <h3>Authentication Status</h3>
+        <p><strong>Is Authenticated:</strong> @ViewBag.IsAuthenticated</p>
+        <p><strong>User Name:</strong> @ViewBag.UserName</p>
+        <p><strong>Auth Type:</strong> @ViewBag.AuthType</p>
+    </div>
+
+    <div style="background: #f0f0f0; padding: 20px; margin: 20px 0; border-radius: 8px;">
+        <h3>User Claims</h3>
+        @if (ViewBag.Claims != null && ((List<dynamic>)ViewBag.Claims).Any())
+        {
+            <ul>
+                @foreach (var claim in ViewBag.Claims)
+                {
+                    <li><strong>@claim.Type:</strong> @claim.Value</li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>No claims found</p>
+        }
+    </div>
+
+    <div style="background: #fff3cd; padding: 20px; margin: 20px 0; border-radius: 8px;">
+        <h3>Browser Cookies</h3>
+        <p>Press F12, go to Application > Cookies, and check for:</p>
+        <ul>
+            <li><code>.AspNetCore.Identity.Application</code> - Should exist if logged in</li>
+            <li>Check if it says "Session" or has a date in "Expires/Max-Age"</li>
+            <li>If it says "Session", Remember Me is NOT working</li>
+            <li>If it has a date 30 days in future, Remember Me IS working</li>
+        </ul>
+    </div>
+
+    <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Back to Home</a>
+</div>

@@ -98,11 +98,12 @@
                             <input type="checkbox"
                                    id="remember"
                                    name="RememberMe"
+                                   value="true"
                                    @(Model?.RememberMe == true ? "checked" : "")>
                             <span class="checkmark"></span>
                             <span class="checkbox-label">Remember me</span>
                         </label>
-                        <a href="#" class="forgot-link">Forgot password?</a>
+                        <a href="@Url.Action("ForgotPassword", "Account")" class="forgot-link">Forgot password?</a>
                     </div>
 
                     <button type="submit" class="btn-primary">
