@@ -52,3 +52,25 @@ body {
     top: 0 !important;
     z-index: 1000 !important;
 }
+
+/* Override all page-specific headers */
+.top-header,
+.page-header,
+.dashboard-header,
+.impact-navbar {
+    position: relative !important;
+    top: auto !important;
+    z-index: 100 !important; /* Keep page headers below main header */
+}
+
+/* Ensure only main CharityMain header is sticky and highest */
+.main-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 9999 !important; /* Increased from 1000 */
+}
+
+    /* Ensure dropdown appears above everything */
+    .main-header .user-dropdown {
+        z-index: 10001 !important;
+    }
