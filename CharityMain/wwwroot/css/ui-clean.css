@@ -14,12 +14,14 @@
 /* Override old stat card layout */
 .stat-card {
     display: flex !important;
+    flex-direction: column !important;
     align-items: center !important;
-    justify-content: space-between !important;
-    padding: 20px 24px !important;
-    border-radius: 8px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 28px 16px 20px !important;
+    border-radius: 10px !important;
     border: 1px solid #e5e7eb !important;
-    box-shadow: none !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
     background: #ffffff !important;
     position: relative !important;
     overflow: hidden !important;
@@ -41,23 +43,61 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
 }
 
-/* Colored bottom border per variant */
-.stat-blue::after  { background: #3b82f6; }
-.stat-red::after   { background: #ef4444; }
+/* Subtle tinted background + matching border per stat card variant */
+.stat-blue   { background: #f8faff !important; border-color: #dbeafe !important; }
+.stat-green  { background: #f0fdf8 !important; border-color: #d1fae5 !important; }
+.stat-orange { background: #fffbf0 !important; border-color: #fed7aa !important; }
+.stat-purple { background: #faf5ff !important; border-color: #ede9fe !important; }
+.stat-cyan   { background: #f0fdff !important; border-color: #cffafe !important; }
+.stat-red    { background: #fff5f5 !important; border-color: #fecaca !important; }
+
+/* Colored bottom border per variant — ring-style cards */
+.stat-blue::after   { background: #3b82f6; }
+.stat-red::after    { background: #ef4444; }
 .stat-orange::after { background: #f59e0b; }
 .stat-green::after  { background: #10b981; }
 .stat-purple::after { background: #8b5cf6; }
 .stat-cyan::after   { background: #06b6d4; }
 
-/* Override old icon box — hide it */
-.stat-icon {
-    display: none !important;
+/* Colored bottom border — old .card-* variant (sub-pages) */
+.card-blue::after   { background: #3b82f6; }
+.card-green::after  { background: #10b981; }
+.card-orange::after { background: #f59e0b; }
+.card-purple::after { background: #8b5cf6; }
+.card-red::after    { background: #ef4444; }
+.card-cyan::after   { background: #06b6d4; }
+
+/* Colored bottom border — old .stat-card-* variant (Admin sub-pages) */
+.stat-card-blue::after   { background: #3b82f6; }
+.stat-card-green::after  { background: #10b981; }
+.stat-card-purple::after { background: #8b5cf6; }
+.stat-card-orange::after { background: #f59e0b; }
+.stat-card-red::after    { background: #ef4444; }
+
+/* stat-icon: dashboard ring-cards don't have this element in HTML,
+   so just neutralize for all sub-page cards that do use it */
+.stat-card .stat-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 8px !important;
+    background: #f3f4f6 !important;
+    border: 1px solid #e5e7eb !important;
+    color: #6b7280 !important;
+    font-size: 1rem !important;
+    box-shadow: none !important;
+    margin-bottom: 10px !important;
+    flex-shrink: 0 !important;
 }
 
 /* Left info block */
 .stat-info {
-    flex: 1;
+    flex: none;
     min-width: 0;
+    text-align: center;
+    width: 100%;
 }
 
 .stat-info .stat-label,
@@ -68,17 +108,17 @@
     color: #9ca3af !important;
     text-transform: uppercase !important;
     letter-spacing: 0.07em !important;
-    margin-bottom: 6px !important;
+    margin-bottom: 4px !important;
 }
 
 .stat-info .stat-number,
 .stat-details .stat-value {
-    font-size: 28px !important;
+    font-size: 30px !important;
     font-weight: 700 !important;
     color: #111827 !important;
     letter-spacing: -0.03em !important;
     line-height: 1 !important;
-    margin: 0 0 6px !important;
+    margin: 0 0 4px !important;
 }
 
 .stat-info .stat-sub {
@@ -86,6 +126,7 @@
     color: #6b7280;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
 }
 
@@ -93,9 +134,30 @@
 .stat-info .stat-sub.danger  { color: #ef4444; }
 .stat-info .stat-sub.warning { color: #d97706; }
 
-/* Hide old donor stat card internals */
+/* Old stat card content — center layout for sub-pages */
 .stat-content {
-    display: contents !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    width: 100% !important;
+}
+
+.stat-content .stat-value {
+    font-size: 30px !important;
+    font-weight: 700 !important;
+    color: #111827 !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1 !important;
+    margin: 0 0 4px 0 !important;
+}
+
+.stat-content .stat-label {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    color: #9ca3af !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.07em !important;
 }
 
 .stat-header {
@@ -138,24 +200,24 @@
 /* ---- CIRCULAR RING INDICATOR ---- */
 .stat-ring-wrap {
     flex-shrink: 0;
-    margin-left: 16px;
+    margin: 0 0 14px 0;
 }
 
 .ring-svg {
-    width: 64px;
-    height: 64px;
+    width: 88px;
+    height: 88px;
     display: block;
 }
 
 .ring-bg {
     fill: none;
-    stroke: #e5e7eb;
-    stroke-width: 3;
+    stroke: #f0f0f0;
+    stroke-width: 3.5;
 }
 
 .ring-fill {
     fill: none;
-    stroke-width: 3;
+    stroke-width: 3.5;
     stroke-linecap: round;
     transition: stroke-dasharray 0.8s ease;
 }
@@ -168,7 +230,7 @@
 .ring-fill.cyan   { stroke: #06b6d4; }
 
 .ring-text {
-    font-size: 8.5px;
+    font-size: 7px;
     font-weight: 700;
     fill: #374151;
     text-anchor: middle;
@@ -300,6 +362,22 @@ body {
 }
 
 /* =====================================================
+   SIDEBAR — SLIM TO 220px (from 280px)
+   Shifts main content left for a more centered feel
+   ===================================================== */
+
+.sidebar {
+    width: 220px !important;
+    top: 77px !important;
+    height: calc(100vh - 77px) !important;
+}
+
+.main-content {
+    margin-left: 220px !important;
+    width: calc(100% - 220px) !important;
+}
+
+/* =====================================================
    SIDEBAR - REMOVE BLUE HEADER, FULL WHITE SIDEBAR
    ===================================================== */
 
@@ -409,6 +487,14 @@ body {
 }
 
 /* =====================================================
+   CONTENT WRAPPER — tighter padding
+   ===================================================== */
+
+.content-wrapper {
+    padding: 1.5rem !important;
+}
+
+/* =====================================================
    TOP BAR
    ===================================================== */
 
@@ -444,34 +530,10 @@ body {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
-/* Icon boxes: replace all colored gradients with neutral */
-.stat-icon {
-    width: 44px !important;
-    height: 44px !important;
-    border-radius: 8px !important;
+/* stat-icon color variants — all neutral */
+.stat-icon.blue, .stat-icon.green, .stat-icon.orange, .stat-icon.purple {
     background: #f3f4f6 !important;
-    border: 1px solid #e5e7eb !important;
-    font-size: 1.125rem !important;
-}
-
-.stat-icon.blue {
-    background: #f3f4f6 !important;
-    color: #2563eb !important;
-}
-
-.stat-icon.green {
-    background: #f3f4f6 !important;
-    color: #059669 !important;
-}
-
-.stat-icon.orange {
-    background: #f3f4f6 !important;
-    color: #d97706 !important;
-}
-
-.stat-icon.purple {
-    background: #f3f4f6 !important;
-    color: #7c3aed !important;
+    color: #6b7280 !important;
 }
 
 /* Stat value typography */
@@ -765,4 +827,391 @@ body {
 .btn-primary-custom:hover {
     background: #1d4ed8;
     transform: none;
+}
+
+/* =====================================================
+   ACTION CARDS — centered column layout
+   ===================================================== */
+
+.action-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 28px 20px !important;
+    border-radius: 10px !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    min-height: unset !important;
+    position: relative !important;
+    overflow: hidden !important;
+    text-decoration: none !important;
+    color: inherit !important;
+}
+
+.action-card::before {
+    display: none !important;
+}
+
+.action-card:hover {
+    transform: none !important;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07) !important;
+    border-color: #2563eb !important;
+    background: #fafbff !important;
+}
+
+.action-card h3 {
+    font-size: 0.9375rem !important;
+    font-weight: 600 !important;
+    color: #111827 !important;
+    margin-bottom: 6px !important;
+    text-align: center !important;
+}
+
+.action-card p {
+    font-size: 0.8125rem !important;
+    color: #6b7280 !important;
+    text-align: center !important;
+    line-height: 1.5 !important;
+    flex: unset !important;
+}
+
+.action-arrow {
+    display: none !important;
+}
+
+/* Action icon — centered, neutral */
+.action-icon,
+.action-icon.blue,
+.action-icon.green,
+.action-icon.orange,
+.action-icon.purple,
+.action-icon.red,
+.action-icon.teal,
+.action-icon.cyan,
+.action-icon.indigo,
+.action-icon.pink {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 10px !important;
+    background: #f3f4f6 !important;
+    border: 1px solid #e5e7eb !important;
+    color: #374151 !important;
+    box-shadow: none !important;
+    font-size: 1rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto 14px !important;
+    flex-shrink: 0 !important;
+}
+
+/* =====================================================
+   GLOBAL HOVER CLEANUP — remove all lift animations
+   ===================================================== */
+
+.stat-card:hover,
+.section-card:hover,
+.module-card:hover,
+.action-card:hover,
+.card:hover {
+    transform: none !important;
+}
+
+/* =====================================================
+   PAGE HEADER ICON BADGES — sub-page headers
+   ===================================================== */
+
+.icon-badge,
+.header-icon,
+.page-icon {
+    background: #f3f4f6 !important;
+    border: 1px solid #e5e7eb !important;
+    color: #374151 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   FILTER BAR / SEARCH BOX
+   ===================================================== */
+
+.filter-bar,
+.search-filter-bar {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   OPPORTUNITY / CAMPAIGN CARDS (Browse pages)
+   ===================================================== */
+
+.opportunity-card,
+.campaign-card,
+.donation-card {
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    border: 1px solid #e5e7eb !important;
+}
+
+.opportunity-card:hover,
+.campaign-card:hover,
+.donation-card:hover {
+    transform: none !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+}
+
+/* Category / type badge pills */
+.category-badge,
+.type-badge,
+.opp-category,
+.opp-type {
+    border-radius: 4px !important;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
+}
+
+/* Status badges */
+.status-badge,
+.badge-pending,
+.badge-approved,
+.badge-rejected,
+.badge-active,
+.badge-closed {
+    border-radius: 4px !important;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
+    padding: 2px 8px !important;
+}
+
+/* Progress bars */
+.progress-bar-fill,
+.campaign-progress {
+    border-radius: 2px !important;
+}
+
+/* =====================================================
+   FORM PAGES (Create/Edit pages)
+   ===================================================== */
+
+.form-card,
+.create-form,
+.edit-form {
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    border: 1px solid #e5e7eb !important;
+}
+
+/* Form section headers */
+.form-section-header {
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+/* Remove gradient submit buttons */
+.btn-submit,
+.btn-create,
+.btn-save {
+    background: #2563eb !important;
+    border: none !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+}
+
+.btn-submit:hover,
+.btn-create:hover,
+.btn-save:hover {
+    background: #1d4ed8 !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   PROFILE PAGES
+   ===================================================== */
+
+.profile-header,
+.profile-cover {
+    background: #1e3a8a !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+.profile-avatar,
+.avatar-circle {
+    border-radius: 8px !important;
+    border: 3px solid #ffffff !important;
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   TABLE PAGES (Reports, Applications, etc.)
+   ===================================================== */
+
+.table-card,
+.report-card,
+.data-card {
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    border: 1px solid #e5e7eb !important;
+}
+
+/* =====================================================
+   EMPTY STATE ICONS
+   ===================================================== */
+
+.empty-state-icon,
+.empty-icon,
+.no-data-icon {
+    background: #f3f4f6 !important;
+    border-radius: 50% !important;
+    color: #9ca3af !important;
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   NGO CARDS (Admin NGOs page)
+   ===================================================== */
+
+.ngo-card {
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    border: 1px solid #e5e7eb !important;
+}
+
+.ngo-card:hover {
+    transform: none !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+}
+
+.ngo-header {
+    background: #f9fafb !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    padding: 16px 20px !important;
+}
+
+/* =====================================================
+   STATUS BADGES — remove pill shape, square corners
+   ===================================================== */
+
+.status-badge,
+.status-approved,
+.status-pending,
+.status-rejected,
+.status-active,
+.status-closed,
+.badge-pill,
+.badge {
+    border-radius: 4px !important;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
+    padding: 3px 8px !important;
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   FILTER / TAB BUTTONS
+   ===================================================== */
+
+.filter-btn,
+.tab-btn,
+.filter-tab {
+    border-radius: 6px !important;
+    box-shadow: none !important;
+}
+
+.filter-btn:hover,
+.tab-btn:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.filter-btn.active,
+.tab-btn.active {
+    box-shadow: none !important;
+}
+
+/* =====================================================
+   GENERAL BORDER-RADIUS RESET
+   (reduce all excessive radius > 12px to 8px)
+   ===================================================== */
+
+.section-card,
+.filter-section,
+.data-card,
+.info-card,
+.report-card,
+.analytics-card {
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    border: 1px solid #e5e7eb !important;
+}
+
+/* =====================================================
+   OPPORTUNITY / CAMPAIGN IMAGE PLACEHOLDERS
+   Remove gradient, replace with neutral
+   ===================================================== */
+
+.opportunity-image-placeholder,
+.campaign-image-placeholder,
+.img-placeholder {
+    background: #f3f4f6 !important;
+    color: #9ca3af !important;
+}
+
+/* =====================================================
+   SMALL PILL BADGES — flatten to 4px radius
+   ===================================================== */
+
+.category-badge,
+.remote-badge,
+.urgent-badge,
+.type-badge,
+.skill-badge,
+.tag-badge,
+.opp-badge {
+    border-radius: 4px !important;
+    font-size: 0.7rem !important;
+    font-weight: 600 !important;
+}
+
+/* =====================================================
+   PROGRESS BARS
+   ===================================================== */
+
+.progress-bar-container,
+.progress-track {
+    border-radius: 2px !important;
+    background: #e5e7eb !important;
+    height: 4px !important;
+}
+
+.progress-bar-fill,
+.progress-fill,
+.campaign-progress-fill {
+    border-radius: 2px !important;
+}
+
+/* =====================================================
+   ALERT / NOTIFICATION BANNERS
+   ===================================================== */
+
+.alert-success,
+.alert-info,
+.success-banner {
+    border-radius: 6px !important;
+    border-left: 3px solid #10b981 !important;
+}
+
+.alert-warning {
+    border-radius: 6px !important;
+    border-left: 3px solid #f59e0b !important;
+}
+
+.alert-danger,
+.alert-error {
+    border-radius: 6px !important;
+    border-left: 3px solid #ef4444 !important;
 }

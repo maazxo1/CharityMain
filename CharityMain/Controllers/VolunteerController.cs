@@ -118,7 +118,7 @@ namespace CharityMain.Controllers
                 .Include(o => o.Applications)
                 .Where(o => o.Status == OpportunityStatus.Active &&
                            o.NGO.IsApproved &&
-                           o.StartDate > DateTime.Now)
+                           o.EndDate > DateTime.Now)
                 .AsQueryable();
 
             // Apply search filter
@@ -565,6 +565,12 @@ namespace CharityMain.Controllers
                 if (activityDate < application.Opportunity.StartDate.Date)
                 {
                     TempData["ErrorMessage"] = "Activity date cannot be before the opportunity start date.";
+                    return RedirectToAction("MyHours");
+                }
+
+                if (activityDate > application.Opportunity.EndDate.Date)
+                {
+                    TempData["ErrorMessage"] = "Activity date cannot be after the opportunity end date.";
                     return RedirectToAction("MyHours");
                 }
 

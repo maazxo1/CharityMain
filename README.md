@@ -3,17 +3,17 @@
 <img src="https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" />
 <img src="https://img.shields.io/badge/ASP.NET_Core-MVC-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" />
 <img src="https://img.shields.io/badge/Entity_Framework-Core_8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" />
-<img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" />
-<img src="https://img.shields.io/badge/Chart.js-4.4-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white" />
 <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" />
+<img src="https://img.shields.io/badge/Stripe-008CDD?style=for-the-badge&logo=stripe&logoColor=white" />
+<img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" />
 
 <br/><br/>
 
-# CharityMain — NGO Volunteer Management System
+# CharityMain — NGO Volunteer & Donation Platform
 
 **A full-stack web platform connecting NGOs, volunteers, and donors to create meaningful community impact.**
 
-[Live Demo](#) · [Report a Bug](https://github.com/maazxo1/Charity-1/issues) · [Request a Feature](https://github.com/maazxo1/Charity-1/issues)
+[Report a Bug](https://github.com/maazxo1/Charity-1/issues) · [Request a Feature](https://github.com/maazxo1/Charity-1/issues)
 
 </div>
 
@@ -28,18 +28,23 @@
 - [Prerequisites](#prerequisites)
 - [Getting Started](#getting-started)
 - [Configuration](#configuration)
-- [Running the Application](#running-the-application)
-- [User Roles](#user-roles)
+- [User Roles & Credentials](#user-roles--credentials)
 - [Project Structure](#project-structure)
-- [License](#license)
+- [Database Schema](#database-schema)
+- [Contributing](#contributing)
 
 ---
 
 ## About the Project
 
-CharityMain is a modern, role-based web application built with ASP.NET Core MVC that bridges the gap between non-profit organizations, volunteers, and donors. The platform provides dedicated portals for each user type — enabling NGOs to post volunteer opportunities and fundraising campaigns, volunteers to find and track their contributions, donors to discover causes and manage their giving, and administrators to oversee the entire ecosystem.
+CharityMain is a modern, role-based web application built with **ASP.NET Core 8 MVC** that bridges the gap between non-profit organizations, volunteers, and donors. The platform provides four dedicated portals — each tailored to its user type:
 
-**Core mission:** Make volunteering and charitable giving as seamless and transparent as possible.
+- **NGOs** post volunteer opportunities and run fundraising campaigns
+- **Volunteers** browse opportunities, track their hours, and follow campaigns
+- **Donors** discover verified campaigns and make secure Stripe-powered donations
+- **Admins** oversee the entire ecosystem — approving NGOs, managing users, and exporting reports
+
+The platform enforces a proper approval workflow: NGO accounts must be reviewed and approved by an admin before their portal is unlocked. All four dashboards feature a consistent, professional design with circular progress indicators, real-time stats, and responsive layouts.
 
 ---
 
@@ -47,6 +52,9 @@ CharityMain is a modern, role-based web application built with ASP.NET Core MVC 
 
 ### Landing Page
 ![Landing Page](screenshots/landing.png)
+
+### Login & Register
+![Login Page](screenshots/login.png)
 
 ### Admin Dashboard
 ![Admin Dashboard](screenshots/admin-dashboard.png)
@@ -60,39 +68,38 @@ CharityMain is a modern, role-based web application built with ASP.NET Core MVC 
 ### Donor Dashboard
 ![Donor Dashboard](screenshots/donor-dashboard.png)
 
-### Login & Register
-![Login Page](screenshots/login.png)
-
 ---
 
 ## Features
 
 ### Admin Portal
-- **User Management** — View, manage, and assign roles to all registered users
-- **NGO Approval Workflow** — Review and approve/reject NGO registration applications
-- **Platform Analytics** — Interactive bar and donut charts showing user distribution and NGO status
-- **Report Generation** — Export data to Excel (`.xlsx`) and PDF formats
-- **System Settings** — Configure email notifications and security policies
+- **User Management** — View all registered users, toggle active/inactive status, delete accounts
+- **NGO Approval Workflow** — Review pending NGO registrations, approve or reject with one click
+- **Platform Analytics** — Interactive Chart.js charts showing user registrations, NGO approvals, and role distribution
+- **Report & Export** — Export full user, NGO, and opportunity reports to Excel (`.xlsx`) and PDF
+- **Opportunities Overview** — View and manage all opportunities across every NGO
+- **System Settings** — Configure SMTP email, platform name, lockout policy, and security settings
 
 ### NGO Portal
-- **Opportunity Management** — Create, edit, and close volunteer opportunities
-- **Campaign Management** — Launch and manage fundraising campaigns with goals and deadlines
-- **Volunteer Hours Tracking** — Log and verify hours contributed by volunteers
-- **Public Profile** — Branded organization profile visible to volunteers and donors
-- **Performance Reports** — Analytics on applications, engagement, and campaign progress
+- **Opportunity Management** — Create, edit, delete, and change status of volunteer opportunities
+- **Application Review** — Accept or reject volunteer applications per opportunity
+- **Volunteer Hours Verification** — View and verify hours logged by approved volunteers
+- **Campaign Management** — Launch fundraising campaigns with goals, deadlines, and cover images
+- **Public Profile** — Branded organization page visible to all volunteers and donors
+- **Analytics Dashboard** — Charts showing monthly application trends and volunteer engagement
 
 ### Volunteer Portal
-- **Opportunity Browser** — Search and filter volunteer opportunities by location, category, and date
-- **Application Tracker** — Apply to opportunities and track application status in real time
-- **Hours Dashboard** — View total contributed hours and impact score
-- **Campaign Browser** — Discover and support active fundraising campaigns
-- **Profile Management** — Manage skills, interests, and personal information
+- **Opportunity Browser** — Search and filter active opportunities by keyword, category, and location
+- **Application Tracker** — Apply to opportunities and monitor application status (Pending / Approved / Rejected)
+- **Hours Logger** — Log volunteer hours per approved opportunity; awaits NGO verification
+- **Impact Score** — Gamified metric based on total hours and approvals
+- **Campaign Browser** — Browse and support active fundraising campaigns from any NGO
 
 ### Donor Portal
-- **Campaign Discovery** — Browse verified campaigns with progress bars, deadlines, and NGO details
-- **Donation Tracking** — Full history of all contributions with receipts
-- **Impact Report** — Visualize the difference your donations have made
-- **Recurring Donations** — Set up monthly giving to supported campaigns
+- **Campaign Discovery** — Browse verified, active campaigns with progress bars and days remaining
+- **Stripe Donations** — Secure card payments powered by Stripe.NET
+- **Donation History** — Full record of all past contributions
+- **Profile Settings** — Manage contact info, notification preferences, and privacy settings
 
 ---
 
@@ -102,25 +109,21 @@ CharityMain is a modern, role-based web application built with ASP.NET Core MVC 
 |---|---|
 | Framework | ASP.NET Core 8.0 MVC |
 | ORM | Entity Framework Core 8 |
-| Auth | ASP.NET Core Identity |
-| Database | SQLite (dev) / SQL Server (prod) |
+| Authentication | ASP.NET Core Identity |
+| Database | SQLite (development) / SQL Server (production) |
 | Frontend | Bootstrap 5.3, Chart.js 4.4, Font Awesome 6.4 |
-| PDF Generation | iText7, QuestPDF |
-| Excel Export | ClosedXML |
-| Email | SendGrid |
 | Payments | Stripe.NET |
-| Validation | FluentValidation |
-| Mapping | AutoMapper |
+| PDF Generation | iText7 |
+| Excel Export | ClosedXML |
+| Email | SMTP (configurable) |
 
 ---
 
 ## Prerequisites
 
-Make sure you have the following installed:
-
 - [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - [Git](https://git-scm.com/)
-- A code editor — [Visual Studio 2022](https://visualstudio.microsoft.com/) or [VS Code](https://code.visualstudio.com/) recommended
+- [Visual Studio 2022](https://visualstudio.microsoft.com/) or [VS Code](https://code.visualstudio.com/)
 
 ---
 
@@ -146,7 +149,7 @@ dotnet restore
 dotnet ef database update
 ```
 
-This creates the SQLite database (`ngo_volunteer.db`) and seeds initial roles and an admin account.
+This creates `ngo_volunteer.db` and seeds the initial admin account, roles, and default system settings automatically.
 
 ### 4. Run the application
 
@@ -154,7 +157,7 @@ This creates the SQLite database (`ngo_volunteer.db`) and seeds initial roles an
 dotnet run
 ```
 
-Open your browser and navigate to:
+Navigate to:
 
 ```
 http://localhost:5210
@@ -164,11 +167,11 @@ http://localhost:5210
 
 ## Configuration
 
-All configuration is managed through `appsettings.json` and `appsettings.Development.json`.
+All configuration lives in `appsettings.json`.
 
-### Connection String
+### Database
 
-By default the app uses SQLite (no setup required):
+Default (SQLite — no setup required):
 
 ```json
 "ConnectionStrings": {
@@ -176,7 +179,7 @@ By default the app uses SQLite (no setup required):
 }
 ```
 
-To switch to **SQL Server**, replace with:
+To use **SQL Server**, replace the connection string and swap `UseSqlite` → `UseSqlServer` in `Program.cs`:
 
 ```json
 "ConnectionStrings": {
@@ -184,55 +187,56 @@ To switch to **SQL Server**, replace with:
 }
 ```
 
-Then swap the EF provider in `Program.cs` from `UseSqlite` to `UseSqlServer`.
+### Stripe (optional)
 
-### Optional Services
+Required only for the Donor donation flow:
 
-| Service | Config Key | Purpose |
-|---|---|---|
-| SendGrid | `SendGrid:ApiKey` | Email notifications |
-| Stripe | `Stripe:SecretKey`, `Stripe:PublishableKey` | Payment processing |
-
-These are optional — the app runs fully without them in development mode.
-
----
-
-## Running the Application
-
-```bash
-# Development
-dotnet run
-
-# With hot reload
-dotnet watch run
-
-# Production build
-dotnet publish -c Release -o ./publish
+```json
+"Stripe": {
+  "SecretKey": "sk_test_...",
+  "PublishableKey": "pk_test_..."
+}
 ```
 
-Default URL: `http://localhost:5210`
+Without Stripe keys the rest of the app runs fully — only the payment step will fail.
+
+### Email (optional)
+
+```json
+"EmailSettings": {
+  "SmtpServer": "smtp.gmail.com",
+  "SmtpPort": "587",
+  "SenderEmail": "your@email.com",
+  "SenderPassword": "your_app_password",
+  "SenderName": "CharityMain"
+}
+```
+
+Used for password reset emails. The app runs without it — reset emails simply won't send.
 
 ---
 
-## User Roles
+## User Roles & Credentials
 
-The system seeds an initial admin account on first run. You can then register as other roles through the public signup page.
+### Default Admin Account
 
-| Role | Access | How to Get |
-|---|---|---|
-| **Admin** | Full platform management | Seeded on first run |
-| **NGO** | NGO portal — opportunities, campaigns, reports | Register → select NGO → await admin approval |
-| **Volunteer** | Volunteer portal — browse & apply | Register → select Volunteer |
-| **Donor** | Donor portal — campaigns & donations | Register → select Donor |
-
-> **Note:** NGO accounts require admin approval before the full portal is unlocked. A pending banner is shown until approved.
-
-### Default Admin Credentials
+Seeded automatically on first run:
 
 ```
 Email:    admin12@gmail.com
-Password: (set during seeding — see Program.cs SeedData)
+Password: admin12
 ```
+
+### All Roles
+
+| Role | Portal Access | How to Obtain |
+|---|---|---|
+| **Admin** | Full platform management, user/NGO control, reports | Seeded automatically on first run |
+| **NGO** | Opportunities, campaigns, applications, analytics | Register → select NGO → wait for admin approval |
+| **Volunteer** | Browse opportunities, apply, log hours, view campaigns | Register → select Volunteer (instant access) |
+| **Donor** | Browse campaigns, donate, view history | Register → select Donor (instant access) |
+
+> **NGO Approval:** After registering as an NGO, log in to see a pending approval banner. The admin must approve the account before the full NGO portal is accessible.
 
 ---
 
@@ -240,39 +244,39 @@ Password: (set during seeding — see Program.cs SeedData)
 
 ```
 Charity-1/
+├── screenshots/                        # UI screenshots for README
 ├── CharityMain/
 │   ├── Controllers/
-│   │   ├── AccountController.cs        # Auth — login, register, logout
-│   │   ├── AdminController.cs          # Admin portal actions
-│   │   ├── NGOController.cs            # NGO portal actions
-│   │   ├── VolunteerController.cs      # Volunteer portal actions
-│   │   ├── DonorController.cs          # Donor portal actions
-│   │   └── HomeController.cs           # Public landing pages
+│   │   ├── AccountController.cs        # Login, register, password reset
+│   │   ├── AdminController.cs          # Admin portal — users, NGOs, reports
+│   │   ├── NGOController.cs            # NGO portal — opportunities, campaigns
+│   │   ├── VolunteerController.cs      # Volunteer portal — browse, apply, hours
+│   │   ├── DonorController.cs          # Donor portal — campaigns, donations
+│   │   └── HomeController.cs           # Public landing, about, contact
 │   ├── Models/
 │   │   ├── Entities/                   # EF Core entity classes
-│   │   ├── ViewModels/                 # View-specific models
-│   │   └── Dtos/                       # Data transfer objects
+│   │   └── ViewModels/                 # View-specific models & DTOs
 │   ├── Views/
-│   │   ├── Account/                    # Login, Register pages
-│   │   ├── Admin/                      # Admin portal views
-│   │   ├── NGO/                        # NGO portal views
-│   │   ├── Volunteer/                  # Volunteer portal views
-│   │   ├── Donor/                      # Donor portal views
+│   │   ├── Account/                    # Login, Register
+│   │   ├── Admin/                      # Dashboard, Users, NGOs, Reports
+│   │   ├── NGO/                        # Dashboard, Opportunities, Campaigns
+│   │   ├── Volunteer/                  # Dashboard, Browse, Applications, Hours
+│   │   ├── Donor/                      # Dashboard, Campaigns, Donations
 │   │   ├── Home/                       # Landing, About, Contact
-│   │   └── Shared/                     # Layouts, Header partial
+│   │   └── Shared/
+│   │       ├── _Layout.cshtml          # Root layout
+│   │       └── _Header.cshtml          # Sticky top nav with user menu
 │   ├── wwwroot/
 │   │   ├── css/
-│   │   │   ├── ui-clean.css            # Professional UI override layer
-│   │   │   ├── global-consistency.css  # Design tokens & global styles
+│   │   │   ├── ui-clean.css            # Professional UI override layer (loads last)
+│   │   │   ├── global-consistency.css  # Design tokens & cross-page consistency
 │   │   │   └── landing-page.css        # Public landing page styles
 │   │   └── js/
-│   │       └── ngo-management.js
+│   │       └── ngo-management.js       # NGO dashboard JS (charts, modals)
 │   ├── Data/
-│   │   └── ApplicationDbContext.cs
-│   ├── Services/
-│   │   ├── interfaces/
-│   │   └── implementations/
-│   ├── Program.cs
+│   │   └── ApplicationDbContext.cs     # EF Core DbContext + seeding
+│   ├── Services/                       # Email, PDF report services
+│   ├── Program.cs                      # App bootstrap, DI, seeding
 │   ├── appsettings.json
 │   └── CharityMain.csproj
 └── README.md
@@ -280,42 +284,35 @@ Charity-1/
 
 ---
 
-## Database Schema (Key Entities)
+## Database Schema
 
 ```
-ApplicationUser    — Identity user extended with profile fields
-NGO                — Organization profile linked to a user
-Opportunity        — Volunteer position posted by an NGO
-Application        — Volunteer application for an opportunity
-VolunteerHour      — Logged hours for a completed opportunity
-Campaign           — Fundraising campaign created by an NGO
-Donation           — Individual donation linked to a campaign and donor
+ApplicationUser    — ASP.NET Identity user extended with profile, address, privacy flags
+NGO                — Organization profile linked to a user; requires admin approval
+Opportunity        — Volunteer position posted by an NGO (Active / Closed / Completed / Cancelled)
+Application        — Volunteer application to an opportunity (Pending / Approved / Rejected / Withdrawn)
+VolunteerHour      — Hours logged by a volunteer for an approved application; verified by NGO
+Campaign           — Fundraising campaign created by an NGO with a goal amount and deadline
+Donation           — Individual Stripe donation linked to a campaign and donor
+SystemSettings     — Platform-wide settings (SMTP, lockout policy, maintenance mode)
 ```
 
 ---
 
 ## Contributing
 
-Contributions are welcome! Please follow these steps:
-
 1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature-name`
-3. Commit your changes: `git commit -m "feat: add your feature"`
-4. Push to the branch: `git push origin feature/your-feature-name`
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m "feat: your feature description"`
+4. Push to the branch: `git push origin feature/your-feature`
 5. Open a Pull Request
-
----
-
-## License
-
-Distributed under the MIT License. See `LICENSE` for more information.
 
 ---
 
 <div align="center">
 
-Built with passion to make volunteering and giving easier for everyone.
+Built to make volunteering and charitable giving easier for everyone.
 
-**[⬆ Back to top](#charitymain--ngo-volunteer-management-system)**
+**[Back to top](#charitymain--ngo-volunteer--donation-platform)**
 
 </div>

@@ -111,18 +111,13 @@
             <div class="dashboard-section active" id="overview-section">
                 <!-- Statistics Grid -->
                 @{
-                    int userPct = ViewBag.TotalUsers > 0 ? (int)Math.Min(100, (double)(ViewBag.ActiveUsers ?? 0) / ViewBag.TotalUsers * 100) : 0;
-                    int ngoPct = ViewBag.TotalNGOs > 0 ? (int)Math.Min(100, (double)(ViewBag.ApprovedNGOs ?? 0) / ViewBag.TotalNGOs * 100) : 0;
-                    int volPct = ViewBag.TotalUsers > 0 ? (int)Math.Min(100, (double)(ViewBag.TotalVolunteers ?? 0) / ViewBag.TotalUsers * 100) : 0;
-                    int oppPct = ViewBag.TotalOpportunities > 0 ? (int)Math.Min(100, (double)(ViewBag.ActiveOpportunities ?? 0) / ViewBag.TotalOpportunities * 100) : 0;
+                    int userPct = Math.Max(8, ViewBag.TotalUsers > 0 ? (int)Math.Min(100, (double)(ViewBag.ActiveUsers ?? 0) / ViewBag.TotalUsers * 100) : 8);
+                    int ngoPct = Math.Max(8, ViewBag.TotalNGOs > 0 ? (int)Math.Min(100, (double)(ViewBag.ApprovedNGOs ?? 0) / ViewBag.TotalNGOs * 100) : 8);
+                    int volPct = Math.Max(8, ViewBag.TotalUsers > 0 ? (int)Math.Min(100, (double)(ViewBag.TotalVolunteers ?? 0) / ViewBag.TotalUsers * 100) : 8);
+                    int oppPct = Math.Max(8, ViewBag.TotalOpportunities > 0 ? (int)Math.Min(100, (double)(ViewBag.ActiveOpportunities ?? 0) / ViewBag.TotalOpportunities * 100) : 8);
                 }
                 <div class="stats-grid">
                     <div class="stat-card stat-blue">
-                        <div class="stat-info">
-                            <span class="stat-label">Total Users</span>
-                            <div class="stat-number">@ViewBag.TotalUsers</div>
-                            <div class="stat-sub success"><i class="fas fa-arrow-up"></i> @(ViewBag.ActiveUsers ?? 0) active</div>
-                        </div>
                         <div class="stat-ring-wrap">
                             <svg class="ring-svg" viewBox="0 0 36 36">
                                 <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
@@ -130,14 +125,14 @@
                                 <text x="18" y="18" class="ring-text">@userPct%</text>
                             </svg>
                         </div>
+                        <div class="stat-info">
+                            <div class="stat-number">@ViewBag.TotalUsers</div>
+                            <span class="stat-label">Total Users</span>
+                            <div class="stat-sub success"><i class="fas fa-arrow-up"></i> @(ViewBag.ActiveUsers ?? 0) active</div>
+                        </div>
                     </div>
 
                     <div class="stat-card stat-green">
-                        <div class="stat-info">
-                            <span class="stat-label">Registered NGOs</span>
-                            <div class="stat-number">@ViewBag.TotalNGOs</div>
-                            <div class="stat-sub warning"><i class="fas fa-clock"></i> @(ViewBag.PendingNGOs ?? 0) pending</div>
-                        </div>
                         <div class="stat-ring-wrap">
                             <svg class="ring-svg" viewBox="0 0 36 36">
                                 <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
@@ -145,14 +140,14 @@
                                 <text x="18" y="18" class="ring-text">@ngoPct%</text>
                             </svg>
                         </div>
+                        <div class="stat-info">
+                            <div class="stat-number">@ViewBag.TotalNGOs</div>
+                            <span class="stat-label">Registered NGOs</span>
+                            <div class="stat-sub warning"><i class="fas fa-clock"></i> @(ViewBag.PendingNGOs ?? 0) pending</div>
+                        </div>
                     </div>
 
                     <div class="stat-card stat-purple">
-                        <div class="stat-info">
-                            <span class="stat-label">Volunteers</span>
-                            <div class="stat-number">@(ViewBag.TotalVolunteers ?? 0)</div>
-                            <div class="stat-sub">Registered members</div>
-                        </div>
                         <div class="stat-ring-wrap">
                             <svg class="ring-svg" viewBox="0 0 36 36">
                                 <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
@@ -160,20 +155,25 @@
                                 <text x="18" y="18" class="ring-text">@volPct%</text>
                             </svg>
                         </div>
+                        <div class="stat-info">
+                            <div class="stat-number">@(ViewBag.TotalVolunteers ?? 0)</div>
+                            <span class="stat-label">Volunteers</span>
+                            <div class="stat-sub">Registered members</div>
+                        </div>
                     </div>
 
                     <div class="stat-card stat-orange">
-                        <div class="stat-info">
-                            <span class="stat-label">Opportunities</span>
-                            <div class="stat-number">@ViewBag.TotalOpportunities</div>
-                            <div class="stat-sub success"><i class="fas fa-check-circle"></i> @(ViewBag.ActiveOpportunities ?? 0) active</div>
-                        </div>
                         <div class="stat-ring-wrap">
                             <svg class="ring-svg" viewBox="0 0 36 36">
                                 <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
                                 <circle class="ring-fill orange" cx="18" cy="18" r="15.9155" stroke-dasharray="@oppPct 100" stroke-dashoffset="25"/>
                                 <text x="18" y="18" class="ring-text">@oppPct%</text>
                             </svg>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-number">@ViewBag.TotalOpportunities</div>
+                            <span class="stat-label">Opportunities</span>
+                            <div class="stat-sub success"><i class="fas fa-check-circle"></i> @(ViewBag.ActiveOpportunities ?? 0) active</div>
                         </div>
                     </div>
                 </div>
@@ -472,9 +472,9 @@
         display: flex;
         flex-direction: column;
         position: fixed;
-        height: 100vh;
+        height: calc(100vh - 77px);
         left: 0;
-        top: 0;
+        top: 77px;
         transition: var(--transition);
         z-index: 1000;
         overflow-y: auto;
@@ -690,7 +690,7 @@
         padding: 1.25rem 2rem;
         border-bottom: 1px solid var(--border-color);
         position: sticky;
-        top: 0;
+        top: 77px;
         z-index: 100;
         box-shadow: var(--shadow-sm);
     }

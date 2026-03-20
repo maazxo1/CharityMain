@@ -122,7 +122,7 @@ namespace CharityMain.Controllers
                     var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "logos");
                     Directory.CreateDirectory(uploadsFolder);
 
-                    var uniqueFileName = $"{Guid.NewGuid()}_{Logo.FileName}";
+                    var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(Logo.FileName).ToLower()}";
                     var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
                     using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -153,7 +153,7 @@ namespace CharityMain.Controllers
                     var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "covers");
                     Directory.CreateDirectory(uploadsFolder);
 
-                    var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                    var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(CoverImage.FileName).ToLower()}";
                     var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
                     using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -277,7 +277,7 @@ namespace CharityMain.Controllers
                     var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "logos");
                     Directory.CreateDirectory(uploadsFolder);
 
-                    var uniqueFileName = $"{Guid.NewGuid()}_{Logo.FileName}";
+                    var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(Logo.FileName).ToLower()}";
                     var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
                     using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -317,7 +317,7 @@ namespace CharityMain.Controllers
                     var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "covers");
                     Directory.CreateDirectory(uploadsFolder);
 
-                    var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                    var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(CoverImage.FileName).ToLower()}";
                     var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
                     using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -469,7 +469,7 @@ namespace CharityMain.Controllers
                     var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "opportunities");
                     Directory.CreateDirectory(uploadsFolder);
 
-                    var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                    var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(CoverImage.FileName).ToLower()}";
                     var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
                     using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -606,7 +606,7 @@ namespace CharityMain.Controllers
                     var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Uploads", "opportunities");
                     Directory.CreateDirectory(uploadsFolder);
 
-                    var uniqueFileName = $"{Guid.NewGuid()}_{CoverImage.FileName}";
+                    var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(CoverImage.FileName).ToLower()}";
                     var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
                     using (var fileStream = new FileStream(filePath, FileMode.Create))

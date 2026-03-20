@@ -57,7 +57,7 @@ namespace CharityMain.Controllers
 
             var featuredCampaigns = await _context.Campaigns
                 .Include(c => c.NGO)
-                .Where(c => c.IsActive && c.EndDate > DateTime.Now)
+                .Where(c => c.IsActive && c.EndDate > DateTime.Now && c.NGO.IsApproved)
                 .OrderByDescending(c => c.CreatedAt)
                 .Take(3)
                 .ToListAsync();
@@ -78,7 +78,7 @@ namespace CharityMain.Controllers
             var campaignsQuery = _context.Campaigns
                 .Include(c => c.NGO)
                 .Include(c => c.Donations)
-                .Where(c => c.IsActive && c.EndDate > DateTime.Now);
+                .Where(c => c.IsActive && c.EndDate > DateTime.Now && c.NGO.IsApproved);
 
             if (!string.IsNullOrEmpty(category) && category != "All")
             {
@@ -110,7 +110,7 @@ namespace CharityMain.Controllers
                 .Include(c => c.NGO)
                 .Include(c => c.Donations)
                 .ThenInclude(d => d.Donor)
-                .FirstOrDefaultAsync(c => c.Id == id);
+                .FirstOrDefaultAsync(c => c.Id == id && c.NGO.IsApproved);
 
             if (campaign == null)
             {
@@ -560,6 +560,7 @@ namespace CharityMain.Controllers
                 user.PhoneNumber = phoneNumber;
                 user.Address = address;
                 user.City = city;
+                user.PostalCode = postalCode;
                 user.Country = country;
 
                 var result = await _userManager.UpdateAsync(user);
@@ -585,6 +586,8 @@ namespace CharityMain.Controllers
                 var user = await _userManager.GetUserAsync(User);
                 if (user == null) return Json(new { success = false, message = "User not found" });
 
+                user.EmailNotificationsEnabled = emailNotifications;
+
                 var result = await _userManager.UpdateAsync(user);
 
                 if (result.Succeeded)
@@ -607,6 +610,8 @@ namespace CharityMain.Controllers
             {
                 var user = await _userManager.GetUserAsync(User);
                 if (user == null) return Json(new { success = false, message = "User not found" });
+
+                user.IsProfilePublic = isProfilePublic;
 
                 var result = await _userManager.UpdateAsync(user);
 

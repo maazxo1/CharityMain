@@ -67,7 +67,7 @@ namespace CharityMain.Controllers
                     model.Email,
                     model.Password,
                     isPersistent: model.RememberMe,
-                    lockoutOnFailure: false);
+                    lockoutOnFailure: true);
 
                 if (result.Succeeded)
                 {
@@ -324,7 +324,7 @@ namespace CharityMain.Controllers
         private async Task SendResetEmailAsync(string toEmail, string resetLink)
         {
             var smtpServer = _configuration["EmailSettings:SmtpServer"];
-            var smtpPort = int.Parse(_configuration["EmailSettings:SmtpPort"]);
+            var smtpPort = int.TryParse(_configuration["EmailSettings:SmtpPort"], out var parsedPort) ? parsedPort : 587;
             var senderEmail = _configuration["EmailSettings:SenderEmail"];
             var senderPassword = _configuration["EmailSettings:SenderPassword"];
             var senderName = _configuration["EmailSettings:SenderName"];
