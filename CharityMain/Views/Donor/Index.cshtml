@@ -99,76 +99,70 @@
         </div>
 
         <!-- Statistics Cards -->
+        @{
+            int donPct = Math.Min(100, (int)(ViewBag.TotalDonations ?? 0) * 5);
+            int amtPct = Math.Min(100, (int)Math.Min(100.0, (double)(ViewBag.TotalAmountDonated ?? 0) / 100.0));
+            int camPct = Math.Min(100, (int)(ViewBag.CampaignsSupported ?? 0) * 10);
+            int recPct = Math.Min(100, (int)(ViewBag.ActiveRecurring ?? 0) * 20);
+        }
         <div class="stats-grid">
-            <div class="stat-card card-blue">
-                <div class="stat-content">
-                    <div class="stat-header">
-                        <div class="stat-icon">
-                            <i class="fas fa-donate"></i>
-                        </div>
-                        <div class="stat-trend positive">
-                            <i class="fas fa-arrow-up"></i>
-                        </div>
-                    </div>
-                    <div class="stat-value">@ViewBag.TotalDonations</div>
-                    <div class="stat-label">Total Donations</div>
-                    <div class="stat-footer">
-                        All contributions
-                    </div>
+            <div class="stat-card stat-blue">
+                <div class="stat-info">
+                    <span class="stat-label">Total Donations</span>
+                    <div class="stat-number">@(ViewBag.TotalDonations ?? 0)</div>
+                    <div class="stat-sub success"><i class="fas fa-arrow-up"></i> All contributions</div>
+                </div>
+                <div class="stat-ring-wrap">
+                    <svg class="ring-svg" viewBox="0 0 36 36">
+                        <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
+                        <circle class="ring-fill blue" cx="18" cy="18" r="15.9155" stroke-dasharray="@donPct 100" stroke-dashoffset="25"/>
+                        <text x="18" y="18" class="ring-text">@(ViewBag.TotalDonations ?? 0)</text>
+                    </svg>
                 </div>
             </div>
 
-            <div class="stat-card card-green">
-                <div class="stat-content">
-                    <div class="stat-header">
-                        <div class="stat-icon">
-                            <i class="fas fa-dollar-sign"></i>
-                        </div>
-                        <div class="stat-trend positive">
-                            <i class="fas fa-arrow-up"></i>
-                        </div>
-                    </div>
-                    <div class="stat-value">$@ViewBag.TotalAmountDonated.ToString("N0")</div>
-                    <div class="stat-label">Amount Donated</div>
-                    <div class="stat-footer">
-                        Total impact
-                    </div>
+            <div class="stat-card stat-green">
+                <div class="stat-info">
+                    <span class="stat-label">Amount Donated</span>
+                    <div class="stat-number">$@((ViewBag.TotalAmountDonated ?? 0m).ToString("N0"))</div>
+                    <div class="stat-sub success"><i class="fas fa-arrow-up"></i> Total impact</div>
+                </div>
+                <div class="stat-ring-wrap">
+                    <svg class="ring-svg" viewBox="0 0 36 36">
+                        <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
+                        <circle class="ring-fill green" cx="18" cy="18" r="15.9155" stroke-dasharray="@amtPct 100" stroke-dashoffset="25"/>
+                        <text x="18" y="18" class="ring-text">@amtPct%</text>
+                    </svg>
                 </div>
             </div>
 
-            <div class="stat-card card-orange">
-                <div class="stat-content">
-                    <div class="stat-header">
-                        <div class="stat-icon">
-                            <i class="fas fa-bullseye"></i>
-                        </div>
-                        <div class="stat-trend positive">
-                            <i class="fas fa-check"></i>
-                        </div>
-                    </div>
-                    <div class="stat-value">@ViewBag.CampaignsSupported</div>
-                    <div class="stat-label">Campaigns Supported</div>
-                    <div class="stat-footer">
-                        Active support
-                    </div>
+            <div class="stat-card stat-orange">
+                <div class="stat-info">
+                    <span class="stat-label">Campaigns Supported</span>
+                    <div class="stat-number">@(ViewBag.CampaignsSupported ?? 0)</div>
+                    <div class="stat-sub"><i class="fas fa-bullseye"></i> Active support</div>
+                </div>
+                <div class="stat-ring-wrap">
+                    <svg class="ring-svg" viewBox="0 0 36 36">
+                        <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
+                        <circle class="ring-fill orange" cx="18" cy="18" r="15.9155" stroke-dasharray="@camPct 100" stroke-dashoffset="25"/>
+                        <text x="18" y="18" class="ring-text">@(ViewBag.CampaignsSupported ?? 0)</text>
+                    </svg>
                 </div>
             </div>
 
-            <div class="stat-card card-purple">
-                <div class="stat-content">
-                    <div class="stat-header">
-                        <div class="stat-icon">
-                            <i class="fas fa-redo"></i>
-                        </div>
-                        <div class="stat-trend positive">
-                            <i class="fas fa-sync"></i>
-                        </div>
-                    </div>
-                    <div class="stat-value">@ViewBag.ActiveRecurring</div>
-                    <div class="stat-label">Recurring Donations</div>
-                    <div class="stat-footer">
-                        Monthly giving
-                    </div>
+            <div class="stat-card stat-purple">
+                <div class="stat-info">
+                    <span class="stat-label">Recurring Donations</span>
+                    <div class="stat-number">@(ViewBag.ActiveRecurring ?? 0)</div>
+                    <div class="stat-sub"><i class="fas fa-sync"></i> Monthly giving</div>
+                </div>
+                <div class="stat-ring-wrap">
+                    <svg class="ring-svg" viewBox="0 0 36 36">
+                        <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
+                        <circle class="ring-fill purple" cx="18" cy="18" r="15.9155" stroke-dasharray="@recPct 100" stroke-dashoffset="25"/>
+                        <text x="18" y="18" class="ring-text">@(ViewBag.ActiveRecurring ?? 0)</text>
+                    </svg>
                 </div>
             </div>
         </div>

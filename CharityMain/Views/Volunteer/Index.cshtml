@@ -129,56 +129,71 @@
             }
 
             <!-- Statistics Grid -->
+            @{
+                int impactPct = Math.Min(100, (int)(ViewBag.ImpactScore ?? 0));
+                int hoursPct = Math.Min(100, (int)Math.Min(100.0, (double)(ViewBag.TotalHours ?? 0) / 2.0));
+                int projTotal = (int)(ViewBag.ApprovedApplications ?? 0) + (int)(ViewBag.CompletedOpportunities ?? 0);
+                int projPct = projTotal > 0 ? (int)Math.Min(100, (double)(ViewBag.CompletedOpportunities ?? 0) / projTotal * 100) : 0;
+                int pendPct = Math.Min(100, (int)(ViewBag.PendingApplications ?? 0) * 10);
+            }
             <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon blue">
-                        <i class="fas fa-award"></i>
-                    </div>
-                    <div class="stat-details">
+                <div class="stat-card stat-blue">
+                    <div class="stat-info">
                         <span class="stat-label">Impact Score</span>
-                        <h2 class="stat-value">@ViewBag.ImpactScore</h2>
-                        <span class="stat-meta">
-                            <i class="fas fa-arrow-up"></i> Keep going!
-                        </span>
+                        <div class="stat-number">@(ViewBag.ImpactScore ?? 0)</div>
+                        <div class="stat-sub success"><i class="fas fa-arrow-up"></i> Keep going!</div>
+                    </div>
+                    <div class="stat-ring-wrap">
+                        <svg class="ring-svg" viewBox="0 0 36 36">
+                            <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
+                            <circle class="ring-fill blue" cx="18" cy="18" r="15.9155" stroke-dasharray="@impactPct 100" stroke-dashoffset="25"/>
+                            <text x="18" y="18" class="ring-text">@impactPct%</text>
+                        </svg>
                     </div>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-icon green">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                    <div class="stat-details">
+                <div class="stat-card stat-green">
+                    <div class="stat-info">
                         <span class="stat-label">Total Hours</span>
-                        <h2 class="stat-value">@ViewBag.TotalHours</h2>
-                        <span class="stat-meta">
-                            <i class="fas fa-calendar"></i> Volunteered
-                        </span>
+                        <div class="stat-number">@(ViewBag.TotalHours ?? 0)</div>
+                        <div class="stat-sub"><i class="fas fa-calendar"></i> Hours volunteered</div>
+                    </div>
+                    <div class="stat-ring-wrap">
+                        <svg class="ring-svg" viewBox="0 0 36 36">
+                            <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
+                            <circle class="ring-fill green" cx="18" cy="18" r="15.9155" stroke-dasharray="@hoursPct 100" stroke-dashoffset="25"/>
+                            <text x="18" y="18" class="ring-text">@(ViewBag.TotalHours ?? 0)</text>
+                        </svg>
                     </div>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-icon cyan">
-                        <i class="fas fa-briefcase"></i>
-                    </div>
-                    <div class="stat-details">
+                <div class="stat-card stat-cyan">
+                    <div class="stat-info">
                         <span class="stat-label">Active Projects</span>
-                        <h2 class="stat-value">@ViewBag.ApprovedApplications</h2>
-                        <span class="stat-meta">
-                            <i class="fas fa-check"></i> @ViewBag.CompletedOpportunities completed
-                        </span>
+                        <div class="stat-number">@(ViewBag.ApprovedApplications ?? 0)</div>
+                        <div class="stat-sub"><i class="fas fa-check"></i> @(ViewBag.CompletedOpportunities ?? 0) completed</div>
+                    </div>
+                    <div class="stat-ring-wrap">
+                        <svg class="ring-svg" viewBox="0 0 36 36">
+                            <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
+                            <circle class="ring-fill cyan" cx="18" cy="18" r="15.9155" stroke-dasharray="@projPct 100" stroke-dashoffset="25"/>
+                            <text x="18" y="18" class="ring-text">@projPct%</text>
+                        </svg>
                     </div>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-icon orange">
-                        <i class="fas fa-envelope"></i>
-                    </div>
-                    <div class="stat-details">
+                <div class="stat-card stat-orange">
+                    <div class="stat-info">
                         <span class="stat-label">Pending Applications</span>
-                        <h2 class="stat-value">@ViewBag.PendingApplications</h2>
-                        <span class="stat-meta">
-                            <i class="fas fa-hourglass-half"></i> Awaiting response
-                        </span>
+                        <div class="stat-number">@(ViewBag.PendingApplications ?? 0)</div>
+                        <div class="stat-sub warning"><i class="fas fa-hourglass-half"></i> Awaiting response</div>
+                    </div>
+                    <div class="stat-ring-wrap">
+                        <svg class="ring-svg" viewBox="0 0 36 36">
+                            <circle class="ring-bg" cx="18" cy="18" r="15.9155"/>
+                            <circle class="ring-fill orange" cx="18" cy="18" r="15.9155" stroke-dasharray="@pendPct 100" stroke-dashoffset="25"/>
+                            <text x="18" y="18" class="ring-text">@(ViewBag.PendingApplications ?? 0)</text>
+                        </svg>
                     </div>
                 </div>
             </div>
