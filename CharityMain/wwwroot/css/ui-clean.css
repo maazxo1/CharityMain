@@ -1,0 +1,484 @@
+/* =====================================================
+   PROFESSIONAL UI OVERRIDES
+   Injected after all page styles for cascade priority
+   Design language: clean, minimal, data-forward
+   Inspired by Linear, Stripe, GitHub
+   ===================================================== */
+
+/* =====================================================
+   SHARED DASHBOARD SHELL
+   ===================================================== */
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f9fafb;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* =====================================================
+   SIDEBAR - REMOVE BLUE HEADER, FULL WHITE SIDEBAR
+   ===================================================== */
+
+/* Admin / NGO / Volunteer sidebar header was blue (#2563eb) */
+.sidebar-header {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+/* Admin panel logo icon */
+.admin-logo {
+    background: #eff6ff !important;
+    color: #2563eb !important;
+}
+
+/* Volunteer portal logo icon */
+.volunteer-logo {
+    background: #eff6ff !important;
+    color: #2563eb !important;
+}
+
+/* NGO org logo placeholder */
+.org-logo-placeholder {
+    background: #eff6ff !important;
+    color: #2563eb !important;
+}
+
+/* Header text was white on blue — now dark */
+.admin-name h3,
+.volunteer-name h3,
+.org-name h3 {
+    color: #111827 !important;
+}
+
+/* Header sub-badges were white on glass — now neutral */
+.admin-badge,
+.volunteer-badge,
+.org-badge {
+    background: #f1f5f9 !important;
+    color: #64748b !important;
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+/* Toggle button was glass on blue — now clean */
+.sidebar-toggle {
+    background: #f1f5f9 !important;
+    color: #4b5563 !important;
+}
+
+.sidebar-toggle:hover {
+    background: #e5e7eb !important;
+}
+
+/* Nav section titles */
+.nav-section-title {
+    color: #9ca3af;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+}
+
+/* Nav items */
+.nav-item {
+    border-radius: 6px;
+    color: #374151;
+}
+
+.nav-item:hover {
+    background: #f3f4f6;
+    color: #111827;
+    transform: none;
+}
+
+.nav-item.active {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left: 3px solid #2563eb;
+    font-weight: 600;
+}
+
+/* Nav count badges */
+.nav-badge {
+    background: #e5e7eb;
+    color: #374151;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    min-width: 20px;
+    padding: 2px 6px;
+}
+
+.nav-badge.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* Sidebar footer user profile */
+.user-profile {
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.user-profile:hover {
+    background: #f3f4f6;
+}
+
+/* =====================================================
+   TOP BAR
+   ===================================================== */
+
+.top-bar {
+    box-shadow: none;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Date pill was solid blue background */
+.current-date {
+    background: #f3f4f6;
+    color: #374151;
+    font-weight: 500;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    padding: 6px 12px;
+    font-size: 0.8125rem;
+}
+
+/* =====================================================
+   STAT CARDS — REMOVE COLORFUL GRADIENT ICON BOXES
+   ===================================================== */
+
+/* Admin / NGO / Volunteer stat cards */
+.stat-card {
+    border-radius: 10px;
+    box-shadow: none;
+    border: 1px solid #e5e7eb;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Icon boxes: replace all colored gradients with neutral */
+.stat-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 8px !important;
+    background: #f3f4f6 !important;
+    border: 1px solid #e5e7eb !important;
+    font-size: 1.125rem !important;
+}
+
+.stat-icon.blue {
+    background: #f3f4f6 !important;
+    color: #2563eb !important;
+}
+
+.stat-icon.green {
+    background: #f3f4f6 !important;
+    color: #059669 !important;
+}
+
+.stat-icon.orange {
+    background: #f3f4f6 !important;
+    color: #d97706 !important;
+}
+
+.stat-icon.purple {
+    background: #f3f4f6 !important;
+    color: #7c3aed !important;
+}
+
+/* Stat value typography */
+.stat-value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+/* Status badges in table */
+.status-badge {
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.badge-success,
+.badge-warning {
+    border-radius: 4px;
+    font-size: 0.7rem;
+}
+
+/* =====================================================
+   MODULE CARDS — REMOVE COLORFUL GRADIENT ICON BOXES
+   ===================================================== */
+
+.module-card {
+    border-radius: 10px;
+    box-shadow: none;
+    border: 1px solid #e5e7eb;
+}
+
+.module-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Remove all colored gradient wrappers */
+.module-icon-wrapper {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 8px !important;
+    background: #f3f4f6 !important;
+    border: 1px solid #e5e7eb !important;
+    font-size: 1.125rem !important;
+    margin-bottom: 1.25rem;
+}
+
+.module-icon-wrapper.blue {
+    background: #f3f4f6 !important;
+    color: #2563eb !important;
+}
+
+.module-icon-wrapper.green {
+    background: #f3f4f6 !important;
+    color: #059669 !important;
+}
+
+.module-icon-wrapper.orange {
+    background: #f3f4f6 !important;
+    color: #d97706 !important;
+}
+
+.module-icon-wrapper.purple {
+    background: #f3f4f6 !important;
+    color: #7c3aed !important;
+}
+
+.module-icon-wrapper.teal {
+    background: #f3f4f6 !important;
+    color: #0d9488 !important;
+}
+
+/* Module button */
+.module-button {
+    background: #f9fafb;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    margin-top: auto;
+}
+
+.module-button:hover {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+/* =====================================================
+   SECTION CARDS & TABLES
+   ===================================================== */
+
+.section-card {
+    border-radius: 10px;
+    box-shadow: none;
+    border: 1px solid #e5e7eb;
+}
+
+.section-header {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 1rem 1.5rem;
+}
+
+.section-header h2 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.data-table thead th {
+    font-size: 0.7rem;
+    color: #6b7280;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #f9fafb;
+    padding: 0.75rem 1.5rem;
+}
+
+.data-table tbody td {
+    padding: 0.875rem 1.5rem;
+    font-size: 0.875rem;
+}
+
+.data-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+/* User initials avatars in table */
+.user-avatar-small {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: #e5e7eb;
+    color: #374151;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+/* =====================================================
+   DONOR DASHBOARD SPECIFIC
+   ===================================================== */
+
+/* Donor brand icon: remove gradient */
+.brand-icon {
+    background: #2563eb !important;
+    border-radius: 8px !important;
+}
+
+/* Donor nav item hover: remove slide */
+.donor-container .nav-item:hover,
+.donor-container .nav-item:hover {
+    transform: none;
+}
+
+/* Donor active nav: remove gradient background */
+.donor-container .nav-item.active {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+/* Donor welcome hero: tone down, remove shadow */
+.welcome-hero-card {
+    background: #1e3a8a !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    padding: 32px !important;
+}
+
+.welcome-hero-card .welcome-text h1 {
+    font-size: 24px;
+    letter-spacing: -0.02em;
+}
+
+/* Donor stat cards: remove colored icon gradients */
+.card-blue .stat-icon {
+    background: #f3f4f6 !important;
+    color: #2563eb !important;
+}
+
+.card-green .stat-icon {
+    background: #f3f4f6 !important;
+    color: #059669 !important;
+}
+
+.card-orange .stat-icon {
+    background: #f3f4f6 !important;
+    color: #d97706 !important;
+}
+
+.card-purple .stat-icon {
+    background: #f3f4f6 !important;
+    color: #7c3aed !important;
+}
+
+/* Donor stat card: remove excessive border-radius & hover lift */
+.donor-container .stat-card {
+    border-radius: 10px;
+    box-shadow: none;
+    border: 1px solid #e5e7eb;
+}
+
+.donor-container .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-color: #d1d5db;
+}
+
+/* Remove the colored top border reveal on hover */
+.donor-container .stat-card::before {
+    display: none;
+}
+
+/* Trend badge */
+.stat-trend.positive {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+/* Donor user card: no gradient */
+.user-card {
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+/* Donor user avatar: remove gradient, solid */
+.donor-container .user-avatar {
+    background: #2563eb;
+    border-radius: 8px;
+}
+
+/* Donor section cards */
+.campaigns-section,
+.donations-section {
+    border-radius: 10px;
+}
+
+/* Donor empty state icon */
+.empty-icon {
+    background: #f3f4f6;
+    border-radius: 50%;
+}
+
+/* =====================================================
+   SECTION HEADER ICONS (throughout)
+   ===================================================== */
+
+.section-header h2 i,
+.section-header h3 i {
+    color: #6b7280;
+}
+
+/* =====================================================
+   GENERAL CARD OVERRIDES
+   ===================================================== */
+
+/* Global card: reduce border-radius across all dashboards */
+.card {
+    border-radius: 10px;
+}
+
+/* Remove excessive hover transforms globally */
+.card:hover {
+    transform: translateY(-2px);
+}
+
+/* =====================================================
+   BUTTON CLEANUP
+   ===================================================== */
+
+/* Module/action buttons */
+.btn-primary-custom {
+    background: #2563eb;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    color: white;
+    transition: background 0.2s ease;
+}
+
+.btn-primary-custom:hover {
+    background: #1d4ed8;
+    transform: none;
+}

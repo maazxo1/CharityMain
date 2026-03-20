@@ -392,8 +392,8 @@
     .brand-icon {
         width: 36px;
         height: 36px;
-        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-        border-radius: 10px;
+        background: #2563eb;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -440,14 +440,14 @@
     }
 
         .nav-item:hover {
-            background: #f8fafc;
+            background: #f3f4f6;
             color: #1e293b;
-            transform: translateX(4px);
+            transform: none;
         }
 
         .nav-item.active {
-            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-            color: #2563eb;
+            background: #eff6ff;
+            color: #1d4ed8;
             font-weight: 600;
         }
 
@@ -479,22 +479,22 @@
         align-items: center;
         gap: 12px;
         padding: 12px;
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        border-radius: 14px;
-        border: 1px solid #e2e8f0;
+        background: #f9fafb;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
     }
 
     .user-avatar {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #2563eb;
         display: flex;
         align-items: center;
         justify-content: center;
         color: white;
-        font-size: 16px;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: 600;
         flex-shrink: 0;
         overflow: hidden;
     }
@@ -789,11 +789,11 @@
     .campaigns-section,
     .donations-section {
         background: white;
-        border-radius: 20px;
-        padding: 28px;
-        margin-bottom: 28px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: none;
+        border: 1px solid #e5e7eb;
     }
 
     .section-header {
@@ -846,19 +846,19 @@
 
     .campaign-card {
         background: white;
-        border-radius: 16px;
+        border-radius: 10px;
         overflow: hidden;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #e5e7eb;
         cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: all 0.2s ease;
         display: flex;
         flex-direction: column;
     }
 
         .campaign-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-            border-color: #cbd5e1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-color: #d1d5db;
         }
 
     .campaign-image-container {

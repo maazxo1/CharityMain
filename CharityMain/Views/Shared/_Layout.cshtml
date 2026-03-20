@@ -33,6 +33,9 @@
         @RenderBody()
     </div>
 
+    <!-- Professional UI override — loaded after page inline styles to win cascade -->
+    <link rel="stylesheet" href="~/css/ui-clean.css" asp-append-version="true" />
+
     <!-- jQuery -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
 
