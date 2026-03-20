@@ -1,4 +1,4 @@
-﻿/* Register Page Styles */
+/* Register Page Styles */
 * {
     margin: 0;
     padding: 0;
@@ -7,7 +7,7 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -82,7 +82,7 @@ body {
     .form-control:focus {
         background: #fff;
         box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        border: 1px solid #667eea;
+        border: 1px solid #2563eb;
     }
 
 select.form-control {
@@ -98,7 +98,7 @@ select.form-control {
 .login-btn {
     width: 100%;
     padding: 14px;
-    background: #667eea;
+    background: #2563eb;
     color: white;
     border: none;
     border-radius: 8px;
@@ -122,7 +122,7 @@ select.form-control {
 }
 
     .signup-link a {
-        color: #667eea;
+        color: #2563eb;
         text-decoration: none;
         font-weight: 600;
     }

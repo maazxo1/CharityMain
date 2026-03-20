@@ -1,4 +1,4 @@
-﻿/* Login Page Styles */
+/* Login Page Styles */
 * {
     margin: 0;
     padding: 0;
@@ -7,7 +7,7 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -77,7 +77,7 @@ body {
     .form-control:focus {
         background: #fff;
         box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        border: 1px solid #667eea;
+        border: 1px solid #2563eb;
     }
 
 .password-toggle {
@@ -112,7 +112,7 @@ body {
     .remember-me input[type="checkbox"] {
         width: 18px;
         height: 18px;
-        accent-color: #667eea;
+        accent-color: #2563eb;
     }
 
     .remember-me label {
@@ -122,7 +122,7 @@ body {
     }
 
 .forgot-password {
-    color: #667eea;
+    color: #2563eb;
     text-decoration: none;
     font-size: 14px;
     font-weight: 500;
@@ -135,7 +135,7 @@ body {
 .login-btn {
     width: 100%;
     padding: 15px;
-    background: #667eea;
+    background: #2563eb;
     color: white;
     border: none;
     border-radius: 10px;
@@ -159,7 +159,7 @@ body {
 }
 
     .signup-link a {
-        color: #667eea;
+        color: #2563eb;
         text-decoration: none;
         font-weight: 600;
     }
@@ -200,7 +200,7 @@ body {
 }
 
     .progress-dot.active {
-        background: #667eea;
+        background: #2563eb;
     }
 
     .progress-dot.inactive {

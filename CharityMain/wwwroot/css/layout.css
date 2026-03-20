@@ -1,4 +1,4 @@
-﻿/* Layout.css - Professional Header & Footer Styling */
+/* Layout.css - Professional Header & Footer Styling */
 
 /* Global Styles */
 * {
@@ -36,7 +36,7 @@ body {
     gap: 12px;
     font-weight: 700;
     font-size: 20px;
-    color: #667eea;
+    color: #2563eb;
     text-decoration: none;
 }
 
@@ -53,12 +53,12 @@ body {
 }
 
     .nav-link:hover {
-        color: #667eea !important;
+        color: #2563eb !important;
         background: #f7fafc;
     }
 
 .nav-cta {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     border: none;
     padding: 10px 20px;
     border-radius: 8px;
@@ -81,7 +81,7 @@ body {
 .user-avatar {
     width: 32px;
     height: 32px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -113,7 +113,7 @@ body {
 
     .dropdown-item:hover {
         background: #f7fafc;
-        color: #667eea;
+        color: #2563eb;
     }
 
 /* Main Content */
@@ -176,7 +176,7 @@ body {
 }
 
     .footer-section a:hover {
-        color: #667eea;
+        color: #2563eb;
     }
 
 .footer-bottom {
@@ -212,7 +212,7 @@ body {
 }
 
     .social-link:hover {
-        background: #667eea;
+        background: #2563eb;
         color: white;
         transform: translateY(-2px);
     }

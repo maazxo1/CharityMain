@@ -1,4 +1,4 @@
-﻿/* ===== PROFILE CONTAINER ===== */
+/* ===== PROFILE CONTAINER ===== */
 .profile-container {
     background: #f8f9fa;
     min-height: 100vh;
@@ -8,7 +8,7 @@
 /* ===== COVER PHOTO ===== */
 .profile-cover {
     height: 300px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     position: relative;
     box-shadow: 0 4px 20px rgba(0,0,0,0.1);
 }
@@ -32,7 +32,7 @@
     padding: 12px 24px;
     border-radius: 50px;
     font-weight: 600;
-    color: #667eea;
+    color: #2563eb;
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
@@ -67,7 +67,7 @@
     width: 180px;
     height: 180px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     border: 6px solid white;
     box-shadow: 0 10px 40px rgba(0,0,0,0.2);
     display: flex;
@@ -83,7 +83,7 @@
     width: 45px;
     height: 45px;
     border-radius: 50%;
-    background: #667eea;
+    background: #2563eb;
     color: white;
     border: 3px solid white;
     cursor: pointer;
@@ -120,7 +120,7 @@
     .profile-email i,
     .profile-member-since i {
         margin-right: 8px;
-        color: #667eea;
+        color: #2563eb;
     }
 
 .profile-member-since {
@@ -147,12 +147,12 @@
     }
 
     .stat-card.stat-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         color: white;
     }
 
         .stat-card.stat-primary:hover {
-            border-color: #667eea;
+            border-color: #2563eb;
         }
 
     .stat-card.stat-success {
@@ -201,7 +201,7 @@
     }
 
     .profile-card .card-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         color: white;
         padding: 20px 24px;
         border: none;
@@ -243,7 +243,7 @@
 
     .contact-item i {
         font-size: 20px;
-        color: #667eea;
+        color: #2563eb;
         margin-top: 5px;
         min-width: 20px;
     }
@@ -286,7 +286,7 @@
     }
 
 .tag-skill {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     color: white;
 }
 
@@ -370,7 +370,7 @@
 }
 
     .form-control:focus {
-        border-color: #667eea;
+        border-color: #2563eb;
         box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
         outline: none;
     }
@@ -382,7 +382,7 @@ textarea.form-control {
 
 /* ===== BUTTONS ===== */
 .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     border: none;
     padding: 12px 28px;
     border-radius: 10px;

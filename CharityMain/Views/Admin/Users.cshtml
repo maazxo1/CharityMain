@@ -1,4 +1,4 @@
-﻿@model List<CharityMain.Models.Entities.UserRolesSummary>
+@model List<CharityMain.Models.Entities.UserRolesSummary>
 @{
     ViewData["Title"] = "User Management";
     Layout = "_Layout";
@@ -284,7 +284,7 @@
 <div class="modal" id="makeAdminModal">
     <div class="modal-overlay" onclick="closeModal('makeAdminModal')"></div>
     <div class="modal-container modal-sm">
-        <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white;">
             <h3><i class="fas fa-user-shield"></i> Grant Administrator Access</h3>
             <button class="modal-close" onclick="closeModal('makeAdminModal')" style="background: rgba(255,255,255,0.2); color: white;">
                 <i class="fas fa-times"></i>
@@ -644,9 +644,15 @@
         --sidebar-width: 280px;
     }
 
+    body {
+        overflow-x: hidden;
+    }
+
     .users-wrapper {
         min-height: 100vh;
         background: var(--light-bg);
+        width: 100%;
+        overflow-x: hidden;
     }
 
     .users-navbar {
@@ -654,6 +660,7 @@
         border-bottom: 1px solid var(--border-color);
         position: relative;
         box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        width: 100%;
     }
 
     .nav-container {
@@ -661,6 +668,8 @@
         align-items: center;
         justify-content: space-between;
         padding: 1rem 2rem;
+        max-width: 100%;
+        gap: 1rem;
     }
 
     .hamburger-menu {
@@ -672,6 +681,7 @@
         cursor: pointer;
         padding: 8px;
         margin-right: 1rem;
+        flex-shrink: 0;
     }
 
         .hamburger-menu span {
@@ -687,23 +697,29 @@
         align-items: center;
         gap: 0.75rem;
         flex: 1;
+        min-width: 0;
     }
 
         .nav-title i {
             font-size: 1.5rem;
             color: var(--primary-color);
+            flex-shrink: 0;
         }
 
         .nav-title h1 {
             font-size: 1.5rem;
             font-weight: 600;
             color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
     .nav-actions {
         display: flex;
         gap: 0.75rem;
         align-items: center;
+        flex-shrink: 0;
     }
 
     .btn-icon {
@@ -717,6 +733,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
     }
 
         .btn-icon:hover {
@@ -737,6 +754,7 @@
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
+        white-space: nowrap;
     }
 
         .btn-primary-outline:hover {
@@ -748,7 +766,7 @@
         padding: 0.5rem 1.25rem;
         border-radius: 8px;
         border: none;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         color: white;
         font-weight: 600;
         cursor: pointer;
@@ -757,6 +775,7 @@
         align-items: center;
         gap: 0.5rem;
         box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        white-space: nowrap;
     }
 
         .btn-make-admin:hover {
@@ -768,7 +787,7 @@
         padding: 0.625rem 1.5rem;
         border-radius: 8px;
         border: none;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         color: white;
         font-weight: 600;
         cursor: pointer;
@@ -805,9 +824,10 @@
 
     .users-container {
         display: flex;
+        width: 100%;
+        overflow-x: hidden;
     }
 
-    /* FIXED SIDEBAR - Now scrolls with content */
     .sidebar {
         width: var(--sidebar-width);
         background: white;
@@ -871,6 +891,11 @@
         .nav-item i {
             font-size: 1.125rem;
             width: 20px;
+            flex-shrink: 0;
+        }
+
+        .nav-item span:not(.nav-badge) {
+            flex: 1;
         }
 
     .nav-badge {
@@ -881,9 +906,9 @@
         border-radius: 12px;
         font-size: 0.75rem;
         font-weight: 600;
+        flex-shrink: 0;
     }
 
-    /* FIXED SIDEBAR FOOTER - Now relative */
     .sidebar-footer {
         position: relative;
         width: 100%;
@@ -914,6 +939,7 @@
             align-items: center;
             justify-content: center;
             color: var(--primary-color);
+            flex-shrink: 0;
         }
 
         .stat-item strong {
@@ -930,6 +956,9 @@
     .main-content {
         flex: 1;
         padding: 2rem;
+        min-width: 0;
+        width: 100%;
+        overflow-x: hidden;
     }
 
     .alert {
@@ -962,6 +991,7 @@
 
     .alert i {
         font-size: 1.25rem;
+        flex-shrink: 0;
     }
 
     .alert span {
@@ -976,6 +1006,7 @@
         font-size: 1.25rem;
         opacity: 0.7;
         transition: opacity 0.3s;
+        flex-shrink: 0;
     }
 
         .alert-close:hover {
@@ -988,8 +1019,9 @@
 
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 1.5rem;
+        width: 100%;
     }
 
     .stat-card {
@@ -1001,6 +1033,7 @@
         gap: 1.25rem;
         border: 1px solid var(--border-color);
         transition: all 0.3s;
+        min-height: 110px;
     }
 
         .stat-card:hover {
@@ -1009,14 +1042,15 @@
         }
 
     .stat-icon {
-        width: 64px;
-        height: 64px;
+        width: 56px;
+        height: 56px;
         border-radius: 14px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.75rem;
+        font-size: 1.5rem;
         color: white;
+        flex-shrink: 0;
     }
 
     .stat-card-blue .stat-icon {
@@ -1037,17 +1071,19 @@
 
     .stat-content {
         flex: 1;
+        min-width: 0;
     }
 
     .stat-value {
-        font-size: 2rem;
+        font-size: 1.75rem;
         font-weight: 800;
         color: var(--text-primary);
         margin-bottom: 0.25rem;
+        line-height: 1;
     }
 
     .stat-label {
-        font-size: 0.875rem;
+        font-size: 0.8125rem;
         color: var(--text-secondary);
         font-weight: 500;
     }
@@ -1057,6 +1093,7 @@
         border-radius: 16px;
         border: 1px solid var(--border-color);
         overflow: hidden;
+        width: 100%;
     }
 
     .section-header {
@@ -1085,6 +1122,7 @@
         display: flex;
         gap: 1rem;
         align-items: center;
+        flex-wrap: wrap;
     }
 
     .search-box {
@@ -1104,7 +1142,8 @@
             border: 1px solid var(--border-color);
             border-radius: 8px;
             font-size: 0.875rem;
-            width: 280px;
+            width: 100%;
+            min-width: 200px;
             transition: all 0.3s;
         }
 
@@ -1116,6 +1155,7 @@
 
     .table-container {
         overflow-x: auto;
+        width: 100%;
     }
 
     .users-table {
@@ -1135,6 +1175,7 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             color: var(--text-secondary);
+            white-space: nowrap;
         }
 
         .users-table td {
@@ -1159,14 +1200,14 @@
     }
 
     .user-avatar {
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: white;
-        font-size: 1.125rem;
+        font-size: 1rem;
         flex-shrink: 0;
     }
 
@@ -1190,6 +1231,7 @@
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
+        min-width: 0;
     }
 
     .user-name {
@@ -1216,6 +1258,7 @@
         border-radius: 8px;
         font-size: 0.8125rem;
         font-weight: 600;
+        white-space: nowrap;
     }
 
     .role-admin {
@@ -1246,6 +1289,7 @@
         border-radius: 8px;
         font-size: 0.8125rem;
         font-weight: 600;
+        white-space: nowrap;
     }
 
     .status-active {
@@ -1270,6 +1314,7 @@
     .date-text {
         color: var(--text-secondary);
         font-size: 0.875rem;
+        white-space: nowrap;
     }
 
     .action-buttons {
@@ -1288,6 +1333,7 @@
         cursor: pointer;
         transition: all 0.3s;
         font-size: 0.875rem;
+        flex-shrink: 0;
     }
 
     .btn-action-info {
@@ -1391,18 +1437,15 @@
     }
 
     @@keyframes modalSlideIn {
-        from
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
 
-    {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
     .modal-header {
@@ -1440,6 +1483,7 @@
         background: var(--light-bg);
         cursor: pointer;
         transition: all 0.3s;
+        flex-shrink: 0;
     }
 
         .modal-close:hover {
@@ -1458,6 +1502,7 @@
         display: flex;
         gap: 0.75rem;
         justify-content: flex-end;
+        flex-wrap: wrap;
     }
 
     .btn-secondary, .btn-warning {
@@ -1575,7 +1620,7 @@
 
     .detail-grid {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
         gap: 1rem;
     }
 
@@ -1613,93 +1658,208 @@
 
         .warning-box i {
             font-size: 1.25rem;
+            flex-shrink: 0;
         }
 
+    /* ========== RESPONSIVE ========== */
     @@media (max-width: 1024px) {
-        .sidebar
+        .sidebar {
+            position: fixed;
+            transform: translateX(-100%);
+            height: 100vh;
+            z-index: 1001;
+        }
 
-    {
-        position: fixed;
-        transform: translateX(-100%);
-        height: 100vh;
-        z-index: 1001;
-    }
+            .sidebar.active {
+                transform: translateX(0);
+            }
 
-    .sidebar.active {
-        transform: translateX(0);
-    }
+        .main-content {
+            margin-left: 0;
+            padding: 1.5rem;
+        }
 
-    .main-content {
-        margin-left: 0;
-    }
-
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
     }
 
     @@media (max-width: 768px) {
-        .nav-container
+        .nav-container {
+            padding: 1rem;
+        }
 
-    {
-        padding: 1rem;
-    }
+        .nav-title h1 {
+            font-size: 1.125rem;
+        }
 
-    .nav-title h1 {
-        font-size: 1.25rem;
-    }
+        .btn-primary-outline span {
+            display: none;
+        }
 
-    .btn-primary-outline span {
-        display: none;
-    }
+        .main-content {
+            padding: 1rem;
+        }
 
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
 
-    .section-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+        .stat-card {
+            padding: 1.25rem;
+            min-height: auto;
+        }
 
-    .search-box input {
-        width: 100%;
-    }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            font-size: 1.25rem;
+        }
 
-    .users-table th, .users-table td {
-        padding: 0.875rem;
-        font-size: 0.8125rem;
-    }
+        .stat-value {
+            font-size: 1.5rem;
+        }
 
-    .user-avatar {
-        width: 36px;
-        height: 36px;
-        font-size: 0.875rem;
-    }
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 1.25rem 1.5rem;
+        }
 
-    .detail-grid {
-        grid-template-columns: 1fr;
-    }
+            .section-header h2 {
+                font-size: 1.25rem;
+            }
 
-    .modal-container {
-        max-width: 100%;
-        margin: 1rem;
-    }
+        .header-actions {
+            width: 100%;
+        }
 
-    .user-header {
-        flex-direction: column;
-        text-align: center;
-    }
+        .search-box {
+            width: 100%;
+        }
 
+            .search-box input {
+                width: 100%;
+            }
+
+        .btn-make-admin span {
+            display: none;
+        }
+
+        .users-table th, .users-table td {
+            padding: 0.875rem;
+            font-size: 0.8125rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            font-size: 0.875rem;
+        }
+
+        .modal-container {
+            max-width: 100%;
+            margin: 1rem;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .user-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
     }
 
     @@media (max-width: 480px) {
-        .stats-grid
+        .nav-container {
+            padding: 0.75rem;
+        }
 
-    {
-        grid-template-columns: 1fr;
-    }
+        .nav-title h1 {
+            font-size: 1rem;
+        }
 
-    .action-buttons {
-        flex-direction: column;
-    }
+        .main-content {
+            padding: 0.75rem;
+        }
 
+        .stats-grid {
+            gap: 0.75rem;
+        }
+
+        .stat-card {
+            padding: 1rem;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            font-size: 1.125rem;
+        }
+
+        .stat-value {
+            font-size: 1.375rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+        }
+
+        .section-header {
+            padding: 1rem;
+        }
+
+            .section-header h2 {
+                font-size: 1.125rem;
+            }
+
+        .users-table th, .users-table td {
+            padding: 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            font-size: 0.75rem;
+        }
+
+        .user-name {
+            font-size: 0.875rem;
+        }
+
+        .action-buttons {
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            font-size: 0.75rem;
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+        }
+
+            .modal-header h3 {
+                font-size: 1.125rem;
+            }
+
+        .modal-body {
+            padding: 1.25rem;
+        }
+
+        .modal-footer {
+            padding: 1.25rem 1.5rem;
+        }
     }
 </style>

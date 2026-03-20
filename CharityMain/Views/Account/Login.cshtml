@@ -1,4 +1,4 @@
-﻿@model CharityMain.Models.ViewModels.LoginViewModel
+@model CharityMain.Models.ViewModels.LoginViewModel
 @{
     ViewData["Title"] = "Login";
     Layout = null;
@@ -279,7 +279,7 @@
     }
 
         .back-btn:hover {
-            background: #007bff;
+            background: #2563eb;
             color: white;
             transform: translateX(-3px);
         }
@@ -290,7 +290,7 @@
         gap: 10px;
         font-size: 24px;
         font-weight: 800;
-        color: #007bff;
+        color: #2563eb;
     }
 
         .logo i {
@@ -387,7 +387,7 @@
 
         .form-label i {
             font-size: 14px;
-            color: #007bff;
+            color: #2563eb;
         }
 
     .form-control {
@@ -403,7 +403,7 @@
 
         .form-control:focus {
             outline: none;
-            border-color: #007bff;
+            border-color: #2563eb;
             box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
         }
 
@@ -435,7 +435,7 @@
     }
 
         .password-toggle:hover {
-            color: #007bff;
+            color: #2563eb;
         }
 
     .password-wrapper .form-control {
@@ -486,8 +486,8 @@
         }
 
     .checkbox-wrapper input[type="checkbox"]:checked + .checkmark {
-        background: #007bff;
-        border-color: #007bff;
+        background: #2563eb;
+        border-color: #2563eb;
     }
 
         .checkbox-wrapper input[type="checkbox"]:checked + .checkmark::after {
@@ -502,21 +502,21 @@
 
     .forgot-link {
         font-size: 14px;
-        color: #007bff;
+        color: #2563eb;
         text-decoration: none;
         font-weight: 600;
         transition: color 0.2s ease;
     }
 
         .forgot-link:hover {
-            color: #0056b3;
+            color: #1d4ed8;
         }
 
     /* Primary Button */
     .btn-primary {
         width: 100%;
         padding: 16px;
-        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         color: white;
         border: none;
         border-radius: 10px;
@@ -547,14 +547,14 @@
     }
 
     .link-primary {
-        color: #007bff;
+        color: #2563eb;
         text-decoration: none;
         font-weight: 600;
         transition: color 0.2s ease;
     }
 
         .link-primary:hover {
-            color: #0056b3;
+            color: #1d4ed8;
         }
 
     /* ============================================
@@ -563,7 +563,7 @@
 
     .auth-right {
         flex: 1;
-        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        background: #1e40af;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -575,23 +575,23 @@
         .auth-right::before {
             content: '';
             position: absolute;
-            width: 500px;
-            height: 500px;
-            background: rgba(255, 255, 255, 0.1);
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.05);
             border-radius: 50%;
-            top: -200px;
-            right: -200px;
+            top: -150px;
+            right: -150px;
         }
 
         .auth-right::after {
             content: '';
             position: absolute;
-            width: 400px;
-            height: 400px;
-            background: rgba(255, 255, 255, 0.05);
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.04);
             border-radius: 50%;
-            bottom: -150px;
-            left: -150px;
+            bottom: -100px;
+            left: -100px;
         }
 
     .illustration-wrapper {
@@ -601,38 +601,23 @@
         height: 100%;
     }
 
-    /* STATIC FLOATING CARDS - TOP LEFT & BOTTOM RIGHT */
+    /* STATIC CARDS - TOP LEFT & BOTTOM RIGHT */
     .floating-card {
         position: absolute;
         background: white;
         padding: 16px 20px;
-        border-radius: 16px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
         display: flex;
         align-items: center;
         gap: 16px;
         z-index: 10;
-        transition: all 0.3s ease;
-        animation: float 3s ease-in-out infinite;
+        transition: box-shadow 0.2s ease;
     }
 
         .floating-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
         }
-
-    @@keyframes float {
-        0%, 100%
-
-    {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-20px);
-    }
-
-    }
 
     /* Card 1 - Top Left */
     .card-1 {
@@ -651,7 +636,7 @@
     .card-icon {
         width: 50px;
         height: 50px;
-        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         border-radius: 12px;
         display: flex;
         align-items: center;

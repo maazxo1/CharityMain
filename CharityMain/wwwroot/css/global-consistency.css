@@ -1,4 +1,4 @@
-﻿/* ========================================
+/* ========================================
    GLOBAL CONSISTENCY STYLES
    NGO Volunteer Management System
    Week 9: UI/UX Polish
@@ -6,32 +6,32 @@
 
 /* ===== COLOR SYSTEM ===== */
 :root {
-    /* Primary Colors - Bootstrap Standard */
-    --primary: #007bff;
-    --primary-hover: #0056b3;
-    --primary-light: #cfe2ff;
+    /* Primary Colors */
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
     /* Success Colors */
-    --success: #28a745;
-    --success-hover: #218838;
-    --success-light: #d1e7dd;
+    --success: #059669;
+    --success-hover: #047857;
+    --success-light: #d1fae5;
     /* Warning Colors */
-    --warning: #ffc107;
-    --warning-hover: #e0a800;
-    --warning-light: #fff3cd;
+    --warning: #d97706;
+    --warning-hover: #b45309;
+    --warning-light: #fef3c7;
     /* Danger Colors */
-    --danger: #dc3545;
-    --danger-hover: #c82333;
-    --danger-light: #f8d7da;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --danger-light: #fee2e2;
     /* Info Colors */
-    --info: #17a2b8;
-    --info-hover: #138496;
-    --info-light: #d1ecf1;
+    --info: #0891b2;
+    --info-hover: #0e7490;
+    --info-light: #e0f2fe;
     /* Neutral Colors */
-    --text-primary: #24292f;
-    --text-secondary: #57606a;
-    --text-light: #6e7781;
-    --border-color: #d0d7de;
-    --bg-light: #f6f8fa;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-light: #64748b;
+    --border-color: #e2e8f0;
+    --bg-light: #f8fafc;
     --white: #ffffff;
     /* Spacing System (Multiples of 8px) */
     --spacing-xs: 8px;
@@ -140,8 +140,8 @@ small, .small-text {
         background: var(--primary-hover);
         border-color: var(--primary-hover);
         color: var(--white);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
     }
 
 /* Success Button */
@@ -155,23 +155,23 @@ small, .small-text {
         background: var(--success-hover);
         border-color: var(--success-hover);
         color: var(--white);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
     }
 
 /* Warning Button */
 .btn-warning {
     background: var(--warning);
-    color: #1a202c;
+    color: var(--white);
     border: 2px solid var(--warning);
 }
 
     .btn-warning:hover {
         background: var(--warning-hover);
         border-color: var(--warning-hover);
-        color: #1a202c;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+        color: var(--white);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
     }
 
 /* Danger Button */
@@ -185,8 +185,8 @@ small, .small-text {
         background: var(--danger-hover);
         border-color: var(--danger-hover);
         color: var(--white);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
     }
 
 /* Info Button */
@@ -200,8 +200,8 @@ small, .small-text {
         background: var(--info-hover);
         border-color: var(--info-hover);
         color: var(--white);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.3);
     }
 
 /* Outline Buttons */

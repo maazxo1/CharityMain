@@ -1,4 +1,4 @@
-﻿/* ===== DASHBOARD CONTAINER ===== */
+/* ===== DASHBOARD CONTAINER ===== */
 .dashboard-container {
     background: #f5f7fa;
     min-height: 100vh;
@@ -7,7 +7,7 @@
 
 /* ===== DASHBOARD HEADER ===== */
 .dashboard-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     padding: 40px 0;
     color: white;
     box-shadow: 0 4px 20px rgba(0,0,0,0.1);
@@ -72,7 +72,7 @@
     }
 
     .dashboard-card .card-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         color: white;
         padding: 18px 24px;
         border: none;
@@ -99,7 +99,7 @@
 
 .profile-banner {
     height: 120px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     position: relative;
 }
 
@@ -111,7 +111,7 @@
     width: 100px;
     height: 100px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     border: 5px solid white;
     display: flex;
     align-items: center;
@@ -142,7 +142,7 @@
 .profile-badge {
     display: inline-block;
     background: #f0f4ff;
-    color: #667eea;
+    color: #2563eb;
     padding: 8px 16px;
     border-radius: 50px;
     font-size: 13px;
@@ -170,7 +170,7 @@
 .mini-stat-value {
     font-size: 24px;
     font-weight: 700;
-    color: #667eea;
+    color: #2563eb;
     margin-bottom: 4px;
 }
 
@@ -184,7 +184,7 @@
 .btn-view-profile {
     width: 100%;
     padding: 14px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     color: white;
     border: none;
     border-radius: 10px;
@@ -228,7 +228,7 @@
 
     .action-btn.action-primary:hover {
         background: #f0f4ff;
-        border-color: #667eea;
+        border-color: #2563eb;
     }
 
     .action-btn.action-success:hover {
@@ -258,7 +258,7 @@
 }
 
 .action-primary .action-icon {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     color: white;
 }
 
@@ -315,7 +315,7 @@
     }
 
 .stat-gradient-1 {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
 }
 
 .stat-gradient-2 {
@@ -373,7 +373,7 @@
 .upcoming-date {
     width: 60px;
     height: 60px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
     border-radius: 12px;
     display: flex;
     flex-direction: column;

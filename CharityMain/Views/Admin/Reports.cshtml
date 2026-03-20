@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -148,22 +148,20 @@
 
             .nav-item:hover {
                 background: #f8fafc;
-                color: #007bff;
-                border-left-color: #007bff;
+                color: #2563eb;
+                border-left-color: #2563eb;
             }
 
             .nav-item.active {
                 background: #eff6ff;
-                color: #007bff;
-                border-left-color: #007bff;
+                color: #2563eb;
+                border-left-color: #2563eb;
                 font-weight: 600;
             }
 
             .nav-item i {
                 font-size: 1.125rem;
             }
-
-
 
         /* ===== MAIN CONTENT ===== */
         .main-content {
@@ -188,7 +186,7 @@
 
             .hamburger-menu:hover {
                 background: #f8fafc;
-                color: #007bff;
+                color: #2563eb;
             }
 
         .content-section {
@@ -253,7 +251,7 @@
             .export-card:hover {
                 transform: translateY(-4px);
                 box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-                border-color: #007bff;
+                border-color: #2563eb;
             }
 
         .card-icon {
@@ -354,7 +352,7 @@
 
         .report-icon-blue {
             background: #dbeafe;
-            color: #007bff;
+            color: #2563eb;
         }
 
         .report-icon-green {
@@ -432,12 +430,12 @@
 
         .btn-outline-primary {
             background: white;
-            border: 2px solid #007bff;
-            color: #007bff;
+            border: 2px solid #2563eb;
+            color: #2563eb;
         }
 
             .btn-outline-primary:hover {
-                background: #007bff;
+                background: #2563eb;
                 color: white;
                 transform: translateY(-2px);
             }
@@ -598,8 +596,6 @@
                         <span>Applications</span>
                     </a>
                 </nav>
-
-
             </aside>
 
             <!-- Main Content Area -->
@@ -616,7 +612,7 @@
                     </div>
 
                     <div class="export-grid">
-                        <a href="#" class="export-card">
+                        <a href="/Admin/ExportSystemReportToPDF" class="export-card" target="_blank">
                             <div class="card-icon card-icon-red">
                                 <i class="fas fa-file-pdf"></i>
                             </div>
@@ -627,7 +623,7 @@
                             </div>
                         </a>
 
-                        <a href="#" class="export-card">
+                        <a href="/Admin/ExportUsersToExcel" class="export-card">
                             <div class="card-icon card-icon-green">
                                 <i class="fas fa-file-excel"></i>
                             </div>
@@ -638,7 +634,7 @@
                             </div>
                         </a>
 
-                        <a href="#" class="export-card">
+                        <a href="/Admin/ExportNGOsToExcel" class="export-card">
                             <div class="card-icon card-icon-green">
                                 <i class="fas fa-file-excel"></i>
                             </div>
@@ -670,10 +666,10 @@
                                 </div>
                             </div>
                             <div class="report-actions">
-                                <a href="#" class="btn btn-success">
+                                <a href="/Admin/ExportUsersToExcel" class="btn btn-success">
                                     <i class="fas fa-file-excel"></i> Excel
                                 </a>
-                                <a href="#" class="btn btn-danger">
+                                <a href="/Admin/ExportUsersToPDF" class="btn btn-danger" target="_blank">
                                     <i class="fas fa-file-pdf"></i> PDF
                                 </a>
                             </div>
@@ -690,9 +686,9 @@
                                 </div>
                             </div>
                             <div class="report-actions">
-                                <button class="btn btn-success">
+                                <a href="/Admin/ExportUsersToExcel" class="btn btn-success">
                                     <i class="fas fa-file-excel"></i> Excel
-                                </button>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -717,10 +713,10 @@
                                 </div>
                             </div>
                             <div class="report-actions">
-                                <a href="#" class="btn btn-success">
+                                <a href="/Admin/ExportNGOsToExcel" class="btn btn-success">
                                     <i class="fas fa-file-excel"></i> Excel
                                 </a>
-                                <a href="#" class="btn btn-danger">
+                                <a href="/Admin/ExportNGOsToPDF" class="btn btn-danger" target="_blank">
                                     <i class="fas fa-file-pdf"></i> PDF
                                 </a>
                             </div>
@@ -747,7 +743,7 @@
                                 </div>
                             </div>
                             <div class="report-actions">
-                                <a href="#" class="btn btn-success">
+                                <a href="/Admin/ExportOpportunitiesToExcel" class="btn btn-success">
                                     <i class="fas fa-file-excel"></i> Excel
                                 </a>
                             </div>
@@ -774,7 +770,7 @@
                                 </div>
                             </div>
                             <div class="report-actions">
-                                <a href="#" class="btn btn-success">
+                                <a href="/Admin/ExportApplicationsToExcel" class="btn btn-success">
                                     <i class="fas fa-file-excel"></i> Excel
                                 </a>
                             </div>
