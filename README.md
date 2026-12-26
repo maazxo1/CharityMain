@@ -8,7 +8,7 @@ Small charities often run on a spreadsheet of volunteers, a chat group and a ban
 
 It also asks for proof. An NGO can't publish anything until an admin approves it, and a volunteer's hours don't count until the NGO confirms them.
 
-## <img src=".github/assets/people.svg" width="22" align="top" alt=""> Four kinds of account
+## <img src=".github/assets/people.svg" width="22" align="center" alt=""> Four kinds of account
 
 **Volunteers** search opportunities, apply, and log their hours. Confirmed hours feed an impact score (two points an hour, ten per accepted application, up to 1,000) and can be downloaded as a PDF certificate.
 
@@ -18,7 +18,7 @@ It also asks for proof. An NGO can't publish anything until an admin approves it
 
 **Admins** approve NGOs, manage accounts, and export users, NGOs and opportunities to Excel or PDF.
 
-## <img src=".github/assets/look.svg" width="22" align="top" alt=""> A look around
+## <img src=".github/assets/look.svg" width="22" align="center" alt=""> A look around
 
 | Admin | NGO |
 |---|---|
@@ -26,11 +26,11 @@ It also asks for proof. An NGO can't publish anything until an admin approves it
 | **Volunteer** | **Donor** |
 | ![Volunteer dashboard](screenshots/volunteer-dashboard.png) | ![Donor dashboard](screenshots/donor-dashboard.png) |
 
-## <img src=".github/assets/how.svg" width="22" align="top" alt=""> What it is built with
+## <img src=".github/assets/how.svg" width="22" align="center" alt=""> What it is built with
 
 ASP.NET Core 8 MVC with Razor views and Bootstrap. Entity Framework Core talks to SQL Server, and ASP.NET Identity handles accounts and roles. Stripe takes payments, QuestPDF and iText write the PDFs, ClosedXML writes the spreadsheets, and Chart.js draws the dashboards.
 
-## <img src=".github/assets/start.svg" width="22" align="top" alt=""> Run it locally
+## <img src=".github/assets/start.svg" width="22" align="center" alt=""> Run it locally
 
 You need the .NET 8 SDK, the EF tools (`dotnet tool install -g dotnet-ef`) and SQL Server. The free Express edition is fine.
 
@@ -64,7 +64,7 @@ JOIN AspNetUsers u ON u.Id = ur.UserId JOIN AspNetRoles r ON r.Id = ur.RoleId
 WHERE u.Email = 'you@example.com' AND r.Name <> 'Admin';
 ```
 
-## <img src=".github/assets/config.svg" width="22" align="top" alt=""> Payments and email
+## <img src=".github/assets/config.svg" width="22" align="center" alt=""> Payments and email
 
 Both are optional. Without them the rest of the app still works, but donations stop at the payment step and password reset emails don't go out.
 
@@ -76,7 +76,7 @@ Set them as environment variables so your keys stay out of git:
 | `EmailSettings__SmtpServer`, `EmailSettings__SmtpPort` | For Gmail, `smtp.gmail.com` and `587` |
 | `EmailSettings__SenderEmail`, `EmailSettings__SenderPassword` | The sending account and its app password |
 
-## <img src=".github/assets/map.svg" width="22" align="top" alt=""> Finding your way around
+## <img src=".github/assets/map.svg" width="22" align="center" alt=""> Finding your way around
 
 | Folder | What is in it |
 |---|---|
